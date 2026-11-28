@@ -20,6 +20,13 @@ def _req(method, path, token, body=None):
             return json.loads(raw) if raw else {}
     except urllib.error.HTTPError as e:
         msg = e.read().decode("utf-8", "replace")
+        if e.code == 403 and "not accessible by personal access token" in msg:
+            repo = path.split("/repos/")[-1].split("/git")[0].split("/contents")[0] if "/repos/" in path else "репозиторий"
+            raise GhError("У токена нет права записи в %s. Откройте https://github.com/settings/personal-access-tokens → ваш токен → "
+                          "«Repository access» = Only select repositories → PC_Set, и «Repository permissions → Contents» = Read and write → Update. "
+                          "Новый токен создавать не нужно, права применяются сразу. (GitHub: %s %s → 403)" % (repo, method, path.split("/")[-1]))
+        if e.code == 401:
+            raise GhError("GitHub отклонил токен (401): он неверный, просрочен или удалён. Создайте новый и вставьте в Настройки.")
         raise GhError("%s %s → %s %s" % (method, path, e.code, msg[:300]))
     except Exception as e:
         raise GhError("%s %s → %s" % (method, path, e))
@@ -30,8 +37,12 @@ def check(s=None):
     if not s.get("token"):
         raise GhError("Не задан токен GitHub (Настройки)")
     info = _req("GET", "/repos/" + s["repo"], s["token"])
-    perm = info.get("permissions") or {}
-    return {"private": info.get("private"), "push": perm.get("push"), "defaultBranch": info.get("default_branch"), "fullName": info.get("full_name")}
+    push, err = True, None
+    try:  # реальная проверка записи: безвредный blob (без ссылок на него, GitHub его сам удалит)
+        _req("POST", "/repos/%s/git/blobs" % s["repo"], s["token"], {"content": "pc-set access check", "encoding": "utf-8"})
+    except GhError as e:
+        push, err = False, str(e)
+    return {"private": info.get("private"), "push": push, "error": err, "defaultBranch": info.get("default_branch"), "fullName": info.get("full_name")}
 
 
 def build_local_files():

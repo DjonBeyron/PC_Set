@@ -138,10 +138,17 @@ def is_admin():
         return False
 
 
+_pw_cache = {"t": 0, "v": None}
+
+
 def power_status():
-    """Живое состояние питания: {'onAC': True/False/None, 'batteryPct': int|None}. Windows API, без PowerShell."""
+    """Живое состояние питания. onAC=True, если подключена зарядка. Источники: GetSystemPowerStatus (флаг зарядки тоже считается),
+    при сомнении — WMI root\\wmi BatteryStatus (PowerOnline/Charging). Результат кэшируется на 4 с."""
     if not IS_WIN:
         return {"onAC": None, "batteryPct": None}
+    if time.time() - _pw_cache["t"] < 4 and _pw_cache["v"]:
+        return _pw_cache["v"]
+    res = {"onAC": None, "batteryPct": None, "raw": {}}
     try:
         import ctypes
         from ctypes import wintypes
@@ -151,11 +158,29 @@ def power_status():
                         ("BatteryLifeTime", wintypes.DWORD), ("BatteryFullLifeTime", wintypes.DWORD)]
         s = SPS()
         ctypes.windll.kernel32.GetSystemPowerStatus(ctypes.byref(s))
-        ac = {0: False, 1: True}.get(s.ACLineStatus)
-        pct = s.BatteryLifePercent if s.BatteryLifePercent <= 100 else None
-        return {"onAC": ac, "batteryPct": pct, "noBattery": bool(s.BatteryFlag & 128)}
+        res["raw"] = {"ACLineStatus": s.ACLineStatus, "BatteryFlag": s.BatteryFlag, "pct": s.BatteryLifePercent}
+        res["batteryPct"] = s.BatteryLifePercent if s.BatteryLifePercent <= 100 else None
+        res["noBattery"] = bool(s.BatteryFlag & 128)
+        charging = bool(s.BatteryFlag & 8) and s.BatteryFlag != 255
+        if s.ACLineStatus == 1 or charging:
+            res["onAC"] = True
+        elif s.ACLineStatus == 0:
+            res["onAC"] = False
     except Exception:
-        return {"onAC": None, "batteryPct": None}
+        pass
+    if res["onAC"] is not True and not res.get("noBattery"):
+        # второе мнение: WMI (у ноутбуков с USB-C зарядкой ACLineStatus иногда врёт)
+        rc, out, _ = run([powershell_exe(), "-NoProfile", "-Command",
+                          "$b=Get-CimInstance -Namespace root\\wmi BatteryStatus | Select-Object -First 1; if($b){ \"$($b.PowerOnline)|$($b.Charging)|$($b.Discharging)\" }"], timeout=10)
+        res["raw"]["wmi"] = out.strip()
+        p = out.strip().split("|")
+        if len(p) == 3:
+            if p[0].lower() == "true" or p[1].lower() == "true":
+                res["onAC"] = True
+            elif p[2].lower() == "true" and res["onAC"] is None:
+                res["onAC"] = False
+    _pw_cache.update({"t": time.time(), "v": res})
+    return res
 
 
 def pyw():

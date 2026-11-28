@@ -29,7 +29,7 @@ def report():
     L = ["=== PC SET диагностика %s ===" % core.now_iso(), "версия приложения: %s" % core.version(),
          "python: %s | %s" % (sys.version.split()[0], platform.platform()), "админ: %s | папка: %s | pid: %s | код в памяти: %s | version.json: %s" % (core.is_admin(), core.ROOT, os.getpid(), core.boot_version(), core.version()),
          "репозиторий: %s | ветка: %s | ветка обновлений: %s | токен: %s" % (s["repo"], s["branch"], s.get("updateBranch") or "(та же)", "задан" if s.get("token") else "нет"),
-         "питание: %s" % core.power_status()]
+         "питание (сырые значения): %s" % core.power_status()]
     try:
         L.append("системный прокси: %s" % (urllib.request.getproxies() or "нет"))
     except Exception:
