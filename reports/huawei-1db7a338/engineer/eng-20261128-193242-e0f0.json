@@ -1,0 +1,598 @@
+{
+ "id": "eng-20261128-193242-e0f0",
+ "ts": "2026-11-28T19:32:42",
+ "playbook": {
+  "id": "huawei-1db7a338",
+  "title": "HUAWEI RLEFG-XX · Core i9-13900H · лимит мощности и тепла",
+  "file": "huawei-1db7a338.json"
+ },
+ "machine": "huawei-1db7a338",
+ "appVersion": "1.27",
+ "conditions": {
+  "confirmedManual": [
+   "huawei_perf",
+   "closed",
+   "stand"
+  ],
+  "ac": true,
+  "admin": true,
+  "snapshotId": "snap-20261128-193253-a38f",
+  "activePlanBefore": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)"
+ },
+ "scenarios": [
+  {
+   "id": "base",
+   "title": "Исходный: Windows «Сбалансированная»",
+   "manual": null,
+   "tweaks": [],
+   "status": "ok",
+   "notes": [],
+   "settle": {
+    "ok": true,
+    "waitedSec": 17,
+    "temp": 54,
+    "load": 5.57
+   },
+   "runId": "run-20261128-193316-8458",
+   "flat": {
+    "cpu_st": 8201.699,
+    "cpu_mt": 55832.5,
+    "cpu_mt_tail": 51300,
+    "cpu_mt_drop": 30.582,
+    "ff_decode": 161.29,
+    "ff_effects": 116.75,
+    "ff_x264": 26.2,
+    "ff_x264_4k": 9.25,
+    "ff_qsv": 136.9,
+    "gm_fps": 497.525,
+    "gm_low1": 311.64,
+    "gm_stut": 3,
+    "idle_temp": 49.9,
+    "idle_power": 8.1,
+    "idle_clock": 1455.7,
+    "idle_load": 3.2,
+    "cpu_temp_max": 100,
+    "cpu_clock_mt": 2936.4,
+    "cpu_power_mt": 49.7
+   },
+   "errors": {},
+   "idle": {
+    "cpuTempC": 49.9,
+    "cpuPowerW": 8.1,
+    "cpuClockMHz": 1455.7,
+    "cpuLoad": 3.2
+   },
+   "idleTop": [],
+   "gainPct": 0.0,
+   "idleDeltaC": 0.0,
+   "disqualified": null
+  },
+  {
+   "id": "maxstate99",
+   "title": "Без турбо-разгона (макс. состояние CPU 99%)",
+   "manual": null,
+   "tweaks": [
+    "eng-maxstate-99"
+   ],
+   "status": "ok",
+   "notes": [],
+   "settle": {
+    "ok": true,
+    "waitedSec": 25,
+    "temp": 53,
+    "load": 2.69
+   },
+   "runId": "run-20261128-193709-ab90",
+   "flat": {
+    "cpu_st": 8227.421,
+    "cpu_mt": 55190,
+    "cpu_mt_tail": 50666.667,
+    "cpu_mt_drop": 18.192,
+    "ff_decode": 157.92,
+    "ff_effects": 113.31,
+    "ff_x264": 26.17,
+    "ff_x264_4k": 9.37,
+    "ff_qsv": 135.58,
+    "gm_fps": 404.273,
+    "gm_low1": 213.089,
+    "gm_stut": 1,
+    "idle_temp": 48.7,
+    "idle_power": 7.8,
+    "idle_clock": 1251.8,
+    "idle_load": 2.9,
+    "cpu_temp_max": 98,
+    "cpu_clock_mt": 2866.5,
+    "cpu_power_mt": 47.4
+   },
+   "errors": {},
+   "idle": {
+    "cpuTempC": 48.7,
+    "cpuPowerW": 7.8,
+    "cpuClockMHz": 1251.8,
+    "cpuLoad": 2.9
+   },
+   "idleTop": [],
+   "gainPct": -0.8,
+   "idleDeltaC": -1.2,
+   "disqualified": null
+  },
+  {
+   "id": "quiet",
+   "title": "Тихий фон (службы Windows остановлены на время замера)",
+   "manual": null,
+   "tweaks": [
+    "eng-quiet-background"
+   ],
+   "status": "ok",
+   "notes": [],
+   "settle": {
+    "ok": true,
+    "waitedSec": 19,
+    "temp": 55,
+    "load": 4.54
+   },
+   "runId": "run-20261128-194100-fa59",
+   "flat": {
+    "cpu_st": 8232.018,
+    "cpu_mt": 55860,
+    "cpu_mt_tail": 50466.667,
+    "cpu_mt_drop": 21.351,
+    "ff_decode": 165.55,
+    "ff_effects": 118.77,
+    "ff_x264": 25.7,
+    "ff_x264_4k": 9.23,
+    "ff_qsv": 138.27,
+    "gm_fps": 499.916,
+    "gm_low1": 320.576,
+    "gm_stut": 0,
+    "idle_temp": 49.8,
+    "idle_power": 8.0,
+    "idle_clock": 1414.0,
+    "idle_load": 3.1,
+    "cpu_temp_max": 100,
+    "cpu_clock_mt": 2935.2,
+    "cpu_power_mt": 50.2
+   },
+   "errors": {},
+   "idle": {
+    "cpuTempC": 49.8,
+    "cpuPowerW": 8.0,
+    "cpuClockMHz": 1414.0,
+    "cpuLoad": 3.1
+   },
+   "idleTop": [],
+   "gainPct": -0.4,
+   "idleDeltaC": -0.1,
+   "disqualified": null
+  },
+  {
+   "id": "best-overlay",
+   "title": "Windows: режим питания «Best performance»",
+   "manual": null,
+   "tweaks": [
+    "hwl-power-mode-best"
+   ],
+   "status": "ok",
+   "notes": [],
+   "settle": {
+    "ok": true,
+    "waitedSec": 18,
+    "temp": 57,
+    "load": 1.72
+   },
+   "runId": "run-20261128-194444-f3e9",
+   "flat": {
+    "cpu_st": 8222.919,
+    "cpu_mt": 55815,
+    "cpu_mt_tail": 50900,
+    "cpu_mt_drop": 21.692,
+    "ff_decode": 166.74,
+    "ff_effects": 118.1,
+    "ff_x264": 25.82,
+    "ff_x264_4k": 9.31,
+    "ff_qsv": 137.62,
+    "gm_fps": 502.859,
+    "gm_low1": 317.74,
+    "gm_stut": 0,
+    "idle_temp": 49.8,
+    "idle_power": 7.9,
+    "idle_clock": 1308.9,
+    "idle_load": 3.3,
+    "cpu_temp_max": 98,
+    "cpu_clock_mt": 2929.3,
+    "cpu_power_mt": 48.9
+   },
+   "errors": {},
+   "idle": {
+    "cpuTempC": 49.8,
+    "cpuPowerW": 7.9,
+    "cpuClockMHz": 1308.9,
+    "cpuLoad": 3.3
+   },
+   "idleTop": [],
+   "gainPct": -0.1,
+   "idleDeltaC": -0.1,
+   "disqualified": null
+  },
+  {
+   "id": "huawei-balanced",
+   "title": "Huawei: режим Balanced (вручную)",
+   "manual": {
+    "prompt": "Нажмите Fn+P (или откройте Huawei PC Manager → Optimization) и выберите Balanced. Затем нажмите «Продолжить».",
+    "restore": "Верните режим Performance (Fn+P) и нажмите «Продолжить»."
+   },
+   "tweaks": [],
+   "status": "ok",
+   "notes": [],
+   "manualConfirmedAt": "2026-11-28T19:57:37",
+   "settle": {
+    "ok": true,
+    "waitedSec": 14,
+    "temp": 46,
+    "load": 0.97
+   },
+   "runId": "run-20261128-195751-e553",
+   "flat": {
+    "cpu_st": 8194.989,
+    "cpu_mt": 55552.5,
+    "cpu_mt_tail": 50666.667,
+    "cpu_mt_drop": 21.77,
+    "ff_decode": 163.92,
+    "ff_effects": 118.35,
+    "ff_x264": 24.14,
+    "ff_x264_4k": 8.87,
+    "ff_qsv": 137.22,
+    "gm_fps": 512.66,
+    "gm_low1": 328.659,
+    "gm_stut": 0,
+    "idle_temp": 48.5,
+    "idle_power": 8.1,
+    "idle_clock": 1307.9,
+    "idle_load": 2.9,
+    "cpu_temp_max": 94,
+    "cpu_clock_mt": 2937.0,
+    "cpu_power_mt": 48.4
+   },
+   "errors": {},
+   "idle": {
+    "cpuTempC": 48.5,
+    "cpuPowerW": 8.1,
+    "cpuClockMHz": 1307.9,
+    "cpuLoad": 2.9
+   },
+   "idleTop": [],
+   "gainPct": -2.5,
+   "idleDeltaC": -1.4,
+   "disqualified": null
+  }
+ ],
+ "settingsLog": [
+  {
+   "scenario": "база",
+   "tweak": "eng-defaults",
+   "title": "Базовые настройки Windows: схема «Сбалансированная», режим питания по умолчанию",
+   "action": "apply",
+   "before": "ВЫКЛ",
+   "after": "ВЫКЛ",
+   "scriptOk": true,
+   "verified": false,
+   "detail": "ожидалось: режим по умолчанию + схема Сбалансированная; в системе: режим [ded574b5-45a0-4f42-8737-46345c09c238], схема [381b4222-f694-41f0-9685-ff5bb260df2e]\r | НЕ ПОДТВЕРЖДЕНО",
+   "stdout": "Было: режим AC=[ded574b5-45a0-4f42-8737-46345c09c238] DC=[], схема [381b4222-f694-41f0-9685-ff5bb260df2e]\r\nУстановлено: режим по умолчанию, схема Сбалансированная\r\n",
+   "reboot": false
+  },
+  {
+   "scenario": "база",
+   "tweak": "hwl-power-throttling-off",
+   "title": "Отключить Power Throttling (энергосбережение фоновых процессов)",
+   "action": "apply",
+   "before": "ВКЛ",
+   "after": "ВКЛ",
+   "scriptOk": true,
+   "verified": true,
+   "preexisting": true,
+   "detail": "уже было включено до режима инженера — оставлено как есть"
+  },
+  {
+   "scenario": "maxstate99",
+   "tweak": "eng-maxstate-99",
+   "title": "Процессор: максимальное состояние 99% (без турбо-разгона) при питании от сети",
+   "action": "apply",
+   "before": "ВЫКЛ",
+   "after": "ВКЛ",
+   "scriptOk": true,
+   "verified": true,
+   "detail": "ожидалось 99; в системе: [99]\r | ПОДТВЕРЖДЕНО",
+   "stdout": "Максимальное состояние CPU (сеть): 100 -> 99\r\n",
+   "reboot": false
+  },
+  {
+   "scenario": "maxstate99",
+   "tweak": "eng-maxstate-99",
+   "title": "Процессор: максимальное состояние 99% (без турбо-разгона) при питании от сети",
+   "action": "undo",
+   "before": "ВКЛ",
+   "after": "ВЫКЛ",
+   "scriptOk": true,
+   "verified": true,
+   "detail": "ожидалось 99; в системе: [100]\r | НЕ ПОДТВЕРЖДЕНО"
+  },
+  {
+   "scenario": "quiet",
+   "tweak": "eng-quiet-background",
+   "title": "Тихий фон: на время теста остановить Windows Search, SysMain, телеметрию, Центр обновления",
+   "action": "apply",
+   "before": "ВЫКЛ",
+   "after": "ВКЛ",
+   "scriptOk": true,
+   "verified": true,
+   "detail": "служб в списке: 4; ожидалось [Stopped]; не в ожидаемом состоянии: []\r | ПОДТВЕРЖДЕНО",
+   "stdout": "остановлена: WSearch\r\nостановлена: SysMain\r\nостановлена: DiagTrack\r\nостановлена: wuauserv\r\nне была запущена: BITS\r\nне была запущена: PresentMonService\r\n",
+   "reboot": false
+  },
+  {
+   "scenario": "quiet",
+   "tweak": "eng-quiet-background",
+   "title": "Тихий фон: на время теста остановить Windows Search, SysMain, телеметрию, Центр обновления",
+   "action": "undo",
+   "before": "ВКЛ",
+   "after": "ВЫКЛ",
+   "scriptOk": true,
+   "verified": true,
+   "detail": "служб в списке: 4; ожидалось [Stopped]; не в ожидаемом состоянии: [WSearch=Running, SysMain=Running, DiagTrack=Running, wuauserv=Running]\r | НЕ ПОДТВЕРЖДЕНО"
+  },
+  {
+   "scenario": "best-overlay",
+   "tweak": "hwl-power-mode-best",
+   "title": "Режим питания Windows «Максимальная производительность» (нужно откатить — греет ноутбук в простое)",
+   "action": "apply",
+   "before": "ВКЛ",
+   "after": "ВКЛ",
+   "scriptOk": true,
+   "verified": true,
+   "preexisting": true,
+   "detail": "уже было включено до режима инженера — оставлено как есть"
+  }
+ ],
+ "problems": [
+  "Базовая настройка «Базовые настройки Windows: схема «Сбалансированная», режим питания по умолчанию» не применилась — результаты сценариев могут быть неточны"
+ ],
+ "recommended": {
+  "scenarioId": "base",
+  "title": "Исходный: Windows «Сбалансированная»",
+  "gainPct": 0.0,
+  "isBase": true,
+  "baseId": "base",
+  "minGainPct": 3,
+  "reason": "ни один сценарий не дал выигрыша ≥ 3% без побочных эффектов — лучше ничего не менять"
+ },
+ "table": [
+  {
+   "key": "cpu_st",
+   "label": "CPU: один поток",
+   "unit": "очки",
+   "higherIsBetter": true,
+   "values": [
+    8201.699,
+    8227.421,
+    8232.018,
+    8222.919,
+    8194.989
+   ],
+   "best": 8232.018
+  },
+  {
+   "key": "cpu_mt",
+   "label": "CPU: все потоки",
+   "unit": "очки",
+   "higherIsBetter": true,
+   "values": [
+    55832.5,
+    55190,
+    55860,
+    55815,
+    55552.5
+   ],
+   "best": 55860
+  },
+  {
+   "key": "cpu_mt_tail",
+   "label": "CPU: устойчивая нагрузка (конец)",
+   "unit": "очки",
+   "higherIsBetter": true,
+   "values": [
+    51300,
+    50666.667,
+    50466.667,
+    50900,
+    50666.667
+   ],
+   "best": 51300
+  },
+  {
+   "key": "cpu_mt_drop",
+   "label": "CPU: просадка за минуту",
+   "unit": "%",
+   "higherIsBetter": false,
+   "values": [
+    30.582,
+    18.192,
+    21.351,
+    21.692,
+    21.77
+   ],
+   "best": 18.192
+  },
+  {
+   "key": "ff_effects",
+   "label": "Монтаж: эффекты",
+   "unit": "fps",
+   "higherIsBetter": true,
+   "values": [
+    116.75,
+    113.31,
+    118.77,
+    118.1,
+    118.35
+   ],
+   "best": 118.77
+  },
+  {
+   "key": "ff_x264",
+   "label": "Монтаж: экспорт 1080p",
+   "unit": "fps",
+   "higherIsBetter": true,
+   "values": [
+    26.2,
+    26.17,
+    25.7,
+    25.82,
+    24.14
+   ],
+   "best": 26.2
+  },
+  {
+   "key": "ff_x264_4k",
+   "label": "Монтаж: экспорт 4K",
+   "unit": "fps",
+   "higherIsBetter": true,
+   "values": [
+    9.25,
+    9.37,
+    9.23,
+    9.31,
+    8.87
+   ],
+   "best": 9.37
+  },
+  {
+   "key": "gm_fps",
+   "label": "Игры: симуляция кадра",
+   "unit": "fps",
+   "higherIsBetter": true,
+   "values": [
+    497.525,
+    404.273,
+    499.916,
+    502.859,
+    512.66
+   ],
+   "best": 512.66
+  },
+  {
+   "key": "idle_temp",
+   "label": "Простой: температура CPU",
+   "unit": "°C",
+   "higherIsBetter": false,
+   "values": [
+    49.9,
+    48.7,
+    49.8,
+    49.8,
+    48.5
+   ],
+   "best": 48.5
+  },
+  {
+   "key": "idle_power",
+   "label": "Простой: мощность CPU",
+   "unit": "Вт",
+   "higherIsBetter": false,
+   "values": [
+    8.1,
+    7.8,
+    8.0,
+    7.9,
+    8.1
+   ],
+   "best": 7.8
+  },
+  {
+   "key": "idle_clock",
+   "label": "Простой: частота",
+   "unit": "МГц",
+   "higherIsBetter": false,
+   "values": [
+    1455.7,
+    1251.8,
+    1414.0,
+    1308.9,
+    1307.9
+   ],
+   "best": 1251.8
+  },
+  {
+   "key": "cpu_temp_max",
+   "label": "Под нагрузкой: макс. температура",
+   "unit": "°C",
+   "higherIsBetter": false,
+   "values": [
+    100,
+    98,
+    100,
+    98,
+    94
+   ],
+   "best": 94
+  },
+  {
+   "key": "cpu_power_mt",
+   "label": "Под нагрузкой: мощность CPU",
+   "unit": "Вт",
+   "higherIsBetter": true,
+   "values": [
+    49.7,
+    47.4,
+    50.2,
+    48.9,
+    48.4
+   ],
+   "best": 50.2
+  },
+  {
+   "key": "cpu_clock_mt",
+   "label": "Под нагрузкой: частота ядер",
+   "unit": "МГц",
+   "higherIsBetter": true,
+   "values": [
+    2936.4,
+    2866.5,
+    2935.2,
+    2929.3,
+    2937.0
+   ],
+   "best": 2937.0
+  }
+ ],
+ "final": {
+  "applied": [],
+  "verified": null,
+  "confirm": null
+ },
+ "manualActions": [
+  {
+   "title": "Режим Huawei PC Manager оставить на Performance (Fn+P) для работы",
+   "why": "Режим Performance поднимает лимит мощности платформы с ~35 до 42 Вт: это даёт ~+9% на всех потоках и ~+18% на экспорте. Приложение переключить его не может.",
+   "who": "вы",
+   "static": true
+  },
+  {
+   "title": "Для длительных экспортов держать ноутбук на подставке",
+   "why": "Температура ядер под нагрузкой около 90 °C — подставка улучшает отвод тепла.",
+   "who": "вы",
+   "static": true
+  },
+  {
+   "title": "Почистить систему охлаждения / проверить термопасту / поставить ноутбук на подставку",
+   "why": "Во ВСЕХ сценариях процессор упирался в 100 °C — программными настройками это не исправить.",
+   "who": "вы"
+  },
+  {
+   "title": "Настройка «Базовые настройки Windows: схема «Сбалансированная», режим питания по умолчанию» не применилась автоматически",
+   "why": "Система не подтвердила изменение (см. журнал настроек). Подробности: ожидалось: режим по умолчанию + схема Сбалансированная; в системе: режим [ded574b5-45a0-4f42-8737-46345c09c238], схема [381b4222-f694-41f0-9685-ff5bb260df2e]\r |",
+   "who": "вы или Claude (пришлите логи)"
+  }
+ ],
+ "activeTweaks": [],
+ "finishedAt": "2026-11-28T20:08:08",
+ "state": "done"
+}
