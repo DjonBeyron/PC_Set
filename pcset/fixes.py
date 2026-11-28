@@ -61,10 +61,11 @@ def read_script(fid, kind):
     return open(os.path.join(FIX_DIR, fid, m["scripts"][kind]), encoding="utf-8-sig", errors="replace").read()
 
 
-def _exec(fid, script, backup_dir, timeout=600):
+def _exec(fid, script, backup_dir, timeout=600, env_extra=None):
     d = os.path.join(FIX_DIR, fid)
     path = os.path.join(d, script)
     env = {"PCSET_BACKUP_DIR": backup_dir, "PCSET_FIX_DIR": d}
+    env.update(env_extra or {})
     if script.lower().endswith(".ps1"):
         return core.ps_file(path, timeout=timeout, env=env, cwd=d)
     if script.lower().endswith((".bat", ".cmd")):
@@ -135,6 +136,19 @@ def _do_locked(fid, kind, restore_point=True, snapshots=True):
             raise RuntimeError("скрипт %s завершился с кодом %s" % (m["scripts"][kind], rc))
         return "код 0"
     step("скрипт " + m["scripts"][kind], run_script)
+    # проверка ФАКТИЧЕСКОГО состояния системы (а не кода возврата скрипта)
+    verified = None
+    if "verify" in m["scripts"] and res.get("rc") == 0:
+        vr = {}
+
+        def run_verify():
+            rc_v, out_v, err_v = _exec(fid, m["scripts"]["verify"], backup, env_extra={"PCSET_MODE": kind})
+            vr.update(rc=rc_v, out=out_v.strip(), err=err_v.strip())
+            if rc_v != 0:
+                raise RuntimeError("система НЕ подтвердила: " + (out_v.strip() or err_v.strip())[:300])
+            return out_v.strip().replace("\n", " | ")[:300]
+        step("проверка состояния системы", run_verify)
+        verified = vr.get("rc") == 0
     rc = res.get("rc", -1)
     out, err = res.get("out", ""), res.get("err", "")
     ok = rc == 0
@@ -142,14 +156,14 @@ def _do_locked(fid, kind, restore_point=True, snapshots=True):
     def entry_now(**extra):
         e = {"status": ("applied" if kind == "apply" else "reverted") if ok else "failed", "ts": core.now_iso(), "exitCode": rc, "backupDir": backup,
              "seconds": round(time.time() - t_all, 1), "stdout": out[-4000:], "stderr": err[-2000:], "restorePoint": rp, "steps": steps,
-             "beforeSnapshot": (before or {}).get("id"), "diff": [], "lastAction": kind}
+             "beforeSnapshot": (before or {}).get("id"), "diff": [], "lastAction": kind, "verified": verified}
         e.update(extra)
         return e
     # результат сохраняем СРАЗУ после скрипта: если приложение закроют во время «снимка после», факт применения не потеряется
     entry = entry_now()
     st = state(); st[fid] = entry; core.write_json(state_path(), st)
     core.add_event("fix_applied" if kind == "apply" else "fix_undone", "%s: %s %s" % (m["title"], "применён" if kind == "apply" else "откачен", "✓" if ok else "✖ (код %s)" % rc),
-                   fixId=fid, ok=ok, exitCode=rc, risk=m.get("risk"), stdout=out[-1500:], stderr=err[-800:], reboot=bool(m.get("reboot")), steps=list(steps))
+                   fixId=fid, ok=ok, verified=verified, exitCode=rc, risk=m.get("risk"), stdout=out[-1500:], stderr=err[-800:], reboot=bool(m.get("reboot")), steps=list(steps))
     after = step("снимок системы после", lambda: collector.snapshot_and_save("после %s %s" % (kind, fid))) if snapshots else None
     diff = compare.snapshot_diff(before, after) if (before and after) else []
     entry = entry_now(afterSnapshot=(after or {}).get("id"), diff=diff)
@@ -163,3 +177,21 @@ def apply(fid, restore_point=True):
 
 def undo(fid):
     return _do(fid, "undo", False)
+
+
+def verify(fid, mode="apply"):
+    """Проверить прямо сейчас, соответствует ли система состоянию «применено» (без изменений в системе)."""
+    m = get_fix(fid)
+    if not m or "verify" not in m["scripts"]:
+        raise RuntimeError("у этого исправления нет проверки")
+    st = _state_for(state(), fid)
+    backup = st.get("backupDir") or _latest_backup(fid) or core.ensure("fix_backups", fid)
+    rc, out, err = _exec(fid, m["scripts"]["verify"], backup, timeout=60, env_extra={"PCSET_MODE": mode})
+    res = {"ok": rc == 0, "output": (out.strip() or err.strip())[:600], "ts": core.now_iso(), "mode": mode}
+    stt = state()
+    e = stt.get(fid)
+    if e is not None:
+        e["lastVerify"] = res
+        core.write_json(state_path(), stt)
+    core.log("fix %s verify(%s): %s %s" % (fid, mode, "OK" if res["ok"] else "НЕ ПОДТВЕРЖДЕНО", res["output"][:200]))
+    return res

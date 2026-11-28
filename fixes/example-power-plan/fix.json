@@ -8,5 +8,6 @@
  "reboot": false,
  "apply": "apply.ps1",
  "undo": "undo.ps1",
- "deprecated": true
+ "deprecated": true,
+ "verify": "verify.ps1"
 }

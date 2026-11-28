@@ -1,3 +1,11 @@
-{"id":"hwl-power-throttling-off","title":"Отключить Power Throttling (энергосбережение фоновых процессов)","risk":"low","requiresAdmin":true,"reboot":true,
- "description":"В вашем замере ffmpeg работал при 57% производительности CPU, 13 Вт и загрузке 42% при нормальной температуре (73°C) — похоже, Windows 11 загоняет процессы без активного окна в режим энергосбережения (EcoQoS). Для монтажа это значит: экспорт/рендер в Media Encoder, Premiere, After Effects, DaVinci, если окно не в фокусе, идёт медленнее. Исправление ставит HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling\\PowerThrottlingOff=1. Прежнее значение сохраняется, откат возвращает его. Нужна перезагрузка.",
- "apply":"apply.ps1","undo":"undo.ps1"}
+{
+ "id": "hwl-power-throttling-off",
+ "title": "Отключить Power Throttling (энергосбережение фоновых процессов)",
+ "risk": "low",
+ "requiresAdmin": true,
+ "reboot": true,
+ "description": "В вашем замере ffmpeg работал при 57% производительности CPU, 13 Вт и загрузке 42% при нормальной температуре (73°C) — похоже, Windows 11 загоняет процессы без активного окна в режим энергосбережения (EcoQoS). Для монтажа это значит: экспорт/рендер в Media Encoder, Premiere, After Effects, DaVinci, если окно не в фокусе, идёт медленнее. Исправление ставит HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling\\PowerThrottlingOff=1. Прежнее значение сохраняется, откат возвращает его. Нужна перезагрузка.",
+ "apply": "apply.ps1",
+ "undo": "undo.ps1",
+ "verify": "verify.ps1"
+}

@@ -1,3 +1,12 @@
-{"id":"example-gamedvr-off","title":"Отключить фоновую запись игр (Game DVR)","example":true,
- "description":"Выключает Game DVR/фоновую запись Xbox Game Bar для текущего пользователя (HKCU). Старые значения сохраняются, откат возвращает их.",
- "risk":"low","requiresAdmin":false,"reboot":false,"apply":"apply.ps1","undo":"undo.ps1"}
+{
+ "id": "example-gamedvr-off",
+ "title": "Отключить фоновую запись игр (Game DVR)",
+ "example": true,
+ "description": "Выключает Game DVR/фоновую запись Xbox Game Bar для текущего пользователя (HKCU). Старые значения сохраняются, откат возвращает их.",
+ "risk": "low",
+ "requiresAdmin": false,
+ "reboot": false,
+ "apply": "apply.ps1",
+ "undo": "undo.ps1",
+ "verify": "verify.ps1"
+}
