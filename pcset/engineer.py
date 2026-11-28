@@ -301,11 +301,14 @@ def run_bench(prof, label, note, meta):
 
 # ───────── оценка ─────────
 def perf_ratio(flat, base, metrics):
+    """Среднее геометрическое прироста по метрикам. Метрика с префиксом «-» — чем меньше, тем лучше (например, -ae_render_s)."""
     ls = []
     for m in metrics:
-        a, b = flat.get(m), base.get(m)
+        inv = m.startswith("-")
+        k = m[1:] if inv else m
+        a, b = flat.get(k), base.get(k)
         if a and b and a > 0 and b > 0:
-            ls.append(math.log(a / b))
+            ls.append(math.log(b / a) if inv else math.log(a / b))
     return round((math.exp(sum(ls) / len(ls)) - 1) * 100, 1) if ls else None
 
 
@@ -468,7 +471,10 @@ def _run(pb, confirmed, playbook_path, targets=None):
                     report["problems"].append("Сценарий «%s»: настройка не применилась/не подтверждена системой — замер пропущен" % sc["title"])
                 else:
                     S["settle"] = wait_settle(settle, sc["title"])
-                    rid = run_bench(prof, "инженер: " + sc["title"], sc["title"], {"engineerId": eid, "scenario": sc["id"]})
+                    prof_s = dict(prof)
+                    if sc.get("suites"):   # у сценария может быть свой (более короткий) набор тестов
+                        prof_s["suites"] = list(sc["suites"]) + (["ae"] if ("ae" in prof["suites"] and "ae" not in sc["suites"] and ae) else [])
+                    rid = run_bench(prof_s, "инженер: " + sc["title"], sc["title"], {"engineerId": eid, "scenario": sc["id"]})
                     S["runId"] = rid
                     run = bench.get_run(rid) or {}
                     S["flat"] = compare.flatten(run)

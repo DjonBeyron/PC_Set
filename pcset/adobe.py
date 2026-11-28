@@ -215,9 +215,14 @@ def render_health(summary):
     g = lambda k, f: (a.get(k) or {}).get(f)
     facts, verdict = [], []
     load, tmax, pf, pl, cf, cl = g("cpuLoad", "avg"), g("cpuTempC", "max"), g("cpuPowerW", "first"), g("cpuPowerW", "last"), g("cpuClockMHz", "first"), g("cpuClockMHz", "last")
+    ml, ma = g("memLoadPct", "max"), g("memAvailGB", "min")
+    if ml is not None:
+        facts.append("память занята до %.0f%% (свободно минимум %.1f ГБ)" % (ml, ma if ma is not None else 0))
     if load is not None:
         facts.append("загрузка CPU в среднем %.0f%%" % load)
-        if load < 60:
+        if load < 60 and ml is not None and ml >= 90:
+            verdict.append("оперативная память исчерпана (%.0f%%), а процессор загружен только на %.0f%% — рендер упёрся в ПАМЯТЬ" % (ml, load))
+        elif load < 60:
             verdict.append("процессор загружен слабо (%.0f%%) — узкое место не в процессоре (диск, одно-поточные этапы или GPU-эффекты)" % load)
     if tmax is not None:
         facts.append("макс. температура %.0f °C" % tmax)

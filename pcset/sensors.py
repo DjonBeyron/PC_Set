@@ -51,6 +51,12 @@ def summarize(sample):
             m["cpuPlatformW"] = s["value"]
         if s["hwType"] == "Battery" and s["name"] in ("Discharge Rate", "Charge Rate"):
             m["batteryRateW"] = s["value"] if s["name"] == "Charge Rate" else -s["value"]
+    for s in sens:
+        if s["hwType"] == "Memory" and s["hw"] == "Total Memory":
+            if s["type"] == "Load" and s["name"] == "Memory":
+                m["memLoadPct"] = s["value"]
+            elif s["type"] == "Data" and s["name"] == "Memory Available":
+                m["memAvailGB"] = s["value"]
     pc = [s["value"] for s in sens if s["hwType"] == "Cpu" and s["type"] == "Clock" and s["name"].startswith("P-Core")]
     ec = [s["value"] for s in sens if s["hwType"] == "Cpu" and s["type"] == "Clock" and s["name"].startswith("E-Core")]
     if pc:
@@ -191,7 +197,7 @@ def stage_summary(samples):
     """Агрегаты по стадии бенчмарка + прореженный таймлайн (<=120 точек)."""
     if not samples:
         return {"samples": 0}
-    keys = ["cpuTempC", "cpuClockMHz", "cpuFreqMHz", "cpuPowerW", "cpuLoad", "cpuPerfPct", "cpuPerfLimitPct", "fanRpm", "thermalPassiveLimit", "nvmeTempC", "skinZoneC", "cpuPlatformW", "batteryRateW", "pClockMHz", "eClockMHz", "gpuTempC", "gpuClockMHz", "gpuPowerW", "gpuLoad"]
+    keys = ["cpuTempC", "cpuClockMHz", "cpuFreqMHz", "cpuPowerW", "cpuLoad", "cpuPerfPct", "cpuPerfLimitPct", "fanRpm", "thermalPassiveLimit", "nvmeTempC", "skinZoneC", "cpuPlatformW", "batteryRateW", "memLoadPct", "memAvailGB", "pClockMHz", "eClockMHz", "gpuTempC", "gpuClockMHz", "gpuPowerW", "gpuLoad"]
     agg = {}
     for k in keys:
         vals = [s[k] for s in samples if isinstance(s.get(k), (int, float))]
