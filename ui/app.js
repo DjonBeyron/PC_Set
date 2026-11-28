@@ -152,9 +152,10 @@ VIEWS.bench = async () => {
   <div class="row"><select id="bPhase"><option value="before">ДО правок</option><option value="after">ПОСЛЕ правок</option><option value="other">Другое</option></select>
   <input type="text" id="bLabel" placeholder="Название замера (напр. «до оптимизации»)" style="flex:1;min-width:200px"><input type="text" id="bNote" placeholder="Условия (напр. «на морозе −20 °C», «на подставке»)" style="flex:1;min-width:200px"><button id="bStart" data-act="benchStart">▶ Запустить замер</button><button class="ghost" data-act="benchCancel" id="bCancel">Стоп</button></div>
   <div id="bProg"></div></div>
+  ${LiveBench.html("bLiveBox")}
   <div id="bLast"></div>
   <h3>Сохранённые замеры (${runs.length})</h3><div id="bRuns">${runsTable(runs)}</div>`;
-  const tick = async () => { if (tab !== "bench") return; const st = await api.get("/api/bench/status"); renderProg(st); if (st.needsGpu && !gpuRunning) runGpu(); if (st.state === "done" && st.runId && !window._shown) { window._shown = st.runId; showRun(st.runId, "#bLast"); } if (st.state === "running") window._shown = null; };
+  const tick = async () => { if (tab !== "bench") return; const st = await api.get("/api/bench/status"); renderProg(st); LiveBench.update($("#bLiveBox")).catch(() => { }); if (st.needsGpu && !gpuRunning) runGpu(); if (st.state === "done" && st.runId && !window._shown) { window._shown = st.runId; showRun(st.runId, "#bLast"); } if (st.state === "running") window._shown = null; };
   await tick(); pollTimer = setInterval(tick, 1500);
   if (b.state === "done" && b.runId) showRun(b.runId, "#bLast");
 };
@@ -168,7 +169,9 @@ function renderProg(st) {
 async function runGpu() {
   gpuRunning = true; const ov = $("#gpuOverlay"); ov.classList.remove("hidden"); const bar = $("#gpuProg i");
   try {
-    const r = await GpuBench({ onProgress: (p, m) => { bar.style.width = Math.round(p * 100) + "%"; $("#gpuMsg").textContent = m; } });
+    const sensT = setInterval(async () => { try { const d = await api.get("/api/sensors"); const s = d.summary || {}; $("#gpuSens").textContent = `CPU ${s.cpuTempC != null ? s.cpuTempC + " °C" : "—"} · ${s.cpuPowerW != null ? Math.round(s.cpuPowerW) + " Вт" : ""} · GPU ${s.gpuLoad != null ? Math.round(s.gpuLoad) + "%" : "—"} ${s.gpuTempC != null ? s.gpuTempC + " °C" : ""}`; } catch (e) { } }, 1000);
+    const t0 = performance.now();
+    const r = await GpuBench({ onProgress: (p, m) => { bar.style.width = Math.round(p * 100) + "%"; $("#gpuMsg").textContent = m; }, onFrame: f => { $("#gpuHud").textContent = `${f.fps.toFixed(0)} fps · ${f.ms.toFixed(1)} мс/кадр · прошло ${Math.round((performance.now() - t0) / 1000)} с`; } }).finally(() => clearInterval(sensT));
     $("#gpuInfo").textContent = r.renderer; await api.post("/api/bench/gpu", r);
   } catch (e) { toast("GPU-тест: " + e.message); await api.post("/api/bench/gpu", { error: e.message }); }
   ov.classList.add("hidden"); gpuRunning = false;

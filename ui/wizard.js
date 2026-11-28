@@ -67,7 +67,7 @@
       el.innerHTML = `${locked ? `<p>Те же условия, что и в замере «ДО»: зарядка, закрытые программы, <b>тот же профиль</b>. Если применяли исправления с перезагрузкой — перезагрузитесь и подождите 2–3 минуты.</p>` : `<p>Выберите профиль. Во время замера ПК будет нагружен — это нормально.</p>`}
       <div class="row">${Object.entries(PROFILES).map(([k, p]) => `<label class="chk"><input type="radio" name="wprof" value="${k}" ${W.st.profile === k ? "checked" : ""} ${locked ? "disabled" : ""}> ${p.name}</label>`).join("")}</div>
       <div class="row"><input type="text" id="wBLabel" placeholder="Название замера" value="${phase === "before" ? "до исправлений" : "после исправлений"}" style="min-width:220px"><input type="text" id="wBNote" placeholder="Условия (на морозе, на подставке…)" style="min-width:220px"><button id="wBStart" data-w="bench" data-phase="${phase}">▶ Запустить замер</button><button class="ghost" data-w="benchStop" id="wBStop" style="display:none">Стоп</button></div>
-      <div id="wBProg"></div><div id="wBRes"></div>`;
+      <div id="wBProg"></div>${LiveBench.html("wLiveBox")}<div id="wBRes"></div>`;
       el.querySelectorAll("input[name=wprof]").forEach(r => r.onchange = () => { W.st.profile = r.value; save(); });
       W.ctx.shown = null; if (W.st[key]) W.ctx.showRun = W.st[key];
     }, async tick() {
@@ -75,6 +75,7 @@
       const b = $w("#wBStart"), s = $w("#wBStop"); if (!b) return; b.disabled = run; s.style.display = run ? "" : "none";
       if (st.needsGpu && !gpuRunning) runGpu();
       if (run && !W.ctx.waiting && !W.st[key]) W.ctx.waiting = phase;   // вернулись на слайд во время идущего замера
+      LiveBench.update($w("#wLiveBox")).catch(() => { });
       const pr = $w("#wBProg");
       if (st.state === "idle") pr.innerHTML = ""; else pr.innerHTML = `<div class="progress"><i style="width:${st.progress || 0}%"></i></div><div>${run ? "Выполняется: <b>" + esc(st.stage) + "</b>" + (st.needsGpu ? " — <b>не сворачивайте вкладку</b>" : "") : st.state === "done" ? "✅ Готово" : st.state === "error" ? "❌ " + esc(st.error) : esc(st.state)}</div><div class="log" style="max-height:110px">${esc((st.log || []).slice(-6).join("\n"))}</div>`;
       if (st.state === "done" && st.runId && W.ctx.waiting === phase) { W.st[key] = st.runId; W.ctx.showRun = st.runId; W.ctx.waiting = null; save(); }

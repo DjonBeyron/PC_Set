@@ -13,6 +13,22 @@ SUITES = {
 PROTOCOL = 2   # версия методики замера: 2 = ffmpeg с высоким приоритетом, диск с очередью 8, остывание между этапами
 DEFAULT_SUITES = ["cpu", "mem", "disk", "latency", "edit", "game"]
 
+STAGE_INFO = {
+    "prepare": ("Подготовка", "Готовлю тестовое видео 1080p для монтажных тестов", "CPU"),
+    "snapshot": ("Снимок системы", "Собираю данные о железе и настройках (нужны для сравнения)", "—"),
+    "cpu-st": ("CPU: один поток", "Нагружен ОДИН поток: целые числа, матрицы, SHA-256, AES, gzip — по очереди. Показывает скорость одного ядра на максимальной частоте", "CPU"),
+    "cpu-mt": ("CPU: все потоки (устойчивость)", "Нагружены ВСЕ логические процессоры смесью int/float/SHA/gzip. Видно, как падают мощность и скорость при нагреве (троттлинг)", "CPU"),
+    "mem": ("Память", "4 потока читают, пишут и копируют массивы по 128 МБ; отдельно — задержка случайного доступа", "ОЗУ"),
+    "disk": ("Диск", "На системном диске создаётся файл: последовательные блоки 1 МБ (очередь 1 и 8), случайные 4K — без кэша Windows", "ДИСК"),
+    "latency": ("Задержки системы", "Один поток 10 с следит за паузами (драйверы, антивирус, планировщик) + проверка таймера Sleep(1)", "CPU"),
+    "ff-decode": ("Монтаж: декодирование 1080p", "ffmpeg декодирует видео 1080p — как предпросмотр на таймлайне", "CPU"),
+    "ff-effects": ("Монтаж: эффекты", "ffmpeg: размытие, резкость, цветокоррекция, масштаб — как эффекты в After Effects/Premiere", "CPU"),
+    "ff-x264": ("Монтаж: экспорт H.264 1080p", "ffmpeg кодирует видео 1080p на процессоре (x264, режим medium)", "CPU"),
+    "ff-x264-4k": ("Монтаж: экспорт 4K", "ffmpeg масштабирует до 4K и кодирует на процессоре", "CPU"),
+    "ff-hw": ("Монтаж: аппаратные кодеры", "Пробую кодирование видеокартой: NVENC / QuickSync / AMF (что есть)", "GPU"),
+    "game": ("Игры: симуляция кадра", "6000 объектов, физика и «ИИ» на всех ядрах, считается FPS и 1% low", "CPU"),
+    "gpu": ("GPU: игровая сцена и 4K-эффекты", "В окне браузера: 800 тыс. треугольников с освещением 1080p, затем blur+цвет на кадре 4K. Вкладку не сворачивать", "GPU"),
+}
 JOB = {"state": "idle"}  # idle|running|done|error|cancelled
 _job_lock = threading.Lock()
 _cancel = threading.Event()
@@ -74,6 +90,8 @@ def run_native(exe, test, **kw):
         if ev.get("ev") == "tick":
             ticks.append(ev)
             JOB["tick"] = ev
+            JOB.setdefault("ticks", []).append(ev)
+            del JOB["ticks"][:-300]
         elif ev.get("ev") == "result":
             result = ev
         elif ev.get("ev") == "error":
@@ -104,6 +122,9 @@ def ff_run(ffmpeg, args, timeout=300):
         m = re.match(rb"frame=\s*(\d+)", line)
         if m:
             frames = int(m.group(1))
+            el = max(0.001, time.time() - t0)
+            JOB.setdefault("ticks", []).append({"ev": "tick", "t": round(el, 1), "fps": round(frames / el, 1)})
+            del JOB["ticks"][:-300]
         if time.time() - t0 > timeout:
             p.kill()
             break
@@ -230,8 +251,10 @@ def _run(suites, label, phase, note):
         for i, st in enumerate(stages):
             if _cancel.is_set():
                 raise RuntimeError("cancelled")
-            JOB.update({"stage": st, "progress": round(100 * i / max(1, total))})
-            _log("▶ " + st)
+            info = STAGE_INFO.get(st, (st, "", "—"))
+            JOB.update({"stage": st, "progress": round(100 * i / max(1, total)), "stageLabel": info[0], "stageDesc": info[1].replace("ВСЕ", "ВСЕ (%d)" % (os.cpu_count() or 1)) if st == "cpu-mt" else info[1], "stageTag": info[2],
+                        "stageStart": time.time(), "stageIndex": i + 1, "stageTotal": total, "ticks": []})
+            _log("▶ " + info[0])
             _cooldown()
             sensors.HUB.record_start()
             t0 = time.time()
@@ -277,7 +300,7 @@ def _fresh_snapshot(max_age=600):
     except Exception:
         age = 1e9
     if age > max_age:
-        JOB["stage"] = "снимок системы"
+        JOB.update({"stage": "snapshot", "stageLabel": STAGE_INFO["snapshot"][0], "stageDesc": STAGE_INFO["snapshot"][1], "stageTag": "—", "stageStart": time.time()})
         _log("Обновляю снимок системы (был устаревшим)…")
         collector.snapshot_and_save("перед замером")
 
@@ -290,7 +313,7 @@ def _cooldown(limit=45, target=72):
         t = (sensors.HUB.latest or {}).get("cpuTempC")
         if t is None or t <= target:
             return
-        JOB["stage"] = "остывание CPU (%d°C → %d°C)" % (t, target)
+        JOB.update({"stage": "cooldown", "stageLabel": "Остывание CPU перед этапом (%d°C → %d°C)" % (t, target), "stageDesc": "Пауза, чтобы тепло прошлого теста не искажало следующий (не дольше 45 с)", "stageTag": "—", "stageStart": time.time()})
         time.sleep(2)
 
 

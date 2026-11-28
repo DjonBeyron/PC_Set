@@ -42,7 +42,7 @@
     while (performance.now() - t0 < seconds * 1000) {
       const a = performance.now(); gl.uniform1f(tl, (a - t0) / 1000); gl.clearColor(0.05, 0.06, 0.1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.drawElementsInstanced(gl.TRIANGLES, S.idx.length, gl.UNSIGNED_INT, 0, COUNT); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
-      const d = performance.now() - a; all.push(d); if (warm-- <= 0) ft.push(d); report((performance.now() - t0) / (seconds * 1000)); await yieldNow();
+      const d = performance.now() - a; all.push(d); if (warm-- <= 0) ft.push(d); report((performance.now() - t0) / (seconds * 1000), d); await yieldNow();
     }
     gl.disable(gl.DEPTH_TEST);
     return Object.assign(stats(ft.length >= 3 ? ft : all), { triangles: S.idx.length / 3 * COUNT, resolution: "1920x1080" });
@@ -60,9 +60,14 @@
       void main(){ vec4 a=texture(tex,uv), b=texture(tex2,uv); vec3 c=mix(a.rgb,b.rgb,0.5); c=pow(c,vec3(0.9)); c=(c-0.5)*1.15+0.5; float l=dot(c,vec3(0.299,0.587,0.114)); c=mix(vec3(l),c,1.2); o=vec4(c,1.0);} `);
     const mk = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return { t, f }; };
     const A = mk(), B = mk(), C = mk();
-    // исходное «видео»: шумная текстура
-    const noise = new Uint8Array(256 * 256 * 4); let s = 1; for (let i = 0; i < noise.length; i++) { s = (s * 1664525 + 1013904223) >>> 0; noise[i] = s >>> 24; }
-    gl.bindTexture(gl.TEXTURE_2D, A.t); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 256, 256, gl.RGBA, gl.UNSIGNED_BYTE, noise);
+    // исходный «кадр видео» 3840×2160: процедурная картинка (цветные волны + мелкая сетка + шум), чтобы размытие и цвет были видны
+    const gen = prog(gl, quadVS, `#version 300 es
+      precision highp float; in vec2 uv; out vec4 o;
+      float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+      void main(){ vec2 p=uv*vec2(16.0,9.0); float w=sin(p.x*1.7+sin(p.y*2.3))*0.5+0.5; vec3 c=0.5+0.5*cos(6.2831*(vec3(0.0,0.33,0.67)+w+uv.x*0.6));
+        float grid=step(0.92,fract(uv.x*96.0))+step(0.92,fract(uv.y*54.0)); c=mix(c,vec3(1.0),clamp(grid,0.0,1.0)*0.6);
+        c+= (h(floor(uv*vec2(3840.0,2160.0)))-0.5)*0.25; o=vec4(clamp(c,0.0,1.0),1.0); }`);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, A.f); gl.viewport(0, 0, W, H); gl.useProgram(gen); gl.drawArrays(gl.TRIANGLES, 0, 3);
     const px = new Uint8Array(4); const ft = [], all = []; const t0 = performance.now(); let warm = 3;
     const pass = (p, src, dst, dx, dy, src2) => { gl.bindFramebuffer(gl.FRAMEBUFFER, dst ? dst.f : null); gl.viewport(0, 0, dst ? W : 640, dst ? H : 360); gl.useProgram(p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, src.t); gl.uniform1i(gl.getUniformLocation(p, "tex"), 0);
       if (src2) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, src2.t); gl.uniform1i(gl.getUniformLocation(p, "tex2"), 1); }
@@ -71,7 +76,7 @@
       const a = performance.now();
       pass(blur, A, B, 2 / W, 0); pass(blur, B, C, 0, 2 / H); pass(blur, C, B, 3 / W, 0); pass(blur, B, C, 0, 3 / H); pass(grade, C, null, undefined, undefined, A);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
-      const d = performance.now() - a; all.push(d); if (warm-- <= 0) ft.push(d); report((performance.now() - t0) / (seconds * 1000)); await yieldNow();
+      const d = performance.now() - a; all.push(d); if (warm-- <= 0) ft.push(d); report((performance.now() - t0) / (seconds * 1000), d); await yieldNow();
     }
     return Object.assign(stats(ft.length >= 3 ? ft : all), { resolution: "3840x2160", passes: 5 });
   }
@@ -88,8 +93,11 @@
     const secs = software ? 4 : (opts.seconds || 12);
     const out = { renderer, vendor, software, userAgent: navigator.userAgent.slice(0, 160) };
     try {
-      out.game = await gameScene(gl, canvas, secs, p => prog_(p * 0.5, "Игровая сцена 1080p"));
-      out.fx = await fxScene(gl, canvas, secs, p => prog_(0.5 + p * 0.5, "Эффекты 4K (blur/цвет)"));
+      const hud = opts.onFrame || (() => { }); let acc = [], tl = performance.now();
+      const only = opts.only || ["game", "fx"], both = only.length > 1;
+      const mk = (scene, off, k) => (p, d) => { prog_(off + p * k, scene); if (d != null) acc.push(d); const now = performance.now(); if (now - tl > 500 && acc.length) { const avg = acc.reduce((a, b) => a + b, 0) / acc.length; hud({ scene, fps: 1000 / avg, ms: avg, frames: acc.length }); acc = []; tl = now; } };
+      if (only.includes("game")) out.game = await gameScene(gl, canvas, secs, mk("Игровая сцена 1080p (800 тыс. треугольников, освещение)", 0, both ? 0.5 : 1));
+      if (only.includes("fx")) out.fx = await fxScene(gl, canvas, secs, mk("Эффекты монтажа 4K (blur ×4 + цветокоррекция), показан предпросмотр", both ? 0.5 : 0, both ? 0.5 : 1));
     } finally { document.removeEventListener("visibilitychange", vis); }
     out.hiddenDuring = hidden;
     return out;

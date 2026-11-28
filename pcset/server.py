@@ -38,6 +38,10 @@ def api_get(path, q):
         return analyzer.analyze(snap, last) if snap else []
     if path == "/api/sensors":
         return sensors.HUB.snapshot()
+    if path == "/api/bench/live":
+        j = bench.status()
+        hub = sensors.HUB.snapshot()
+        return {"job": j, "ticks": (bench.JOB.get("ticks") or [])[-150:], "sensors": hub["summary"], "history": hub["history"][-100:]}
     if path == "/api/bench/status":
         return bench.status()
     if path == "/api/runs":

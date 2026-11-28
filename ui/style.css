@@ -64,3 +64,7 @@ details summary{cursor:pointer;color:var(--dim)}
 .bar.f{background:#8a8a8a}.bar.p{background:#4d86d6}.bar.l{background:#6fd08c}.bar.l.worse{background:#e07070}.bar.l.same{background:#b9c46a}.bar.none{background:transparent;border:1px dashed #444;width:60px}.bar.none span{color:var(--dim);font-weight:400}
 .bd{font-size:12px}.pill.unconfirmed{background:#5a4a1d}.pill.running{background:#3b3b55}
 @media(max-width:800px){.brow{grid-template-columns:1fr}}
+
+.live .tag{padding:2px 9px;border-radius:9px;font-size:11px;font-weight:700;color:#111}
+.lgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}.lg{font-size:12px;margin-bottom:3px}.lgd{font-size:11px;margin-top:3px}
+@media(max-width:800px){.lgrid{grid-template-columns:1fr}}

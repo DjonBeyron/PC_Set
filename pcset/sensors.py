@@ -49,7 +49,8 @@ def summarize(sample):
     fans = [s["value"] for s in sens if s["type"] == "Fan"]
     if fans:
         m["fanRpm"] = max(fans)
-    storage = [s["value"] for s in sens if s["hwType"] == "Storage" and s["type"] == "Temperature"]
+    import re as _re
+    storage = [s["value"] for s in sens if s["hwType"] == "Storage" and s["type"] == "Temperature" and _re.match(r"^(Composite )?Temperature( \d+)?$", s["name"])]  # без порогов Warning/Critical
     if storage:
         m["nvmeTempC"] = max(storage)
     thermal = sample.get("thermal") or []
