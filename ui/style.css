@@ -50,9 +50,9 @@ details summary{cursor:pointer;color:var(--dim)}
 .scorebox{display:flex;gap:12px;flex-wrap:wrap}.scorebox .tile{min-width:130px}
 
 .wiz{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:15;display:flex;align-items:center;justify-content:center;padding:16px}.wiz.hidden{display:none}
-.wiz-box{background:var(--bg);border:1px solid #444;border-radius:10px;width:100%;max-width:920px;max-height:96vh;display:flex;flex-direction:column;padding:18px 22px}
+.wiz-box{background:var(--bg);border:1px solid #444;border-radius:10px;width:100%;max-width:920px;height:min(94vh,860px);display:flex;flex-direction:column;padding:18px 22px}
 .wiz-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .wdots{display:flex;gap:6px;margin:12px 0}.wdots i{flex:1;height:5px;border-radius:3px;background:#444}.wdots i.done{background:var(--ok)}.wdots i.cur{background:var(--accent2)}
-.wiz-body{overflow:auto;flex:1;min-height:200px;padding:4px 2px}
+.wiz-body{overflow:auto;flex:1;min-height:0;padding:4px 2px}
 .wiz-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--sep)}
 .wl li{margin:6px 0}.wchk{padding:8px 10px;background:var(--panel);border-radius:5px;margin:6px 0}
