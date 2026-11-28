@@ -195,3 +195,16 @@ def verify(fid, mode="apply"):
         core.write_json(state_path(), stt)
     core.log("fix %s verify(%s): %s %s" % (fid, mode, "OK" if res["ok"] else "НЕ ПОДТВЕРЖДЕНО", res["output"][:200]))
     return res
+
+
+def undo_deprecated():
+    """Откатить все применённые исправления, помеченные «не рекомендуется» (строго по очереди). Возвращает список результатов."""
+    out = []
+    for f in list_fixes():
+        if f.get("deprecated") and (f.get("state") or {}).get("status") in ("applied", "unconfirmed") and "undo" in f["scripts"]:
+            try:
+                e = undo(f["id"])
+                out.append({"id": f["id"], "title": f["title"], "status": e["status"], "verified": e.get("verified")})
+            except Exception as ex:
+                out.append({"id": f["id"], "title": f["title"], "status": "error", "error": str(ex)})
+    return out

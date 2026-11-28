@@ -105,6 +105,8 @@ def api_post(path, body):
         return {"ok": True}
     if path == "/api/fix/apply":
         return fixes.apply(body["id"], body.get("restorePoint", True))
+    if path == "/api/fix/undo_deprecated":
+        return {"results": fixes.undo_deprecated()}
     if path == "/api/fix/verify":
         return fixes.verify(body["id"], body.get("mode", "apply"))
     if path == "/api/fix/undo":
