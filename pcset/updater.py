@@ -2,6 +2,7 @@
 import io, json, os, time, shutil, urllib.request, zipfile, base64
 from . import core, sync
 
+FALLBACK_BRANCH = "claude/gifted-allen-enz9ef"  # пока main не создан/не влит
 SKIP = {"data", "runtime", ".git", "reports", "__pycache__"}
 
 
@@ -18,6 +19,19 @@ def remote_version():
     br = s.get("updateBranch") or s["branch"]
     tok = s.get("token")
     errs = []
+    for b in dict.fromkeys([br, FALLBACK_BRANCH]):
+        try:
+            v = _remote_version(s, b, tok, errs)
+            if b != br:
+                core.log("ветка %s недоступна, версия взята из %s" % (br, b))
+                s["_usedBranch"] = b
+            return v
+        except Exception as e:
+            errs.append("%s: %s" % (b, e))
+    raise RuntimeError("; ".join(errs) + ("" if tok else " (для приватного репозитория задайте токен в Настройках)"))
+
+
+def _remote_version(s, br, tok, errs):
     # 1) raw.githubusercontent.com — не тратит лимит API (публичный репозиторий)
     try:
         return json.loads(_get("https://raw.githubusercontent.com/%s/%s/version.json?t=%d" % (s["repo"], br, int(time.time()))).decode())["version"]
@@ -30,7 +44,7 @@ def remote_version():
             return json.loads(base64.b64decode(j["content"]).decode())["version"]
         except Exception as e:
             errs.append("api: %s" % e)
-    raise RuntimeError("; ".join(errs) + ("" if tok else " (для приватного репозитория задайте токен в Настройках)"))
+    raise RuntimeError("ветка %s: %s" % (br, "; ".join(errs[-2:])))
 
 
 def check():
@@ -48,11 +62,15 @@ def apply_update():
     br = s.get("updateBranch") or s["branch"]
     tok = s.get("token")
     data = None
-    try:  # codeload не тратит лимит API
-        data = _get("https://codeload.github.com/%s/zip/refs/heads/%s" % (s["repo"], br), None, 120)
-    except Exception:
-        if not tok:
-            raise
+    for b in dict.fromkeys([br, FALLBACK_BRANCH]):
+        try:  # codeload не тратит лимит API
+            data = _get("https://codeload.github.com/%s/zip/refs/heads/%s" % (s["repo"], b), None, 120)
+            br = b
+            break
+        except Exception as e:
+            core.log("codeload %s: %s" % (b, e))
+    if data is None and not tok:
+        raise RuntimeError("не удалось скачать обновление (ветки %s / %s)" % (br, FALLBACK_BRANCH))
     if data is None:
         data = _get("https://api.github.com/repos/%s/zipball/%s" % (s["repo"], br), tok, 120)
     buf = io.BytesIO(data)

@@ -75,7 +75,16 @@ def upload(comment, append=True):
 
     # --- текущее состояние ветки
     try:
-        ref = _req("GET", "/repos/%s/git/ref/heads/%s" % (repo, branch), tok)
+        try:
+            ref = _req("GET", "/repos/%s/git/ref/heads/%s" % (repo, branch), tok)
+        except GhError as e0:
+            from .updater import FALLBACK_BRANCH
+            if ("404" in str(e0)) and branch != FALLBACK_BRANCH:  # ветки нет — пишем в ветку разработки
+                core.log("ветка %s не найдена, использую %s" % (branch, FALLBACK_BRANCH))
+                branch = FALLBACK_BRANCH
+                ref = _req("GET", "/repos/%s/git/ref/heads/%s" % (repo, branch), tok)
+            else:
+                raise
     except GhError as e:
         if "404" in str(e) or "409" in str(e):
             # пустой репозиторий/нет ветки — создаём первый коммит через Contents API
