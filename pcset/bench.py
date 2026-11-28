@@ -90,7 +90,8 @@ def ff_run(ffmpeg, args, timeout=300):
     """Запуск ffmpeg с -progress; возвращает dict(frames, wall, fps, ok, err)."""
     cmd = [ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-y", "-progress", "pipe:1", "-nostats"] + args
     t0 = time.time()
-    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=core.popen_flags())
+    # высокий приоритет: иначе Windows 11 может загнать фоновый процесс без окна в режим энергосбережения (EcoQoS)
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=core.popen_flags() | (0x00000080 if core.IS_WIN else 0))
     frames = 0
     err_buf = []
     th = threading.Thread(target=lambda: err_buf.append(p.stderr.read().decode("utf-8", "replace")), daemon=True)
@@ -221,13 +222,15 @@ def _run(suites, label, phase, note):
                 JOB["stage"] = "prepare"
                 src = ff_source(ffmpeg)
                 run["ffmpegVersion"] = components.ffmpeg_version()
+                if core.IS_WIN:  # запретить Windows троттлить именно ffmpeg
+                    core.run(["powercfg", "/powerthrottling", "disable", "/path", ffmpeg], timeout=15)
         total = len(stages)
         for i, st in enumerate(stages):
             if _cancel.is_set():
                 raise RuntimeError("cancelled")
             JOB.update({"stage": st, "progress": round(100 * i / max(1, total))})
             _log("▶ " + st)
-            time.sleep(1.5)  # дать системе «остыть» после предыдущего этапа
+            _cooldown()
             sensors.HUB.record_start()
             t0 = time.time()
             try:
@@ -256,6 +259,18 @@ def _run(suites, label, phase, note):
             JOB.update({"state": "error", "error": str(e)}); _log("Ошибка: " + str(e))
     except Exception as e:
         JOB.update({"state": "error", "error": "%s: %s" % (type(e).__name__, e)}); _log("Ошибка: %s" % e)
+
+
+def _cooldown(limit=45, target=72):
+    """Перед этапом ждём, пока CPU остынет (иначе тепло прошлого теста искажает следующий). Не дольше limit секунд."""
+    t0 = time.time()
+    time.sleep(1.5)
+    while time.time() - t0 < limit and not _cancel.is_set():
+        t = (sensors.HUB.latest or {}).get("cpuTempC")
+        if t is None or t <= target:
+            return
+        JOB["stage"] = "остывание CPU (%d°C → %d°C)" % (t, target)
+        time.sleep(2)
 
 
 def _stage(st, exe, ffmpeg, src, s):

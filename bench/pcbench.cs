@@ -207,7 +207,7 @@ public static class Program
         const int BLK = 1024 * 1024; long total = sizeMB * 1024 * 1024; IntPtr raw; IntPtr buf = Aligned(BLK, out raw);
         byte[] fill = new byte[BLK]; new Random(99).NextBytes(fill); Marshal.Copy(fill, 0, buf, BLK); // несжимаемые данные
         List<double> wTl = new List<double>(), rTl = new List<double>();
-        double seqW = 0, seqR = 0, r4q1 = 0, r4q16 = 0, w4q1 = 0, r4lat = 0;
+        double seqW = 0, seqR = 0, r4q1 = 0, r4q16 = 0, w4q1 = 0, r4lat = 0, seqR8 = 0, seqW8 = 0;
         try
         {
             IntPtr h = Open(file, true, true); uint done; long written = 0; Stopwatch sw = Stopwatch.StartNew(); long secBytes = 0; int sec = 0;
@@ -228,6 +228,8 @@ public static class Program
             }
             seqR = (read / 1048576.0) / sw.Elapsed.TotalSeconds; CloseHandle(h);
 
+            seqR8 = SeqMulti(file, total, 8, false); Emit("{\"ev\":\"tick\",\"test\":\"disk\",\"phase\":\"seq-read-q8\",\"mbs\":" + F(seqR8) + "}");
+            seqW8 = SeqMulti(file, total, 8, true); Emit("{\"ev\":\"tick\",\"test\":\"disk\",\"phase\":\"seq-write-q8\",\"mbs\":" + F(seqW8) + "}");
             double lat; r4q1 = RandIo(file, total, 1, randSec, false, out lat); r4lat = lat;
             Emit("{\"ev\":\"tick\",\"test\":\"disk\",\"phase\":\"rand-read-q1\",\"iops\":" + F(r4q1) + "}");
             r4q16 = RandIo(file, total, 16, randSec, false, out lat);
@@ -238,7 +240,28 @@ public static class Program
         double minW = 0; if (wTl.Count > 3) { minW = double.MaxValue; for (int i = 1; i < wTl.Count; i++) if (wTl[i] < minW) minW = wTl[i]; }
         Emit("{\"ev\":\"result\",\"test\":\"disk\",\"dir\":" + Q(dir) + ",\"sizeMB\":" + sizeMB + ",\"seqWriteMBs\":" + F(seqW) + ",\"seqReadMBs\":" + F(seqR) +
              ",\"rand4kReadQ1Iops\":" + F(r4q1) + ",\"rand4kReadQ1LatUs\":" + F(r4lat) + ",\"rand4kReadQ16Iops\":" + F(r4q16) + ",\"rand4kWriteQ1Iops\":" + F(w4q1) +
-             ",\"seqWriteMinMBs\":" + F(minW) + ",\"writeTimeline\":" + Arr(wTl) + ",\"readTimeline\":" + Arr(rTl) + "}");
+             ",\"seqReadQ8MBs\":" + F(seqR8) + ",\"seqWriteQ8MBs\":" + F(seqW8) + ",\"seqWriteMinMBs\":" + F(minW) + ",\"writeTimeline\":" + Arr(wTl) + ",\"readTimeline\":" + Arr(rTl) + "}");
+    }
+
+    // Последовательные операции 1 МБ в N потоков (глубина очереди N) — сопоставимо с цифрами производителей SSD
+    static double SeqMulti(string file, long total, int threads, bool write)
+    {
+        const int BLK = 1024 * 1024; long perThread = (total / threads) / BLK * BLK; long done = 0; Thread[] ts = new Thread[threads];
+        for (int t = 0; t < threads; t++)
+        {
+            int id = t;
+            ts[t] = new Thread(delegate ()
+            {
+                IntPtr rw; IntPtr b = Aligned(BLK, out rw); byte[] d = new byte[BLK]; new Random(id + 5).NextBytes(d); Marshal.Copy(d, 0, b, BLK);
+                IntPtr h = Open(file, write, false); long np; uint n; long off = id * perThread, end = off + perThread, mine = 0;
+                SetFilePointerEx(h, off, out np, 0);
+                while (off < end) { if (write) WriteFile(h, b, BLK, out n, IntPtr.Zero); else ReadFile(h, b, BLK, out n, IntPtr.Zero); if (n == 0) break; off += n; mine += n; }
+                Interlocked.Add(ref done, mine); CloseHandle(h); Marshal.FreeHGlobal(rw);
+            });
+            ts[t].IsBackground = true;
+        }
+        Stopwatch sw = Stopwatch.StartNew(); for (int t = 0; t < threads; t++) ts[t].Start(); for (int t = 0; t < threads; t++) ts[t].Join(); sw.Stop();
+        return (done / 1048576.0) / sw.Elapsed.TotalSeconds;
     }
 
     static double RandIo(string file, long total, int threads, int seconds, bool write, out double latUs)
@@ -269,6 +292,9 @@ public static class Program
     }
 
     // ───────────────────────── Задержки (лаги/DPC) ─────────────────────────
+    [DllImport("winmm.dll")] static extern uint timeBeginPeriod(uint ms);
+    [DllImport("winmm.dll")] static extern uint timeEndPeriod(uint ms);
+
     static void Latency()
     {
         double sec = Arg("sec", 10);
@@ -285,8 +311,15 @@ public static class Program
         // джиттер Sleep(1)
         List<double> sl = new List<double>(); for (int i = 0; i < 200; i++) { long a = Stopwatch.GetTimestamp(); Thread.Sleep(1); sl.Add((Stopwatch.GetTimestamp() - a) * 1000.0 / freq); }
         sl.Sort(); double med = sl[sl.Count / 2], p99 = sl[(int)(sl.Count * 0.99)];
+        double hiMed = 0;
+        try
+        {   // с таймером 1 мс (так делают игры и мультимедиа-программы)
+            timeBeginPeriod(1); List<double> s2 = new List<double>();
+            for (int i = 0; i < 200; i++) { long a = Stopwatch.GetTimestamp(); Thread.Sleep(1); s2.Add((Stopwatch.GetTimestamp() - a) * 1000.0 / freq); }
+            timeEndPeriod(1); s2.Sort(); hiMed = s2[s2.Count / 2];
+        } catch (Exception) { }
         Emit("{\"ev\":\"result\",\"test\":\"latency\",\"sec\":" + F(sec) + ",\"maxGapUs\":" + F(maxGap) + ",\"gapsOver100us\":" + gt100 + ",\"gapsOver500us\":" + gt500 + ",\"gapsOver1ms\":" + gt1ms +
-             ",\"gapsOver5ms\":" + gt5ms + ",\"gapsOver10ms\":" + gt10ms + ",\"stallPctTime\":" + F(100.0 * sumGap / (sec * 1e6)) + ",\"sleep1MedianMs\":" + F(med) + ",\"sleep1P99Ms\":" + F(p99) + "}");
+             ",\"gapsOver5ms\":" + gt5ms + ",\"gapsOver10ms\":" + gt10ms + ",\"stallPctTime\":" + F(100.0 * sumGap / (sec * 1e6)) + ",\"sleep1MedianMs\":" + F(med) + ",\"sleep1P99Ms\":" + F(p99) + ",\"sleep1HiResMedianMs\":" + F(hiMed) + "}");
     }
 
     // ───────────────────────── Игровая симуляция (CPU-часть кадра) ─────────────────────────

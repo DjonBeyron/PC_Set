@@ -92,13 +92,21 @@ def analyze(s, run=None):
         bus = None
         for d in s.get("disks") or []:
             bus = bus or d.get("bus")
-        if dk.get("seqReadMBs") and any((d.get("bus") == "NVMe") for d in s.get("disks") or []) and dk["seqReadMBs"] < 1200:
-            f.append(F("warn", "nvme-slow", "NVMe читает медленно (%.0f MB/s)" % dk["seqReadMBs"], "Для NVMe ожидается >1500 MB/s: проверьте слот/PCIe-линки, драйвер NVMe, троттлинг по температуре."))
+        best_r = max(dk.get("seqReadMBs") or 0, dk.get("seqReadQ8MBs") or 0)
+        if best_r and any((d.get("bus") == "NVMe") for d in s.get("disks") or []) and best_r < 1200:
+            f.append(F("warn", "nvme-slow", "NVMe читает медленно (%.0f MB/s)" % best_r, "Для NVMe ожидается >1500 MB/s: проверьте слот/PCIe-линки, драйвер NVMe, троттлинг по температуре."))
         if dk.get("seqWriteMBs") and dk.get("seqWriteMinMBs") and dk["seqWriteMinMBs"] < dk["seqWriteMBs"] * 0.3:
             f.append(F("info", "ssd-cache", "Запись SSD резко падает после заполнения кэша", "Минимум %.0f MB/s при среднем %.0f MB/s — особенность SSD без DRAM/QLC; для монтажа держите кэш на другом диске." % (dk["seqWriteMinMBs"], dk["seqWriteMBs"])))
         la = r.get("latency") or {}
         if la.get("gapsOver1ms", 0) > 5 or la.get("maxGapUs", 0) > 5000:
             f.append(F("warn", "latency-stalls", "Системные паузы (лаги потоков): макс %.1f мс, >1 мс: %d" % (la.get("maxGapUs", 0) / 1000, la.get("gapsOver1ms", 0)), "Обычно виноваты драйверы (DPC), антивирус или фоновые службы. Проверьте после правок."))
+        for stg in ("ff-x264", "ff-x264-4k", "ff-effects"):
+            ag = (((run.get("stages") or {}).get(stg) or {}).get("sensors") or {}).get("agg") or {}
+            perf, load, tmp = (ag.get("cpuPerfPct") or {}).get("avg"), (ag.get("cpuLoad") or {}).get("avg"), (ag.get("cpuTempC") or {}).get("avg")
+            if perf and load and perf < 70 and load < 60 and (tmp or 0) < 85 and (r.get(stg) or {}).get("fps", 1) > 0 and stg != "ff-effects":
+                f.append(F("warn", "ecoqos-" + stg, "Во время «%s» CPU работал на %.0f%% производительности при загрузке %.0f%%" % (stg, perf, load),
+                           "Температура нормальная (%.0f°C), но процессор не разгоняется и не загружается полностью — признак ограничения со стороны Windows (режим питания / Power Throttling фоновых процессов)." % (tmp or 0), "hwl-power-throttling-off"))
+                break
         gm = r.get("game") or {}
         if gm.get("low1Fps") and gm.get("avgFps") and gm["low1Fps"] < gm["avgFps"] * 0.4:
             f.append(F("warn", "frame-stutter", "Неровные кадры в симуляции (1%% low = %.0f%% от среднего)" % (100 * gm["low1Fps"] / gm["avgFps"]), "Есть статтеры: фоновая нагрузка, парковка ядер, энергосбережение."))

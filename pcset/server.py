@@ -214,10 +214,16 @@ def serve():
     _evict_old(port)
     core.ensure("snapshots")
     sensors.HUB.start(components.lhm_dir())
+    class QuietServer(ThreadingHTTPServer):
+        def handle_error(self, request, client_address):  # браузер закрыл вкладку/соединение — не ошибка
+            import sys as _s
+            if isinstance(_s.exc_info()[1], (ConnectionError, TimeoutError)):
+                return
+            core.log("server: " + traceback.format_exc())
     httpd = None
     for p in range(port, port + 20):
         try:
-            httpd = ThreadingHTTPServer(("127.0.0.1", p), H)
+            httpd = QuietServer(("127.0.0.1", p), H)
             port = p
             break
         except OSError:
