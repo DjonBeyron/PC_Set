@@ -17,18 +17,44 @@ def http_json(url):
         return json.loads(r.read().decode("utf-8"))
 
 
-def download(url, dest, key):
-    req = urllib.request.Request(url, headers={"User-Agent": "pc-set"})
-    with urllib.request.urlopen(req, timeout=60) as r, open(dest, "wb") as f:
-        total = int(r.headers.get("Content-Length") or 0)
-        got = 0
-        while True:
-            b = r.read(1 << 20)
-            if not b:
+def download(url, dest, key, tries=12):
+    """Скачивание с докачкой (Range) и повторами: большие файлы по нестабильной сети/через CDN часто рвутся."""
+    import urllib.error
+    got, total, last = 0, 0, None
+    if os.path.exists(dest):
+        os.remove(dest)
+    for attempt in range(1, tries + 1):
+        try:
+            hdr = {"User-Agent": "pc-set"}
+            if got:
+                hdr["Range"] = "bytes=%d-" % got
+            with urllib.request.urlopen(urllib.request.Request(url, headers=hdr), timeout=30) as r:
+                if got and getattr(r, "status", 200) != 206:
+                    got = 0  # сервер не поддерживает докачку — начинаем заново
+                cl = int(r.headers.get("Content-Length") or 0)
+                total = got + cl if cl else total
+                with open(dest, "ab" if got else "wb") as f:
+                    while True:
+                        b = r.read(1 << 18)
+                        if not b:
+                            break
+                        f.write(b)
+                        got += len(b)
+                        PROGRESS[key] = {"got": got, "total": total, "msg": "попытка %d" % attempt}
+            if total and got < total:
+                raise ConnectionError("получено %d из %d" % (got, total))
+            return
+        except urllib.error.HTTPError as e:
+            if e.code == 416 and total and got >= total:
+                return
+            last = e
+            if e.code in (401, 403, 404):
                 break
-            f.write(b)
-            got += len(b)
-            PROGRESS[key] = {"got": got, "total": total}
+        except (OSError, ConnectionError) as e:
+            last = e
+        PROGRESS[key] = {"got": got, "total": total, "msg": "обрыв связи, повтор %d/%d" % (attempt, tries)}
+        time.sleep(min(2 * attempt, 10))
+    raise RuntimeError("не удалось скачать %s: %s" % (url.split("/")[-1], last))
 
 
 def lhm_dir():
@@ -100,20 +126,36 @@ def install(name):
                             break
                 PROGRESS[name] = {"done": True, "msg": rel.get("tag_name", "")}
             elif name == "ffmpeg":
-                rel = http_json(FFMPEG_API)
-                assets = [a for a in rel["assets"] if re.search(r"win64-gpl-\d", a["name"]) and a["name"].endswith(".zip")] or \
-                         [a for a in rel["assets"] if "win64-gpl" in a["name"] and "shared" not in a["name"] and a["name"].endswith(".zip")]
-                if not assets:
-                    raise RuntimeError("не нашёл сборку ffmpeg win64-gpl")
-                pick = assets[0]
-                dest = os.path.join(comp_dir("_dl"), pick["name"])
-                download(pick["browser_download_url"], dest, name)
+                cands = []
+                try:
+                    rel = http_json(FFMPEG_API)
+                    for rx in (r"win64-gpl-\d", r"win64-lgpl-\d"):
+                        for a_ in rel["assets"]:
+                            if re.search(rx, a_["name"]) and a_["name"].endswith(".zip"):
+                                cands.append((a_["name"], a_["browser_download_url"]))
+                except Exception:
+                    pass
+                cands.append(("ffmpeg-release-essentials.zip (gyan.dev)", "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip"))
+                dest, err, used = os.path.join(comp_dir("_dl"), "ffmpeg.zip"), None, None
+                for nm, url in cands:
+                    try:
+                        PROGRESS[name] = {"got": 0, "total": 0, "msg": nm}
+                        download(url, dest, name)
+                        with zipfile.ZipFile(dest) as z:
+                            z.testzip()
+                        used = nm
+                        break
+                    except Exception as e:
+                        err = e
+                if not used:
+                    raise RuntimeError(str(err))
+                PROGRESS[name] = {"got": 1, "total": 1, "msg": "распаковка…"}
                 target = os.path.join(core.DATA, "components", "ffmpeg")
                 shutil.rmtree(target, ignore_errors=True)
                 os.makedirs(target)
                 with zipfile.ZipFile(dest) as z:
                     z.extractall(target)
-                PROGRESS[name] = {"done": True, "msg": pick["name"]}
+                PROGRESS[name] = {"done": True, "msg": used}
             elif name == "pawnio":
                 rc, out, err = core.run(["winget", "install", "--id", "namazso.PawnIO", "-e", "--silent", "--accept-source-agreements", "--accept-package-agreements"], timeout=300)
                 if rc != 0:
