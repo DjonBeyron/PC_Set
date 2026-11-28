@@ -291,13 +291,23 @@ document.addEventListener("click", async ev => {
     if (a === "quit") { await api.post("/api/quit"); document.body.innerHTML = "<p style='padding:30px'>Приложение остановлено. Можно закрыть вкладку.</p>"; return; }
   } catch (e) { toast("Ошибка: " + e.message, 9000); }
 });
+function updError(msg) {
+  const ov = $("#updOv"); if (ov) ov.remove();
+  $("#modalBody").innerHTML = `<h3>Обновление не выполнено</h3><div class="log">${esc(msg)}</div><p class="dim">Ручной способ: запустите <code>UPDATE.bat</code> в папке приложения. Чтобы я увидел причину — отправьте логи.</p><div class="row"><button data-act="closeModal" class="ghost">Закрыть</button><button onclick="openUploadModal()">Отправить логи в репозиторий</button></div>`;
+  $("#modal").classList.remove("hidden");
+}
 async function doUpdate() {
-  try { toast("Проверяю обновление…", 2500); const r = await api.get("/api/update/check"); if (r.error) return toast("Проверка обновления: " + r.error, 8000);
+  try {
+    toast("Проверяю обновление…", 2500); const r = await api.get("/api/update/check"); if (r.error) return updError("Проверка версии: " + r.error);
     if (!r.available) return toast(`Установлена актуальная версия ${r.current}`);
     if (!confirm(`Доступна версия ${r.remote} (у вас ${r.current}). Обновить и перезапустить? Ваши данные (data/) сохранятся.`)) return;
-    await api.post("/api/update/apply"); document.body.insertAdjacentHTML("beforeend", '<div class="modal" id="updOv"><div class="modal-box wide"><h3>Обновление…</h3><div class="progress ind"><i style="width:100%"></i></div><div class="dim">Файлы загружены, приложение перезапускается.</div></div></div>');
-    const t0 = Date.now(); const w = setInterval(async () => { try { const s = await api.get("/api/state"); if (s.version !== r.current || Date.now() - t0 > 60000) { clearInterval(w); location.reload(); } } catch (e) { } }, 1500);
-  } catch (e) { toast("Ошибка: " + e.message, 8000); }
+    document.body.insertAdjacentHTML("beforeend", '<div class="modal" id="updOv"><div class="modal-box wide"><h3>Обновление…</h3><div class="progress ind"><i style="width:100%"></i></div><div class="dim" id="updMsg">Скачиваю файлы…</div></div></div>');
+    const res = await api.post("/api/update/apply"); $("#updMsg").textContent = "Файлы заменены (" + res.files + "), перезапускаю приложение…";
+    const t0 = Date.now(); const w = setInterval(async () => {
+      try { const s = await api.get("/api/state"); if (s.bootVersion === res.version) { clearInterval(w); location.reload(); } } catch (e) { }
+      if (Date.now() - t0 > 45000) { clearInterval(w); updError("Файлы обновлены до " + res.version + ", но приложение не перезапустилось само. Закройте его и запустите START.bat."); }
+    }, 1500);
+  } catch (e) { updError("Установка обновления: " + e.message); }
 }
 async function doUpload(btn, cSel, aSel, oSel) {
   btn.disabled = true; $(oSel).textContent = "Собираю диагностику и загружаю…";

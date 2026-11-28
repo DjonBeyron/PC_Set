@@ -110,9 +110,7 @@ def api_post(path, body):
     if path == "/api/update/apply":
         r = updater.apply_update()
         RESTART["flag"] = True
-        def _restart():
-            core.respawn(); os._exit(0)
-        threading.Timer(1.5, _restart).start()
+        threading.Timer(1.0, core.respawn_and_exit).start()
         return r
     if path == "/api/elevate":
         if not core.IS_WIN:
@@ -122,9 +120,7 @@ def api_post(path, body):
         threading.Timer(1.0, lambda: os._exit(0)).start()
         return {"ok": True}
     if path == "/api/restart":
-        def _r():
-            core.respawn(); os._exit(0)
-        threading.Timer(0.8, _r).start()
+        threading.Timer(0.5, core.respawn_and_exit).start()
         return {"ok": True}
     if path == "/api/quit":
         threading.Timer(0.5, lambda: os._exit(0)).start()

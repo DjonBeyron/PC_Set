@@ -32,6 +32,13 @@ def remote_version():
 
 
 def _remote_version(s, br, tok, errs):
+    # 0) zip ветки с codeload (~150 КБ): свежий, без кэша raw.githubusercontent
+    try:
+        z = zipfile.ZipFile(io.BytesIO(_get("https://codeload.github.com/%s/zip/refs/heads/%s" % (s["repo"], br), None, 60)))
+        vn = next(n for n in z.namelist() if n.count("/") == 1 and n.endswith("/version.json"))
+        return json.loads(z.read(vn).decode("utf-8-sig"))["version"]
+    except Exception as e:
+        errs.append("codeload: %s" % e)
     # 1) raw.githubusercontent.com — не тратит лимит API (публичный репозиторий)
     try:
         return json.loads(_get("https://raw.githubusercontent.com/%s/%s/version.json?t=%d" % (s["repo"], br, int(time.time()))).decode())["version"]

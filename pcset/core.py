@@ -167,8 +167,22 @@ def pyw():
 
 def respawn(extra=()):
     """Запустить новый экземпляр приложения скрыто (для обновления/перезапуска)."""
-    subprocess.Popen([pyw(), "-m", "pcset", "--no-browser", "--restart"] + list(extra), cwd=ROOT, creationflags=(0x08000000 | 0x00000008) if IS_WIN else 0,
-                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
+    return subprocess.Popen([pyw(), "-m", "pcset", "--no-browser", "--restart"] + list(extra), cwd=ROOT, creationflags=(0x08000000 | 0x00000008) if IS_WIN else 0,
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
+
+
+def respawn_and_exit():
+    """Запустить новую копию и завершиться; если новая не стартовала — остаёмся работать и пишем в лог."""
+    try:
+        p = respawn()
+        time.sleep(1.0)
+        if p.poll() is not None:
+            log("перезапуск: новый процесс сразу завершился (код %s)" % p.returncode)
+            return False
+    except Exception as e:
+        log("перезапуск не удался: %s" % e)
+        return False
+    os._exit(0)
 
 
 def popen_flags():
