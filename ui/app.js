@@ -150,7 +150,7 @@ VIEWS.bench = async () => {
   <div class="card"><p class="dim" style="margin-top:0">Нативные тесты (C# без внешних зависимостей) + ffmpeg (экспорт/эффекты, как в монтажных программах) + WebGL (GPU: игровая сцена и эффекты 4K). Во время замера ничего не запускайте, ноутбук — на зарядке. Для сравнения «до/после» используйте одни и те же настройки.</p>
   <div class="row">${Object.entries(S.suites).map(([k, l]) => `<label class="chk"><input type="checkbox" class="suite" value="${k}" ${S.defaultSuites.includes(k) ? "checked" : ""}> ${esc(l)}</label>`).join("")}</div>
   <div class="row"><select id="bPhase"><option value="before">ДО правок</option><option value="after">ПОСЛЕ правок</option><option value="other">Другое</option></select>
-  <input type="text" id="bLabel" placeholder="Название замера (напр. «до оптимизации»)" style="flex:1;min-width:240px"><button id="bStart" data-act="benchStart">▶ Запустить замер</button><button class="ghost" data-act="benchCancel" id="bCancel">Стоп</button></div>
+  <input type="text" id="bLabel" placeholder="Название замера (напр. «до оптимизации»)" style="flex:1;min-width:200px"><input type="text" id="bNote" placeholder="Условия (напр. «на морозе −20 °C», «на подставке»)" style="flex:1;min-width:200px"><button id="bStart" data-act="benchStart">▶ Запустить замер</button><button class="ghost" data-act="benchCancel" id="bCancel">Стоп</button></div>
   <div id="bProg"></div></div>
   <div id="bLast"></div>
   <h3>Сохранённые замеры (${runs.length})</h3><div id="bRuns">${runsTable(runs)}</div>`;
@@ -198,7 +198,7 @@ function lineChart(cv, series) {
 // ───────── Итоговое сравнение: первый · предыдущий · свежий (столбики) ─────────
 function renderReport3(rep) {
   if (rep.error) return `<div class="card dim">${esc(rep.error)}</div>`;
-  const fmtRun = r => r ? `${esc(r.ts.replace("T", " ").slice(0, 16))} · ${esc(r.label || r.phase || "")} <span class="dim">v${esc(r.appVersion)}</span>` : "—";
+  const fmtRun = r => r ? `${esc(r.ts.replace("T", " ").slice(0, 16))} · ${esc(r.label || r.phase || "")} ${r.note ? `<b style="color:#ffd27a">[${esc(r.note)}]</b>` : ""} <span class="dim">v${esc(r.appVersion)}</span>` : "—";
   const dg = rep.diagnosis;
   const arrow = { better: "▲", worse: "▼", same: "≈" };
   const pct = (v, verdict) => v == null ? '<span class="dim">—</span>' : `<span class="${verdict}">${arrow[verdict] || ""} ${v > 0 ? "+" : ""}${v}%</span>`;
@@ -299,7 +299,7 @@ document.addEventListener("click", async ev => {
     if (a === "elevate") { if (!confirm("Приложение перезапустится с правами администратора (запрос UAC).")) return; await api.post("/api/elevate"); toast("Перезапуск… откройте http://127.0.0.1:8765/ через несколько секунд", 15000); setTimeout(() => location.reload(), 6000); return; }
     if (a === "snapshot") { await api.post("/api/snapshot", {}); await refreshState(); const h = $("#snapHolder"); if (h) h.innerHTML = snapBar(); const w = setInterval(async () => { await refreshState(); if (S.snapshotJob.state !== "running") { clearInterval(w); if (tab === "overview") go("overview"); } }, 1000); return; }
     if (a === "setupStart") { await api.post("/api/setup/start"); await refreshState(); const b = $("#reqHolder"); if (b) b.innerHTML = reqCard(); return; }
-    if (a === "benchStart") { const suites = [...document.querySelectorAll(".suite:checked")].map(x => x.value); if (!suites.length) return toast("Выберите хотя бы один набор"); window._shown = null; await api.post("/api/bench/start", { suites, phase: $("#bPhase").value, label: $("#bLabel").value }); toast("Замер запущен. Не трогайте ПК и держите вкладку открытой."); return; }
+    if (a === "benchStart") { const suites = [...document.querySelectorAll(".suite:checked")].map(x => x.value); if (!suites.length) return toast("Выберите хотя бы один набор"); window._shown = null; await api.post("/api/bench/start", { suites, phase: $("#bPhase").value, label: $("#bLabel").value, note: ($("#bNote") || {}).value || "" }); toast("Замер запущен. Не трогайте ПК и держите вкладку открытой."); return; }
     if (a === "benchCancel") return api.post("/api/bench/cancel");
     if (a === "showRun") { go("bench").then(() => showRun(t.dataset.id, "#bLast")); return; }
     if (a === "compare") return doCompare();

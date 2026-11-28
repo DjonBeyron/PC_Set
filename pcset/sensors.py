@@ -49,7 +49,12 @@ def summarize(sample):
     fans = [s["value"] for s in sens if s["type"] == "Fan"]
     if fans:
         m["fanRpm"] = max(fans)
+    storage = [s["value"] for s in sens if s["hwType"] == "Storage" and s["type"] == "Temperature"]
+    if storage:
+        m["nvmeTempC"] = max(storage)
     thermal = sample.get("thermal") or []
+    if thermal and any(z.get("tempC") for z in thermal):
+        m["skinZoneC"] = max(z["tempC"] for z in thermal if z.get("tempC"))
     if thermal:
         m["thermalPassiveLimit"] = max((z.get("passiveLimit") or 0) for z in thermal)
     perf = sample.get("perf") or {}
@@ -174,7 +179,7 @@ def stage_summary(samples):
     """Агрегаты по стадии бенчмарка + прореженный таймлайн (<=120 точек)."""
     if not samples:
         return {"samples": 0}
-    keys = ["cpuTempC", "cpuClockMHz", "cpuFreqMHz", "cpuPowerW", "cpuLoad", "cpuPerfPct", "cpuPerfLimitPct", "fanRpm", "thermalPassiveLimit", "gpuTempC", "gpuClockMHz", "gpuPowerW", "gpuLoad"]
+    keys = ["cpuTempC", "cpuClockMHz", "cpuFreqMHz", "cpuPowerW", "cpuLoad", "cpuPerfPct", "cpuPerfLimitPct", "fanRpm", "thermalPassiveLimit", "nvmeTempC", "skinZoneC", "gpuTempC", "gpuClockMHz", "gpuPowerW", "gpuLoad"]
     agg = {}
     for k in keys:
         vals = [s[k] for s in samples if isinstance(s.get(k), (int, float))]

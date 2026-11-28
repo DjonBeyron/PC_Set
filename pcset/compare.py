@@ -228,6 +228,6 @@ def report3(runs):
         for tag, l in dd.items():
             pct = (math.exp(sum(l) / len(l)) - 1) * 100
             groups[g][tag] = {"pct": round(pct, 1), "verdict": "same" if abs(pct) < NEUTRAL_PCT else ("better" if pct > 0 else "worse")}
-    meta = lambda r: None if not r else {"id": r["id"], "ts": r["ts"], "label": r.get("label"), "phase": r.get("phase"), "appVersion": r.get("appVersion"), "protocol": proto(r), "powerPlan": (r.get("env") or {}).get("powerPlan")}
+    meta = lambda r: None if not r else {"id": r["id"], "ts": r["ts"], "label": r.get("label"), "note": r.get("note"), "phase": r.get("phase"), "appVersion": r.get("appVersion"), "protocol": proto(r), "powerPlan": (r.get("env") or {}).get("powerPlan")}
     return {"first": meta(first), "prev": meta(prev), "latest": meta(latest), "firstSameProtocol": meta(first_same), "rows": rows, "groups": groups,
             "protocolNote": (proto(first) != lp), "diagnosis": latest.get("diagnosis"), "count": len(runs), "baselineManual": base.get("manual")}

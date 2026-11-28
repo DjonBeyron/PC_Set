@@ -33,7 +33,7 @@ while ($true) {
   try {
     $pi = Get-CimInstance Win32_PerfFormattedData_Counters_ProcessorInformation -Filter "Name='_Total'"
     if ($pi) { $o.perf = [ordered]@{ performancePct=$pi.PercentProcessorPerformance; utilityPct=$pi.PercentProcessorUtility; loadPct=$pi.PercentProcessorTime; limitPct=$pi.PercentPerformanceLimit; freqMHz=$pi.ProcessorFrequency } }
-    $tz = @(Get-CimInstance Win32_PerfFormattedData_Counters_ThermalZoneInformation | ForEach-Object { [ordered]@{ name=$_.Name; passiveLimit=$_.PercentPassiveLimit; reasons=$_.ThrottleReasons } })
+    $tz = @(Get-CimInstance Win32_PerfFormattedData_Counters_ThermalZoneInformation | ForEach-Object { [ordered]@{ name=$_.Name; passiveLimit=$_.PercentPassiveLimit; reasons=$_.ThrottleReasons; tempC=[math]::Round($_.Temperature - 273.15, 1) } })
     if ($tz.Count) { $o.thermal = $tz }
   } catch {}
   if (-not $lhmOk) {
