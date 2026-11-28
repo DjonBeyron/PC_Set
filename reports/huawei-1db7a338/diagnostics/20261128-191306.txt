@@ -1,0 +1,159 @@
+=== PC SET диагностика 2026-11-28T19:13:03 ===
+версия приложения: 1.26
+python: 3.14.0 | Windows-11-10.0.26200-SP0
+админ: True | папка: C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef | pid: 13720 | код в памяти: 1.26 | version.json: 1.26
+репозиторий: DjonBeyron/PC_Set | ветка: main | ветка обновлений: HUAWEI | токен: задан
+питание (сырые значения): {'onAC': True, 'batteryPct': 100, 'raw': {'ACLineStatus': 1, 'BatteryFlag': 1, 'pct': 100}, 'noBattery': False}
+системный прокси: {'http': 'http://127.0.0.1:3067', 'https': 'http://127.0.0.1:3067', 'ftp': 'http://127.0.0.1:3067'}
+запущенные копии PC SET:
+13720 C:\Users\<user>\AppData\Local\Programs\Python\Python314\pythonw.exe | C:\Users\<user>\AppData\Local\Programs\Python\Python314\pythonw.exe -m pcset --no-browser --restart
+
+--- компоненты ---
+csc: ok=True progress=None
+lhm: ok=True progress=None
+pawnio: ok=True progress=None
+ffmpeg: ok=True progress=None
+
+--- доступность сети с этого ПК ---
+raw.githubusercontent.com: HTTP 404 Not Found (0.7 c)
+codeload.github.com: HTTP 404 Not Found (0.7 c)
+github.com (релизы): OK 206 (1.8 c)
+api.github.com: OK 206 (0.5 c)
+gyan.dev: OK 206 (0.9 c)
+python.org: OK 206 (0.5 c)
+
+--- последние события ---
+2026-11-28T18:50:17 update Приложение обновлено до 1.25 (файлов: 54)
+2026-11-28T18:51:31 snapshot Снимок системы: перед замером
+2026-11-28T18:57:30 benchmark Замер [before] до исправлений
+2026-11-28T18:58:26 upload Логи выгружены в репозиторий (дополнить)
+2026-11-28T19:05:03 update Приложение обновлено до 1.26 (файлов: 54)
+2026-11-28T19:05:35 snapshot Снимок системы: до undo example-power-plan
+2026-11-28T19:05:37 fix_undone Схема питания «Максимальная производительность» (НЕ рекомендуется для этого ноутбука): откачен ✓
+2026-11-28T19:05:48 snapshot Снимок системы: после undo example-power-plan
+2026-11-28T19:06:00 snapshot Снимок системы: до undo hwl-power-mode-best
+2026-11-28T19:06:02 fix_undone Режим питания Windows «Максимальная производительность» (нужно откатить — греет ноутбук в простое): откачен ✓
+2026-11-28T19:06:13 snapshot Снимок системы: после undo hwl-power-mode-best
+2026-11-28T19:12:15 benchmark Замер [before] до исправлений
+
+--- app.log (хвост) ---
+  File "C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\pcset\sync.py", line 92, in upload
+    ref = _req("GET", "/repos/%s/git/ref/heads/%s" % (repo, branch), tok)
+  File "C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\pcset\sync.py", line 32, in _req
+    raise GhError("%s %s → %s" % (method, path, e))
+pcset.sync.GhError: GET /repos/DjonBeyron/PC_Set/git/ref/heads/main → <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>
+2026-11-28 16:52:07 ветка main не найдена, использую claude/gifted-allen-enz9ef
+2026-11-28 16:52:27 POST /api/sync/upload: PATCH /repos/DjonBeyron/PC_Set/git/refs/heads/claude/gifted-allen-enz9ef → 422 {"message":"Update is not a fast forward","documentation_url":"https://docs.github.com/rest/git/refs#update-a-reference","status":"422"}
+Traceback (most recent call last):
+  File "C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\pcset\sync.py", line 18, in _req
+    with urllib.request.urlopen(req, timeout=60) as r:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python314\Lib\urllib\request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python314\Lib\urllib\request.py", line 493, in open
+    response = meth(req, response)
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python314\Lib\urllib\request.py", line 602, in http_response
+    response = self.parent.error(
+        'http', request, response, code, msg, hdrs)
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python314\Lib\urllib\request.py", line 531, in error
+    return self._call_chain(*args)
+           ~~~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python314\Lib\urllib\request.py", line 464, in _call_chain
+    result = func(*args)
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python314\Lib\urllib\request.py", line 611, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 422: Unprocessable Entity
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\pcset\server.py", line 190, in do_POST
+    r = api_post(self.path, body)
+  File "C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\pcset\server.py", line 119, in api_post
+    return sync.upload(body.get("comment", ""), bool(body.get("append", True)))
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\pcset\sync.py", line 159, in upload
+    _req("PATCH", "/repos/%s/git/refs/heads/%s" % (repo, branch), tok, {"sha": nc["sha"]})
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\pcset\sync.py", line 30, in _req
+    raise GhError("%s %s → %s %s" % (method, path, e.code, msg[:300]))
+pcset.sync.GhError: PATCH /repos/DjonBeyron/PC_Set/git/refs/heads/claude/gifted-allen-enz9ef → 422 {"message":"Update is not a fast forward","documentation_url":"https://docs.github.com/rest/git/refs#update-a-reference","status":"422"}
+2026-11-28 16:52:45 ветка main не найдена, использую claude/gifted-allen-enz9ef
+2026-11-28 16:56:58 ветка HUAWEI недоступна, версия взята из claude/gifted-allen-enz9ef
+2026-11-28 16:57:02 codeload HUAWEI: HTTP Error 404: Not Found
+2026-11-28 16:57:03 обновление: 47 файлов -> 1.22, папка C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef, ветка claude/gifted-allen-enz9ef
+2026-11-28 16:57:07 killall: kill pid 8808 powershell.exe; closed: 1
+PC SET 1.22 — http://127.0.0.1:8765/  (admin=True)
+2026-11-28 17:16:40 GET /api/state: [WinError 10053] An established connection was aborted by the software in your host machine
+Traceback (most recent call last):
+  File "C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\pcset\server.py", line 167, in do_GET
+    return self._send(404 if r is None else 200, {"error": "not found"} if r is None else r)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\pcset\server.py", line 153, in _send
+    self.end_headers()
+    ~~~~~~~~~~~~~~~~^^
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python314\Lib\http\server.py", line 587, in end_headers
+    self.flush_headers()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python314\Lib\http\server.py", line 591, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python314\Lib\socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+ConnectionAbortedError: [WinError 10053] An established connection was aborted by the software in your host machine
+2026-11-28 17:56:59 killall: closed: 0
+PC SET 1.22 — http://127.0.0.1:8765/  (admin=True)
+2026-11-28 18:03:12 ветка main не найдена, использую claude/gifted-allen-enz9ef
+2026-11-28 18:10:20 ветка HUAWEI недоступна, версия взята из claude/gifted-allen-enz9ef
+2026-11-28 18:10:23 codeload HUAWEI: HTTP Error 404: Not Found
+2026-11-28 18:10:24 обновление: 48 файлов -> 1.23, папка C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef, ветка claude/gifted-allen-enz9ef
+2026-11-28 18:10:27 killall: kill pid 19280 powershell.exe; closed: 1
+PC SET 1.23 — http://127.0.0.1:8765/  (admin=True)
+2026-11-28 18:10:43 ветка HUAWEI недоступна, версия взята из claude/gifted-allen-enz9ef
+2026-11-28 18:10:58 fix example-gamedvr-off apply: точка восстановления ✓ ok
+2026-11-28 18:11:10 fix example-gamedvr-off apply: снимок системы до ✓ {'os': {'caption': 'Microsoft Windows 11 Home Single Language', 'version': '10.0.26200', 'build': '26200', 'arch': '64-bit', 'displayVersion': '25H2', 'ubr': 9974, 'installDate': '2025-10-31T06:32:22'
+2026-11-28 18:11:11 fix example-gamedvr-off apply: скрипт apply.ps1 ✓ код 0
+2026-11-28 18:11:23 fix example-gamedvr-off apply: снимок системы после ✓ {'os': {'caption': 'Microsoft Windows 11 Home Single Language', 'version': '10.0.26200', 'build': '26200', 'arch': '64-bit', 'displayVersion': '25H2', 'ubr': 9974, 'installDate': '2025-10-31T06:32:22'
+2026-11-28 18:11:38 fix hwl-power-mode-best apply: точка восстановления ✓ WARNING: A new system restore point cannot be created because one has already been created within the past 1440 
+
+minutes. The frequency of restore point creation can be changed by creating the DWORD
+2026-11-28 18:11:49 fix hwl-power-mode-best apply: снимок системы до ✓ {'os': {'caption': 'Microsoft Windows 11 Home Single Language', 'version': '10.0.26200', 'build': '26200', 'arch': '64-bit', 'displayVersion': '25H2', 'ubr': 9974, 'installDate': '2025-10-31T06:32:22'
+2026-11-28 18:11:51 fix hwl-power-mode-best apply: скрипт apply.ps1 ✓ код 0
+2026-11-28 18:12:03 fix hwl-power-mode-best apply: снимок системы после ✓ {'os': {'caption': 'Microsoft Windows 11 Home Single Language', 'version': '10.0.26200', 'build': '26200', 'arch': '64-bit', 'displayVersion': '25H2', 'ubr': 9974, 'installDate': '2025-10-31T06:32:22'
+2026-11-28 18:12:10 fix hwl-power-throttling-off apply: точка восстановления ✓ WARNING: A new system restore point cannot be created because one has already been created within the past 1440 
+
+minutes. The frequency of restore point creation can be changed by creating the DWORD
+2026-11-28 18:12:22 fix hwl-power-throttling-off apply: снимок системы до ✓ {'os': {'caption': 'Microsoft Windows 11 Home Single Language', 'version': '10.0.26200', 'build': '26200', 'arch': '64-bit', 'displayVersion': '25H2', 'ubr': 9974, 'installDate': '2025-10-31T06:32:22'
+2026-11-28 18:12:23 fix hwl-power-throttling-off apply: скрипт apply.ps1 ✓ код 0
+2026-11-28 18:12:34 fix hwl-power-throttling-off apply: снимок системы после ✓ {'os': {'caption': 'Microsoft Windows 11 Home Single Language', 'version': '10.0.26200', 'build': '26200', 'arch': '64-bit', 'displayVersion': '25H2', 'ubr': 9974, 'installDate': '2025-10-31T06:32:22'
+2026-11-28 18:13:52 killall: closed: 0
+PC SET 1.23 — http://127.0.0.1:8765/  (admin=True)
+2026-11-28 18:22:02 ветка main не найдена, использую claude/gifted-allen-enz9ef
+2026-11-28 18:44:53 ветка HUAWEI недоступна, версия взята из claude/gifted-allen-enz9ef
+2026-11-28 18:45:19 codeload HUAWEI: HTTP Error 404: Not Found
+2026-11-28 18:45:20 обновление: 49 файлов -> 1.24, папка C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef, ветка claude/gifted-allen-enz9ef
+2026-11-28 18:45:25 killall: kill pid 17200 powershell.exe; closed: 1
+PC SET 1.24 — http://127.0.0.1:8765/  (admin=True)
+2026-11-28 18:50:12 ветка HUAWEI недоступна, версия взята из claude/gifted-allen-enz9ef
+2026-11-28 18:50:16 codeload HUAWEI: HTTP Error 404: Not Found
+2026-11-28 18:50:17 обновление: 54 файлов -> 1.25, папка C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef, ветка claude/gifted-allen-enz9ef
+2026-11-28 18:50:21 killall: kill pid 20292 powershell.exe; closed: 1
+PC SET 1.25 — http://127.0.0.1:8765/  (admin=True)
+2026-11-28 18:58:01 ветка main не найдена, использую claude/gifted-allen-enz9ef
+2026-11-28 19:05:00 ветка HUAWEI недоступна, версия взята из claude/gifted-allen-enz9ef
+2026-11-28 19:05:02 codeload HUAWEI: HTTP Error 404: Not Found
+2026-11-28 19:05:03 обновление: 54 файлов -> 1.26, папка C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef, ветка claude/gifted-allen-enz9ef
+2026-11-28 19:05:07 killall: kill pid 16008 powershell.exe; closed: 1
+PC SET 1.26 — http://127.0.0.1:8765/  (admin=True)
+2026-11-28 19:05:35 fix example-power-plan undo: снимок системы до ✓ {'os': {'caption': 'Microsoft Windows 11 Home Single Language', 'version': '10.0.26200', 'build': '26200', 'arch': '64-bit', 'displayVersion': '25H2', 'ubr': 9974, 'installDate': '2025-10-31T06:32:22'
+2026-11-28 19:05:36 fix example-power-plan undo: скрипт undo.ps1 ✓ код 0
+2026-11-28 19:05:37 fix example-power-plan undo: проверка состояния системы ✓ ????????? ??????? ????? [381b4222-f694-41f0-9685-ff5bb260df2e]; ??????? [381b4222-f694-41f0-9685-ff5bb260df2e]
+ | ????????????
+2026-11-28 19:05:48 fix example-power-plan undo: снимок системы после ✓ {'os': {'caption': 'Microsoft Windows 11 Home Single Language', 'version': '10.0.26200', 'build': '26200', 'arch': '64-bit', 'displayVersion': '25H2', 'ubr': 9974, 'installDate': '2025-10-31T06:32:22'
+2026-11-28 19:06:00 fix hwl-power-mode-best undo: снимок системы до ✓ {'os': {'caption': 'Microsoft Windows 11 Home Single Language', 'version': '10.0.26200', 'build': '26200', 'arch': '64-bit', 'displayVersion': '25H2', 'ubr': 9974, 'installDate': '2025-10-31T06:32:22'
+2026-11-28 19:06:01 fix hwl-power-mode-best undo: скрипт undo.ps1 ✓ код 0
+2026-11-28 19:06:02 fix hwl-power-mode-best undo: проверка состояния системы ✓ ????????? (??????? ?????): [ded574b5-45a0-4f42-8737-46345c09c238]; ? ??????? ??????: [ded574b5-45a0-4f42-8737-46345c09c238]
+ | ????????????
+2026-11-28 19:06:13 fix hwl-power-mode-best undo: снимок системы после ✓ {'os': {'caption': 'Microsoft Windows 11 Home Single Language', 'version': '10.0.26200', 'build': '26200', 'arch': '64-bit', 'displayVersion': '25H2', 'ubr': 9974, 'installDate': '2025-10-31T06:32:22'
