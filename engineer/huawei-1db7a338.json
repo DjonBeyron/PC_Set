@@ -15,7 +15,15 @@
   ],
   "sustainedSec": 40,
   "diskMB": 512,
-  "idleSec": 60
+  "idleSec": 60,
+  "ae": {
+   "width": 2560,
+   "height": 1440,
+   "fps": 30,
+   "duration": 6,
+   "frames": 60,
+   "layers": 12
+  }
  },
  "settle": {
   "tempC": 66,
@@ -86,11 +94,24 @@
  "manualActions": [
   {
    "title": "Экспортировать в Premiere / Media Encoder с аппаратным кодированием Intel Quick Sync",
-   "why": "Главная оставшаяся прибавка: в тестах Quick Sync кодирует H.264 со скоростью ~134 fps против ~26 fps на процессоре (в 5 раз быстрее и без перегрева). Premiere/Media Encoder → Export Settings → Video → «Encoding Settings» → Performance: «Hardware Encoding». Для HEVC — то же. Качество при этом немного ниже x264 при одинаковом битрейте; для черновиков и YouTube разница незаметна."
+   "why": "Главная оставшаяся прибавка: в тестах Quick Sync кодирует H.264 со скоростью ~134 fps против ~26 fps на процессоре (в 5 раз быстрее и без перегрева). Premiere/Media Encoder → Export Settings → Video → «Encoding Settings» → Performance: «Hardware Encoding». Для HEVC — то же. Качество при этом немного ниже x264 при одинаковом битрейте; для черновиков и YouTube разница незаметна.",
+   "app": "premiere",
+   "steps": [
+    "Premiere Pro или Media Encoder → File → Export → Media (Ctrl+M).",
+    "Format: H.264 (или HEVC). Вкладка Video → прокрутите до «Encoding Settings».",
+    "Performance: выберите «Hardware Encoding» (вместо «Software Encoding»).",
+    "Экспортируйте обычный проект и сравните время с прежним. Для чистового мастера с минимальным размером файла можно оставить Software Encoding."
+   ]
   },
   {
    "title": "В Premiere: Настройки → Media → включить «Enable hardware accelerated decoding (requires restart)»",
-   "why": "Предпросмотр H.264/HEVC на таймлайне декодируется встроенной графикой, а не процессором — меньше нагрев и лаги."
+   "why": "Предпросмотр H.264/HEVC на таймлайне декодируется встроенной графикой, а не процессором — меньше нагрев и лаги.",
+   "app": "premiere",
+   "steps": [
+    "Premiere Pro → Edit → Preferences → Media.",
+    "Включите «Enable hardware accelerated decoding (requires restart)».",
+    "Перезапустите Premiere."
+   ]
   },
   {
    "title": "Режим Huawei PC Manager держать на Performance (Fn+P)",
@@ -103,6 +124,58 @@
   {
    "title": "(По желанию, на свой риск) Понижение напряжения процессора через Intel XTU / ThrottleStop",
    "why": "Это единственный способ получить больше мощности при том же нагреве, но на многих ноутбуках 13-го поколения производитель блокирует его в BIOS. Приложение этого не делает и не проверяет."
+  }
+ ],
+ "recommendations": [
+  {
+   "id": "rec-premiere-proxy",
+   "app": "premiere",
+   "level": "новичок",
+   "title": "Premiere: монтировать на прокси, а экспортировать с оригиналов",
+   "why": "Предпросмотр 4K на ноутбуке с одной встроенной графикой лагает; прокси (облегчённые копии 1080p) делают монтаж плавным, а экспорт всё равно идёт с оригиналов.",
+   "steps": [
+    "Импорт: File → Import (Ctrl+I) → внизу включите «Ingest» → в списке Ingest Settings выберите «Create Proxies» (пресет «H.264 Low Resolution Proxy»).",
+    "Или для уже импортированных клипов: правой кнопкой по клипу → Proxy → Create Proxies.",
+    "В окне Program Monitor нажмите кнопку «Toggle Proxies» (если её нет — Button Editor «+» → Toggle Proxies).",
+    "При экспорте убедитесь, что в Export Settings включено «Use Proxies» ВЫКЛЮЧЕНО — экспорт идёт с оригиналов."
+   ]
+  },
+  {
+   "id": "rec-premiere-cache",
+   "app": "premiere",
+   "level": "профи",
+   "title": "Premiere: кэш и режим предпросмотра",
+   "why": "Кэш медиа на системном диске растёт и замедляет работу; ваш диск один физический (C: и X: на одном NVMe), поэтому кэш лучше периодически чистить.",
+   "steps": [
+    "Edit → Preferences → Media Cache → «Delete» (Remove Media Cache Files) раз в несколько проектов.",
+    "Project Settings → Scratch Disks: оставьте по умолчанию (один диск), но следите за свободным местом ≥ 20%.",
+    "Sequence → Sequence Settings → Previews: для предпросмотра выберите кодек GoPro CineForm или «I-Frame Only MPEG» вместо тяжёлого."
+   ]
+  },
+  {
+   "id": "rec-ae-mfr",
+   "app": "ae",
+   "level": "все",
+   "title": "After Effects: включить Multi-Frame Rendering",
+   "why": "Режим рендерит несколько кадров параллельно на всех ядрах — на 14-ядерном процессоре это самая заметная прибавка в AE (если выключен).",
+   "steps": [
+    "After Effects → Edit → Preferences → Memory & Performance.",
+    "Включите «Enable Multi-Frame Rendering for Previews and Rendering» (в вашей версии название может чуть отличаться).",
+    "«RAM reserved for other applications»: на 16 ГБ поставьте 4–6 ГБ, чтобы система не уходила в своп.",
+    "Перезапустите After Effects."
+   ]
+  },
+  {
+   "id": "rec-ae-cache",
+   "app": "ae",
+   "level": "профи",
+   "title": "After Effects: дисковый кэш",
+   "why": "Дисковый кэш хранит просчитанные кадры и ускоряет повторный предпросмотр.",
+   "steps": [
+    "Edit → Preferences → Media & Disk Cache.",
+    "Включите «Enable Disk Cache», Maximum Disk Cache Size: 30–50 ГБ (у вас свободно ~190 ГБ на X:).",
+    "Папку кэша укажите на диск X: (так C: не засоряется)."
+   ]
   }
  ]
 }

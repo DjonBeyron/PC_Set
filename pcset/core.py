@@ -88,6 +88,8 @@ DEFAULT_SETTINGS = {
     "updateBranch": "",
     "setupDone": False,
     "idleSec": 90,
+    "aePath": "",
+    "aeParams": {},
 }
 
 

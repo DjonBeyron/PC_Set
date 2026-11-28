@@ -27,7 +27,7 @@ const ICONS = {
 };
 
 // ───────── вкладки ─────────
-const TABS = [["overview", "Обзор"], ["hardware", "Железо"], ["sensors", "Датчики"], ["bench", "Бенчмарк"], ["history", "История"], ["engineer", "🛠 Инженер"], ["repo", "Логи в репо"], ["settings", "Настройки"]];
+const TABS = [["overview", "Обзор"], ["hardware", "Железо"], ["sensors", "Датчики"], ["bench", "Бенчмарк"], ["history", "История"], ["engineer", "🛠 Инженер"], ["recs", "📌 Рекомендации"], ["repo", "Логи в репо"], ["settings", "Настройки"]];
 function renderTabs() { $("#tabs").innerHTML = TABS.map(([k, l]) => `<button data-act="tab" data-k="${k}" class="${k === tab ? "on" : ""}">${l}</button>`).join(""); }
 async function go(k) { tab = k; renderTabs(); clearInterval(pollTimer); pollTimer = null; $("#view").innerHTML = '<p class="dim">Загрузка…</p>'; try { await VIEWS[k](); } catch (e) { $("#view").innerHTML = `<div class="card">Ошибка: ${esc(e.message)}</div>`; } }
 async function refreshState() {
@@ -246,6 +246,23 @@ async function doCompare() {
   ${c.settingsDiff.length ? `<h3>Изменения в настройках системы между замерами</h3><table>${c.settingsDiff.map(d => `<tr><td class="mono">${esc(d.path)}</td><td class="mono">${esc(JSON.stringify(d.before))}</td><td>→</td><td class="mono">${esc(JSON.stringify(d.after))}</td></tr>`).join("")}</table>` : ""}`;
 }
 
+// ───────── Рекомендации (хранятся навсегда) ─────────
+let recFilter = { app: "all", st: "active" };
+VIEWS.recs = async () => {
+  const d = await api.get("/api/recs"); const all = d.items || [];
+  const apps = { all: "Все", premiere: "Premiere Pro", ae: "After Effects", general: "Система / общее" };
+  const items = all.filter(x => (recFilter.app === "all" || x.app === recFilter.app) && (recFilter.st === "active" ? x.status === "new" : recFilter.st === "done" ? x.status === "done" : x.status === "dismissed"));
+  const cnt = s => all.filter(x => x.status === s).length;
+  $("#view").innerHTML = `<h2>Рекомендации</h2><p class="dim">Всё, что режим инженера и Claude советуют сделать. Здесь они хранятся всегда: можно вернуться, посмотреть шаги и отметить сделанное.</p>
+  <div class="row">${Object.entries(apps).map(([k, l]) => `<button class="small ${recFilter.app === k ? "" : "ghost"}" data-act="recApp" data-k="${k}">${l}</button>`).join("")}<span style="margin-left:auto"></span>
+    ${[["active", "Активные (" + cnt("new") + ")"], ["done", "Сделано (" + cnt("done") + ")"], ["hidden", "Скрытые (" + cnt("dismissed") + ")"]].map(([k, l]) => `<button class="small ${recFilter.st === k ? "" : "ghost"}" data-act="recSt" data-k="${k}">${l}</button>`).join("")}</div>
+  ${items.length ? items.map(x => `<div class="card"><div class="row" style="margin-bottom:4px"><b style="font-size:15px">${esc(x.title)}</b><span class="pill">${esc(apps[x.app] || x.app)}</span>${x.level && x.level !== "все" ? `<span class="pill">${esc(x.level)}</span>` : ""}${x.kind === "manual" ? '<span class="pill failed">вручную</span>' : ""}</div>
+    <div class="dim">${esc(x.why)}</div>
+    ${(x.steps || []).length ? `<details style="margin-top:6px"><summary>Пошагово</summary><ol style="padding-left:20px">${x.steps.map(s => `<li style="margin:4px 0">${esc(s)}</li>`).join("")}</ol></details>` : ""}
+    <div class="row" style="margin-top:8px">${x.status === "new" ? `<button class="small" data-act="recSet" data-id="${x.id}" data-s="done">✔ Сделано</button><button class="small ghost" data-act="recSet" data-id="${x.id}" data-s="dismissed">Скрыть</button>` : `<button class="small ghost" data-act="recSet" data-id="${x.id}" data-s="new">↩ Вернуть в активные</button>`}
+      <input type="text" data-rnote="1" data-id="${x.id}" value="${esc(x.note || "")}" placeholder="заметка (сохраняется при выходе из поля)" style="flex:1;min-width:200px"><span class="dim" style="font-size:11px">${esc((x.createdAt || "").replace("T", " ").slice(0, 16))} · ${esc(x.source || "")}</span></div></div>`).join("") : '<div class="card dim">Здесь пока пусто.</div>'}`;
+};
+
 // ───────── Репозиторий ─────────
 VIEWS.repo = async () => {
   await refreshState(); const pv = await api.get("/api/sync/preview"); const st = S.settings;
@@ -273,7 +290,7 @@ VIEWS.settings = async () => {
    <div class="row"><label>Репозиторий <input type="text" id="sRepo" value="${esc(s.repo)}"></label><label>Ветка <input type="text" id="sBranch" value="${esc(s.branch)}" style="width:100px"></label><label>Ветка обновлений (пусто = та же) <input type="text" id="sUpd" value="${esc(s.updateBranch)}" style="width:120px"></label></div>
    <div class="row"><label>Токен <input type="password" id="sToken" value="${esc(s.token)}" style="width:340px" placeholder="github_pat_…"></label><span class="dim">хранится только в data/settings.json на этом ПК</span></div>
    <div class="row"><label>Имя машины в отчётах <input type="text" id="sLabel" value="${esc(s.machineLabel)}" placeholder="например: desktop или china-laptop"></label><label class="chk"><input type="checkbox" id="sRedact" ${s.redact ? "checked" : ""}> маскировать личные данные</label></div></div>
-  <div class="card"><h3 style="margin-top:0">Бенчмарк</h3><div class="row"><label>Папка для теста диска <input type="text" id="sDisk" value="${esc(s.diskTestDir)}" placeholder="пусто = C:\\pcset_bench"></label><label>Размер, МБ <input type="number" id="sDiskMB" value="${s.diskTestMB}" style="width:90px"></label><label>Устойчивая нагрузка CPU, с <input type="number" id="sSus" value="${s.sustainedSec}" style="width:70px"></label></div>
+  <div class="card"><h3 style="margin-top:0">Бенчмарк</h3><div class="row"><label>Папка для теста диска <input type="text" id="sDisk" value="${esc(s.diskTestDir)}" placeholder="пусто = C:\\pcset_bench"></label><label>Путь к After Effects (папка «Support Files» или aerender.exe; пусто = искать само) <input type="text" id="sAe" value="${esc(s.aePath || "")}" style="min-width:380px"></label></div><div class="row"><label>Размер, МБ <input type="number" id="sDiskMB" value="${s.diskTestMB}" style="width:90px"></label><label>Устойчивая нагрузка CPU, с <input type="number" id="sSus" value="${s.sustainedSec}" style="width:70px"></label></div>
    <p class="dim">Для диска с несколькими накопителями запустите замер отдельно, указав папку на нужном диске. 60+ секунд нагрузки лучше выявляют троттлинг.</p></div>
   <button data-act="saveSettings">Сохранить</button> <button class="ghost" data-act="quit">Закрыть приложение</button>`;
   pollTimer = setInterval(async () => { if (tab !== "settings") return; const st = await api.get("/api/state"); for (const n of ["lhm", "ffmpeg", "pawnio"]) { const p = st.components.progress[n]; const el = $("#pg-" + n); if (el && p) el.textContent = p.error ? "✖ " + p.error : p.done ? "✔ готово" : p.total ? Math.round(100 * p.got / p.total) + "%" : (p.msg || "…"); } }, 1000);
@@ -302,10 +319,13 @@ document.addEventListener("click", async ev => {
     if (a === "mUpload") return doUpload(t, "#mComment", "#mAppend", "#mOut");
     if (a === "copyDiag") return copyDiag();
     if (a === "uploadModal") return openUploadModal();
+    if (a === "recApp") { recFilter.app = t.dataset.k; return go("recs"); }
+    if (a === "recSt") { recFilter.st = t.dataset.k; return go("recs"); }
+    if (a === "recSet") { await api.post("/api/recs/update", { id: t.dataset.id, status: t.dataset.s }); return go("recs"); }
     if (a === "restartApp") return restartNow();
     if (a === "install") { await api.post("/api/component/install", { name: t.dataset.n }); toast("Загрузка запущена"); return; }
     if (a === "sensRestart") { await api.post("/api/sensors/restart"); return toast("Датчики перезапущены"); }
-    if (a === "saveSettings") { await api.post("/api/settings", { repo: $("#sRepo").value.trim(), branch: $("#sBranch").value.trim(), updateBranch: $("#sUpd").value.trim(), token: $("#sToken").value, machineLabel: $("#sLabel").value, redact: $("#sRedact").checked, diskTestDir: $("#sDisk").value.trim(), diskTestMB: +$("#sDiskMB").value || 2048, sustainedSec: +$("#sSus").value || 20 }); toast("Сохранено"); return refreshState(); }
+    if (a === "saveSettings") { await api.post("/api/settings", { repo: $("#sRepo").value.trim(), branch: $("#sBranch").value.trim(), updateBranch: $("#sUpd").value.trim(), token: $("#sToken").value, machineLabel: $("#sLabel").value, redact: $("#sRedact").checked, diskTestDir: $("#sDisk").value.trim(), aePath: $("#sAe").value.trim(), diskTestMB: +$("#sDiskMB").value || 2048, sustainedSec: +$("#sSus").value || 20 }); toast("Сохранено"); return refreshState(); }
     if (a === "quit") { await api.post("/api/quit"); document.body.innerHTML = "<p style='padding:30px'>Приложение остановлено. Можно закрыть вкладку.</p>"; return; }
   } catch (e) { toast("Ошибка: " + e.message, 9000); }
 });
@@ -360,4 +380,5 @@ $("#btnUpdate").onclick = doUpdate;
 $("#ver").onclick = () => { clearTimeout(verTimer); verTimer = setTimeout(doUpdate, 300); };           // 1 клик — проверить обновление
 $("#ver").ondblclick = () => { clearTimeout(verTimer); openUploadModal(); };                            // 2 клика — окно отправки логов в git
 $("#ver").style.cursor = "pointer";
+document.addEventListener("change", async ev => { const t = ev.target; if (t && t.dataset && t.dataset.rnote) { try { await api.post("/api/recs/update", { id: t.dataset.id, note: t.value }); toast("Заметка сохранена", 1500); } catch (e) { toast("Ошибка: " + e.message); } } });
 (async () => { renderTabs(); await refreshState(); go("overview"); })();

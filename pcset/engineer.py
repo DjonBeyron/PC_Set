@@ -5,11 +5,13 @@
 Всё, что нельзя сделать программно, явно перечисляется в разделе «Ручные действия» итогов.
 """
 import json, math, os, threading, time, traceback
-from . import core, fixes, bench, sensors, compare, collector
+from . import core, fixes, bench, sensors, compare, collector, adobe
 
 JOB = {"state": "idle"}          # idle | running | waiting_manual | done | error | cancelled
 _cancel = threading.Event()
 _cont = threading.Event()
+_gstart = threading.Event()
+_gskip = threading.Event()
 _lock = threading.Lock()
 
 
@@ -91,6 +93,14 @@ def dismiss():
         JOB.clear()
         JOB["state"] = "idle"
     return {"ok": True}
+
+
+def guided_start():
+    _gstart.set()
+
+
+def guided_skip():
+    _gskip.set()
 
 
 def continue_manual():
@@ -188,6 +198,84 @@ def wait_settle(cfg, label):
     return {"ok": False, "waitedSec": int(time.time() - t0), "timeout": True, **last}
 
 
+# ───────── ручные задачи с проводником (Premiere): панель сама засекает время по файлу ─────────
+def guided_task(task):
+    out = task["outPath"]
+    try:
+        if os.path.exists(out):
+            os.remove(out)
+    except Exception:
+        pass
+    _gstart.clear()
+    _gskip.clear()
+    pub = {k: task[k] for k in ("id", "title", "steps", "outPath", "sourcePath", "mode", "frames") if k in task}
+    JOB.update({"state": "waiting_guided", "guided": dict(pub, status="waiting_start", elapsed=0, size=0)})
+    log("⏸ жду вас: " + task["title"])
+    t_start, last_size, last_growth = None, -1, None
+    t_wait = time.time()
+    try:
+        while True:
+            _check_cancel()
+            if _gskip.is_set():
+                JOB["guided"]["status"] = "skipped"
+                log("пропущено пользователем: " + task["title"])
+                return {"skipped": True, "id": task["id"], "title": task["title"]}
+            now = time.time()
+            exists = os.path.exists(out)
+            size = os.path.getsize(out) if exists else 0
+            if t_start is None:
+                if _gstart.is_set() or exists:
+                    t_start = now
+                    last_growth = now
+                    sensors.HUB.record_start()
+                    JOB["guided"]["status"] = "running"
+                    log("▶ экспорт начался, засекаю время и датчики")
+                elif now - t_wait > 3600:
+                    raise RuntimeError("не дождался начала экспорта (1 час)")
+            else:
+                if size != last_size:
+                    last_size, last_growth = size, now
+                JOB["guided"].update({"elapsed": int(now - t_start), "size": size})
+                if exists and size > 0 and now - last_growth >= task.get("stable", 8):
+                    break
+                if now - t_start > task.get("timeout", 3600):
+                    raise RuntimeError("экспорт длится больше часа")
+            JOB["step"] = "Жду экспорт в Premiere: " + task["title"]
+            time.sleep(1)
+        seconds = max(0.1, last_growth - t_start)
+        summ = sensors.stage_summary(sensors.HUB.record_stop())
+        JOB["guided"]["status"] = "done"
+        frames = task.get("frames") or 0
+        res = {"id": task["id"], "title": task["title"], "mode": task.get("mode"), "seconds": round(seconds, 1), "sizeMB": round(last_size / 1048576, 1),
+               "fps": round(frames / seconds, 2) if frames else None, "sensors": {k: v for k, v in summ.items() if k != "timeline"}, "health": adobe.render_health(summ)}
+        log("✔ %s: %.1f с, %.0f МБ" % (task["title"], seconds, last_size / 1048576))
+        return res
+    finally:
+        try:
+            sensors.HUB.record_stop()
+        except Exception:
+            pass
+        JOB["state"] = "running" if JOB.get("state") == "waiting_guided" else JOB.get("state")
+
+
+def premiere_tasks(src, outdir):
+    steps_common = [
+        "Откройте Premiere Pro → File → New → Project (имя любое).",
+        "File → Import (Ctrl+I) → выберите файл:  %s" % src,
+        "Правой кнопкой по клипу в панели Project → «New Sequence From Clip».",
+        "Для одинакового теста обязательно: на клип в таймлайне добавьте эффекты Lumetri Color (любой пресет) и Gaussian Blur (Blurriness = 20) — Effects → Video Effects → Blur & Sharpen.",
+    ]
+    out = lambda n: os.path.join(outdir, n)
+    return [
+        {"id": "premiere-sw", "title": "Premiere Pro: экспорт 4K, программное кодирование (Software Encoding)", "mode": "software", "outPath": out("pcset_premiere_software.mp4"), "sourcePath": src, "frames": 600,
+         "steps": steps_common + ["File → Export → Media (Ctrl+M). Format: H.264. Preset: «Match Source – High bitrate».", "Output Name → нажмите на имя и укажите ТОЧНО этот путь:  %s" % out("pcset_premiere_software.mp4"),
+                                  "Вкладка Video → Encoding Settings → Performance: «Software Encoding».", "Нажмите здесь «Начинаю экспорт», затем в Premiere кнопку «Export» (НЕ «Queue»). Панель сама поймёт, когда файл готов."]},
+        {"id": "premiere-hw", "title": "Premiere Pro: экспорт 4K, аппаратное кодирование (Hardware Encoding / Quick Sync)", "mode": "hardware", "outPath": out("pcset_premiere_hardware.mp4"), "sourcePath": src, "frames": 600,
+         "steps": ["В том же проекте снова File → Export → Media (Ctrl+M) — настройки как в прошлый раз.", "Output Name → ТОЧНО этот путь:  %s" % out("pcset_premiere_hardware.mp4"),
+                   "Вкладка Video → Encoding Settings → Performance: «Hardware Encoding» (если пункта нет — Hardware Encoding недоступен, нажмите «Пропустить»).", "Нажмите здесь «Начинаю экспорт», затем в Premiere «Export». Панель засечёт время."]},
+    ]
+
+
 # ───────── замер ─────────
 def run_bench(prof, label, note, meta):
     s = core.settings()
@@ -226,7 +314,7 @@ def build_table(scens, pb):
                ("cpu_mt_drop", "CPU: просадка за минуту", "%", False), ("ff_effects", "Монтаж: эффекты", "fps", True), ("ff_x264", "Монтаж: экспорт 1080p", "fps", True),
                ("ff_x264_4k", "Монтаж: экспорт 4K", "fps", True), ("gm_fps", "Игры: симуляция кадра", "fps", True), ("idle_temp", "Простой: температура CPU", "°C", False),
                ("idle_power", "Простой: мощность CPU", "Вт", False), ("idle_clock", "Простой: частота", "МГц", False), ("cpu_temp_max", "Под нагрузкой: макс. температура", "°C", False),
-               ("cpu_power_mt", "Под нагрузкой: мощность CPU", "Вт", True), ("cpu_clock_mt", "Под нагрузкой: частота ядер", "МГц", True)]
+               ("ae_render_s", "After Effects: время рендера", "с", False), ("cpu_power_mt", "Под нагрузкой: мощность CPU", "Вт", True), ("cpu_clock_mt", "Под нагрузкой: частота ядер", "МГц", True)]
     rows = []
     for key, label, unit, hib in metrics:
         vals = [(s.get("flat") or {}).get(key) for s in scens]
@@ -269,7 +357,7 @@ def score_and_pick(scens, pb):
 def manual_actions(pb, scens, report):
     acts = []
     for m in pb.get("manualActions", []):
-        acts.append({"title": m["title"], "why": m.get("why", ""), "who": "вы", "static": True})
+        acts.append({"title": m["title"], "why": m.get("why", ""), "who": "вы", "static": True, "app": m.get("app", "general"), "steps": m.get("steps")})
     temps = [t for t in (((s.get("flat") or {}).get("cpu_temp_max")) for s in scens if s.get("flat")) if t is not None]
     if temps and min(temps) >= 93:
         acts.append({"title": "Почистить систему охлаждения / проверить термопасту / поставить ноутбук на подставку", "why": "Во ВСЕХ сценариях процессор упирался в %.0f °C — программными настройками это не исправить." % max(temps), "who": "вы"})
@@ -296,9 +384,9 @@ def manual_actions(pb, scens, report):
 
 
 # ───────── главный сценарий ─────────
-def start(confirmed=None, playbook_path=None):
+def start(confirmed=None, playbook_path=None, targets=None):
     with _lock:
-        if JOB.get("state") in ("running", "waiting_manual"):
+        if JOB.get("state") in ("running", "waiting_manual", "waiting_guided"):
             raise RuntimeError("Режим инженера уже выполняется")
         pb = load_playbook(playbook_path)
         if not pb:
@@ -308,15 +396,16 @@ def start(confirmed=None, playbook_path=None):
         JOB.clear()
         JOB.update({"state": "running", "startedAt": time.time(), "log": [], "step": "Подготовка", "playbookTitle": pb.get("title"), "scenarioIndex": 0,
                     "scenarioTotal": len(pb.get("scenarios", [])) + (1 if pb.get("confirm", True) else 0), "wait": None, "bench": None})
-    threading.Thread(target=_run, args=(pb, confirmed or [], playbook_path), daemon=True).start()
+    threading.Thread(target=_run, args=(pb, confirmed or [], playbook_path, targets or []), daemon=True).start()
 
 
-def _run(pb, confirmed, playbook_path):
+def _run(pb, confirmed, playbook_path, targets=None):
+    targets = targets or []
     eid = core.new_id("eng-")
     slog = []
     scens = []
     report = {"id": eid, "ts": core.now_iso(), "playbook": {"id": pb.get("id"), "title": pb.get("title"), "file": os.path.basename(pb["_path"])}, "machine": core.machine_slug(),
-              "appVersion": core.version(), "conditions": {"confirmedManual": confirmed, "ac": core.power_status().get("onAC"), "admin": core.is_admin()}, "scenarios": [], "settingsLog": slog, "problems": []}
+              "appVersion": core.version(), "targets": targets, "conditions": {"confirmedManual": confirmed, "ac": core.power_status().get("onAC"), "admin": core.is_admin()}, "scenarios": [], "settingsLog": slog, "problems": []}
     JOB["reportId"] = eid
     try:
         # --- предусловия
@@ -332,7 +421,17 @@ def _run(pb, confirmed, playbook_path):
         report["conditions"]["snapshotId"] = (snap or {}).get("id")
         report["conditions"]["activePlanBefore"] = ((snap or {}).get("settings") or {}).get("activePowerPlan")
         settle = pb.get("settle", {})
-        prof = pb.get("profile", {})
+        prof = dict(pb.get("profile", {}))
+        prof["suites"] = list(prof.get("suites", ["idle", "cpu", "edit", "gamecpu"]))
+        ae = adobe.find_ae() if "ae" in targets else None
+        if "ae" in targets:
+            if ae:
+                prof["suites"].append("ae")
+                if prof.get("ae"):
+                    core.save_settings({"aeParams": prof["ae"]})
+                report["adobe"] = {"ae": {"found": ae["aerender"], "version": ae.get("version")}}
+            else:
+                report["problems"].append("After Effects не найден — рендер в AE пропущен (укажите путь в Настройки → Adobe)")
         # --- базовые настройки (общая чистая точка отсчёта)
         for fid in pb.get("base", []):
             _check_cancel()
@@ -377,6 +476,11 @@ def _run(pb, confirmed, playbook_path):
                     ia = (((run.get("stages") or {}).get("idle") or {}).get("sensors") or {}).get("agg") or {}
                     S["idle"] = {k: (ia.get(k) or {}).get("avg") for k in ("cpuTempC", "cpuPowerW", "cpuClockMHz", "cpuLoad")}
                     S["idleTop"] = ((run.get("results") or {}).get("idle") or {}).get("topProcesses", [])[:5]
+                    aer = (run.get("results") or {}).get("ae-render")
+                    if aer:
+                        S["ae"] = dict(aer, health=adobe.render_health(((run.get("stages") or {}).get("ae-render") or {}).get("sensors")))
+                    elif "ae-render" in (run.get("errors") or {}):
+                        S["notes"].append("After Effects: " + run["errors"]["ae-render"][:200])
                     log("✔ замер сценария готов: %s" % rid)
             finally:
                 for fid in reversed(applied):
@@ -428,7 +532,39 @@ def _run(pb, confirmed, playbook_path):
                 elif not ok:
                     report["problems"].append("Рекомендованный пресет не удалось применить полностью")
         report["final"] = final
+        if "premiere" in targets:
+            ff = None
+            try:
+                ff = __import__("pcset.components", fromlist=["x"]).ffmpeg_path()
+                if not ff:
+                    raise RuntimeError("ffmpeg не установлен — не могу создать тестовое видео для Premiere")
+                JOB["step"] = "Готовлю тестовое видео 4K для Premiere"
+                src = adobe.premiere_source(ff)
+                pr = {"found": (adobe.find_premiere() or {}).get("exe"), "tasks": []}
+                report.setdefault("adobe", {})["premiere"] = pr
+                JOB.update({"scenarioTitle": "Premiere Pro: ручной тест экспорта"})
+                for task in premiere_tasks(src, adobe.adobe_dir("out")):
+                    pr["tasks"].append(guided_task(task))
+                sw = next((t for t in pr["tasks"] if t.get("id") == "premiere-sw" and not t.get("skipped")), None)
+                hw = next((t for t in pr["tasks"] if t.get("id") == "premiere-hw" and not t.get("skipped")), None)
+                if sw and hw and hw["seconds"] > 0:
+                    pr["hardwareSpeedup"] = round(sw["seconds"] / hw["seconds"], 2)
+            except RuntimeError as e_:
+                if str(e_) == "cancelled":
+                    raise
+                report["problems"].append("Premiere: " + str(e_))
         report["manualActions"] = manual_actions(pb, scens, report)
+        try:   # навсегда сохранить рекомендации (вкладка «Рекомендации»)
+            from . import recs
+            recs.sync_playbook(pb, "engineer")
+            recs.upsert([{"title": a["title"], "why": a.get("why", ""), "kind": "manual", "who": a.get("who", "вы"), "app": a.get("app", "general"), "steps": a.get("steps")} for a in report["manualActions"]], "engineer:" + eid)
+            for a in report["manualActions"]:
+                a["recId"] = recs._rid(a["title"])
+            st_ = {x["id"]: x["status"] for x in recs.load()["items"]}
+            for a in report["manualActions"]:
+                a["status"] = st_.get(a["recId"], "new")
+        except Exception as e_:
+            core.log("recs: %s" % e_)
         report["activeTweaks"] = [a["id"] for a in active_list()]
         JOB.update({"state": "done", "step": "Готово"})
         log("Готово. Рекомендация: %s" % ((report.get("recommended") or {}).get("title")))

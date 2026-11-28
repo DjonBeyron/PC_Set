@@ -1,7 +1,7 @@
 """Локальный HTTP-сервер: статика UI + JSON API. Слушает только 127.0.0.1."""
-import json, os, sys, time, threading, time, traceback, mimetypes, urllib.parse
+import json, os, subprocess, sys, time, threading, time, traceback, mimetypes, urllib.parse
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
-from . import engineer, diag, core, collector, sensors, bench, components, analyzer, compare, fixes, sync, updater
+from . import adobe, recs, engineer, diag, core, collector, sensors, bench, components, analyzer, compare, fixes, sync, updater
 
 UI = os.path.join(core.ROOT, "ui")
 _snap_job = {"state": "idle"}
@@ -38,9 +38,12 @@ def api_get(path, q):
         return analyzer.analyze(snap, last) if snap else []
     if path == "/api/sensors":
         return sensors.HUB.snapshot()
+    if path == "/api/recs":
+        recs.sync_playbook(engineer.load_playbook())   # подтянуть рекомендации плейбука (после обновления приложения)
+        return recs.load()
     if path == "/api/engineer/state":
         pb = engineer.load_playbook()
-        return {"playbook": engineer.public_playbook(pb), "job": engineer.status(), "active": engineer.active_list(), "reports": engineer.list_reports(),
+        return {"adobe": adobe.info(), "playbook": engineer.public_playbook(pb), "job": engineer.status(), "active": engineer.active_list(), "reports": engineer.list_reports(),
                 "power": core.power_status(), "admin": core.is_admin()}
     if path == "/api/engineer/report":
         return engineer.get_report(q.get("id", [""])[0]) or {"error": "not found"}
@@ -101,8 +104,25 @@ def api_post(path, body):
     if path == "/api/bench/start":
         bench.start(body.get("suites") or bench.DEFAULT_SUITES, body.get("label", ""), body.get("phase", "other"), body.get("note", ""))
         return {"ok": True}
+    if path == "/api/recs/update":
+        return recs.update(body["id"], body.get("status"), body.get("note"))
     if path == "/api/engineer/start":
-        engineer.start(body.get("confirmed") or [])
+        engineer.start(body.get("confirmed") or [], None, body.get("targets") or [])
+        return {"ok": True}
+    if path == "/api/engineer/guided/start":
+        engineer.guided_start()
+        return {"ok": True}
+    if path == "/api/engineer/guided/skip":
+        engineer.guided_skip()
+        return {"ok": True}
+    if path == "/api/adobe/reveal":   # показать файл в проводнике (только внутри data/adobe)
+        p = os.path.normpath(body.get("path", ""))
+        base = os.path.normpath(os.path.join(core.DATA, "adobe"))
+        if not p.startswith(base):
+            raise RuntimeError("можно открывать только файлы из папки data/adobe")
+        if core.IS_WIN:
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            subprocess.Popen(["explorer", "/select,", p] if os.path.exists(p) else ["explorer", os.path.dirname(p)], creationflags=core.popen_flags())
         return {"ok": True}
     if path == "/api/engineer/cancel":
         engineer.cancel()

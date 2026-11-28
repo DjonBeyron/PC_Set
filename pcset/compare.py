@@ -40,6 +40,7 @@ METRICS = [
     ("ff_nvenc", "Монтаж", "Экспорт NVENC (GPU)", "fps", True, lambda r: _hw(r, "h264_nvenc")),
     ("ff_qsv", "Монтаж", "Экспорт QuickSync (GPU)", "fps", True, lambda r: _hw(r, "h264_qsv")),
     ("ff_amf", "Монтаж", "Экспорт AMD AMF (GPU)", "fps", True, lambda r: _hw(r, "h264_amf")),
+    ("ae_render_s", "Монтаж", "After Effects: время рендера тяжёлой сцены", "s", False, lambda r: _g(r, "results", "ae-render", "seconds")),
     ("gm_fps", "Игры", "Кадр CPU: средний FPS", "fps", True, lambda r: _g(r, "results", "game", "avgFps")),
     ("gm_low1", "Игры", "Кадр CPU: 1% low FPS", "fps", True, lambda r: _g(r, "results", "game", "low1Fps")),
     ("gm_stut", "Игры", "Кадр CPU: статтеры", "шт", False, lambda r: _g(r, "results", "game", "stutters")),

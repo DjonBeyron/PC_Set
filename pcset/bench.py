@@ -8,6 +8,7 @@ SUITES = {
     "disk":    {"label": "Диск (послед., 4K, устойчивая запись)", "stages": ["disk"]},
     "latency": {"label": "Задержки системы (лаги, DPC, планировщик)", "stages": ["latency"]},
     "edit":    {"label": "Монтаж: ffmpeg (декод/эффекты/экспорт/HW-энкодеры)", "stages": ["ff-decode", "ff-effects", "ff-x264", "ff-x264-4k", "ff-hw"]},
+    "ae":      {"label": "After Effects: рендер тяжёлой сцены (aerender, нужен AE)", "stages": ["ae-render"]},
     "idle":    {"label": "Простой: температура/мощность/частота без нагрузки (≈1,5 мин) — не трогайте ПК", "stages": ["idle"]},
     "gamecpu": {"label": "Игры: только симуляция кадра на CPU (без браузера)", "stages": ["game"]},
     "game":    {"label": "Игры: симуляция кадра CPU + 3D-сцена GPU (WebGL)", "stages": ["game", "gpu"]},
@@ -28,6 +29,7 @@ STAGE_INFO = {
     "ff-x264": ("Монтаж: экспорт H.264 1080p", "ffmpeg кодирует видео 1080p на процессоре (x264, режим medium)", "CPU"),
     "ff-x264-4k": ("Монтаж: экспорт 4K", "ffmpeg масштабирует до 4K и кодирует на процессоре", "CPU"),
     "ff-hw": ("Монтаж: аппаратные кодеры", "Пробую кодирование видеокартой: NVENC / QuickSync / AMF (что есть)", "GPU"),
+    "ae-render": ("After Effects: рендер тяжёлой сцены", "Сначала собирается тестовая сцена (шумы, размытие, смещение, свечение, motion blur), затем aerender рендерит её на всех ядрах. Измеряется время — главный показатель для монтажа", "CPU"),
     "idle": ("Простой ПК", "Ничего не нагружаем: 20 с на успокоение, затем запись температуры, мощности, частоты и список процессов, которые грузят CPU в простое. НЕ ТРОГАЙТЕ ПК", "—"),
     "game": ("Игры: симуляция кадра", "6000 объектов, физика и «ИИ» на всех ядрах, считается FPS и 1% low", "CPU"),
     "gpu": ("GPU: игровая сцена и 4K-эффекты", "В окне браузера: 800 тыс. треугольников с освещением 1080p, затем blur+цвет на кадре 4K. Вкладку не сворачивать", "GPU"),
@@ -371,6 +373,16 @@ def _stage(st, exe, ffmpeg, src, s):
         return run_native(exe, "game", sec=15)
     if st == "idle":
         return _idle(int(s.get("idleSec", 90)))
+    if st == "ae-render":
+        from . import adobe
+
+        def pcb(x):
+            if isinstance(x, str):
+                _log(x)
+            else:
+                JOB.setdefault("ticks", []).append({"ev": "tick", "t": x["elapsed"], "frames": x["frames"]})
+                del JOB["ticks"][:-300]
+        return adobe.ae_render(pcb, _cancel)
     if st.startswith("ff-"):
         return stage_ffmpeg(st, ffmpeg, src)
     if st == "gpu":
