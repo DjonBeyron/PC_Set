@@ -1,0 +1,159 @@
+=== PC SET диагностика 2026-11-28T16:52:41 ===
+версия приложения: 1.20
+python: 3.14.0 | Windows-11-10.0.26200-SP0
+админ: True | папка: C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef | pid: 13836 | код в памяти: 1.20 | version.json: 1.20
+репозиторий: DjonBeyron/PC_Set | ветка: main | ветка обновлений: HUAWEI | токен: задан
+питание (сырые значения): {'onAC': True, 'batteryPct': 96, 'raw': {'ACLineStatus': 1, 'BatteryFlag': 1, 'pct': 96}, 'noBattery': False}
+системный прокси: {'http': 'http://127.0.0.1:3067', 'https': 'http://127.0.0.1:3067', 'ftp': 'http://127.0.0.1:3067'}
+запущенные копии PC SET:
+13836 C:\Users\<user>\AppData\Local\Programs\Python\Python314\pythonw.exe | C:\Users\<user>\AppData\Local\Programs\Python\Python314\pythonw.exe -m pcset --no-browser --restart
+
+--- компоненты ---
+csc: ok=True progress=None
+lhm: ok=True progress=None
+pawnio: ok=True progress=None
+ffmpeg: ok=True progress=None
+
+--- доступность сети с этого ПК ---
+raw.githubusercontent.com: HTTP 404 Not Found (0.5 c)
+codeload.github.com: HTTP 404 Not Found (0.6 c)
+github.com (релизы): OK 206 (1.5 c)
+api.github.com: OK 206 (0.5 c)
+gyan.dev: OK 206 (0.8 c)
+python.org: OK 206 (0.5 c)
+
+--- последние события ---
+2026-11-28T15:48:24 snapshot Снимок системы: после apply example-gamedvr-off
+2026-11-28T15:48:24 fix_applied Отключить фоновую запись игр (Game DVR): применён ✓
+2026-11-28T15:48:27 snapshot Снимок системы: до apply hwl-power-mode-best
+2026-11-28T15:48:27 snapshot Снимок системы: до apply hwl-pcie-aspm-off
+2026-11-28T15:48:34 snapshot Снимок системы: после apply example-power-plan
+2026-11-28T15:48:34 fix_applied Схема питания: Максимальная производительность: применён ✓
+2026-11-28T16:02:29 benchmark Замер [after] после исправлений
+2026-11-28T16:07:47 upload Логи выгружены в репозиторий (дополнить)
+2026-11-28T16:41:02 snapshot Снимок системы: перед замером
+2026-11-28T16:41:16 update Приложение обновлено до 1.20 (файлов: 47)
+2026-11-28T16:46:14 benchmark Замер [after] после исправлений
+2026-11-28T16:50:02 upload Логи выгружены в репозиторий (дополнить)
+
+--- app.log (хвост) ---
+  File "C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\pcset\server.py", line 119, in api_post
+    return sync.upload(body.get("comment", ""), bool(body.get("append", True)))
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\pcset\sync.py", line 92, in upload
+    ref = _req("GET", "/repos/%s/git/ref/heads/%s" % (repo, branch), tok)
+  File "C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\pcset\sync.py", line 32, in _req
+    raise GhError("%s %s → %s" % (method, path, e))
+pcset.sync.GhError: GET /repos/DjonBeyron/PC_Set/git/ref/heads/main → <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>
+2026-11-28 16:51:26 POST /api/sync/upload: GET /repos/DjonBeyron/PC_Set/git/ref/heads/main → <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>
+Traceback (most recent call last):
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python314\Lib\urllib\request.py", line 1321, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+              encode_chunked=req.has_header('Transfer-encoding'))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python314\Lib\http\client.py", line 1338, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python314\Lib\http\client.py", line 1384, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python314\Lib\http\client.py", line 1333, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python314\Lib\http\client.py", line 1093, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python314\Lib\http\client.py", line 1037, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python314\Lib\http\client.py", line 1472, in connect
+    super().connect()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python314\Lib\http\client.py", line 1003, in connect
+    self.sock = self._create_connection(
+                ~~~~~~~~~~~~~~~~~~~~~~~^
+        (self.host,self.port), self.timeout, self.source_address)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python314\Lib\socket.py", line 870, in create_connection
+    raise exceptions[0]
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python314\Lib\socket.py", line 855, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [WinError 10061] No connection could be made because the target machine actively refused it
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\pcset\sync.py", line 18, in _req
+    with urllib.request.urlopen(req, timeout=60) as r:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python314\Lib\urllib\request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python314\Lib\urllib\request.py", line 487, in open
+    response = self._open(req, data)
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python314\Lib\urllib\request.py", line 504, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+                              '_open', req)
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python314\Lib\urllib\request.py", line 464, in _call_chain
+    result = func(*args)
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python314\Lib\urllib\request.py", line 1369, in https_open
+    return self.do_open(http.client.HTTPSConnection, req,
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        context=self._context)
+                        ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python314\Lib\urllib\request.py", line 1324, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\pcset\server.py", line 190, in do_POST
+    r = api_post(self.path, body)
+  File "C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\pcset\server.py", line 119, in api_post
+    return sync.upload(body.get("comment", ""), bool(body.get("append", True)))
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\pcset\sync.py", line 92, in upload
+    ref = _req("GET", "/repos/%s/git/ref/heads/%s" % (repo, branch), tok)
+  File "C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\pcset\sync.py", line 32, in _req
+    raise GhError("%s %s → %s" % (method, path, e))
+pcset.sync.GhError: GET /repos/DjonBeyron/PC_Set/git/ref/heads/main → <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>
+2026-11-28 16:52:07 ветка main не найдена, использую claude/gifted-allen-enz9ef
+2026-11-28 16:52:27 POST /api/sync/upload: PATCH /repos/DjonBeyron/PC_Set/git/refs/heads/claude/gifted-allen-enz9ef → 422 {"message":"Update is not a fast forward","documentation_url":"https://docs.github.com/rest/git/refs#update-a-reference","status":"422"}
+Traceback (most recent call last):
+  File "C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\pcset\sync.py", line 18, in _req
+    with urllib.request.urlopen(req, timeout=60) as r:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python314\Lib\urllib\request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python314\Lib\urllib\request.py", line 493, in open
+    response = meth(req, response)
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python314\Lib\urllib\request.py", line 602, in http_response
+    response = self.parent.error(
+        'http', request, response, code, msg, hdrs)
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python314\Lib\urllib\request.py", line 531, in error
+    return self._call_chain(*args)
+           ~~~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python314\Lib\urllib\request.py", line 464, in _call_chain
+    result = func(*args)
+  File "C:\Users\<user>\AppData\Local\Programs\Python\Python314\Lib\urllib\request.py", line 611, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 422: Unprocessable Entity
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\pcset\server.py", line 190, in do_POST
+    r = api_post(self.path, body)
+  File "C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\pcset\server.py", line 119, in api_post
+    return sync.upload(body.get("comment", ""), bool(body.get("append", True)))
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\pcset\sync.py", line 159, in upload
+    _req("PATCH", "/repos/%s/git/refs/heads/%s" % (repo, branch), tok, {"sha": nc["sha"]})
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\pcset\sync.py", line 30, in _req
+    raise GhError("%s %s → %s %s" % (method, path, e.code, msg[:300]))
+pcset.sync.GhError: PATCH /repos/DjonBeyron/PC_Set/git/refs/heads/claude/gifted-allen-enz9ef → 422 {"message":"Update is not a fast forward","documentation_url":"https://docs.github.com/rest/git/refs#update-a-reference","status":"422"}
