@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 $q = powercfg /query SCHEME_CURRENT SUB_PCIEXPRESS ASPM | Out-String
 $hex = @([regex]::Matches($q, '0x[0-9a-fA-F]{8}') | ForEach-Object { $_.Value })
 if ($hex.Count -lt 2) { Write-Output 'Не удалось прочитать текущее значение ASPM (параметр скрыт на этом ноутбуке)'; exit 1 }
