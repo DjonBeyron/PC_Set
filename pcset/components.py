@@ -56,6 +56,7 @@ def download(url, dest, key, tries=12):
                 break
         except (OSError, ConnectionError) as e:
             last = e
+        core.log("download %s: обрыв (попытка %d/%d, получено %d): %r" % (url, attempt, tries, got, last))
         PROGRESS[key] = {"got": got, "total": total, "msg": "обрыв связи, повтор %d/%d" % (attempt, tries)}
         time.sleep(min(2 * attempt, 10))
     raise RuntimeError("не удалось скачать %s: %s" % (url.split("/")[-1], last))
@@ -72,9 +73,15 @@ def ffmpeg_path():
     for root, _, files in os.walk(d):
         if exe in files:
             return os.path.join(root, exe)
-    if not core.IS_WIN:
-        return shutil.which("ffmpeg")
-    return shutil.which("ffmpeg")
+    w = shutil.which("ffmpeg")
+    if w:
+        return w
+    if core.IS_WIN:  # установка через winget не всегда обновляет PATH текущего процесса
+        import glob
+        base = os.path.join(os.environ.get("LOCALAPPDATA", ""), "Microsoft", "WinGet", "Packages")
+        for p in glob.glob(os.path.join(base, "Gyan.FFmpeg*", "**", "ffmpeg.exe"), recursive=True):
+            return p
+    return None
 
 
 def ffmpeg_version():
@@ -159,6 +166,14 @@ def install(name):
                         break
                     except Exception as e:
                         err = e
+                if not used and core.IS_WIN:
+                    core.log("ffmpeg: прямые источники не сработали (%s), пробую winget" % err)
+                    PROGRESS[name] = {"got": 0, "total": 0, "msg": "winget (Gyan.FFmpeg)"}
+                    rc, o, e2 = core.run(["winget", "install", "--id", "Gyan.FFmpeg", "-e", "--silent", "--accept-source-agreements", "--accept-package-agreements"], timeout=600)
+                    core.log("winget ffmpeg rc=%s %s" % (rc, (o + e2)[-300:]))
+                    if ffmpeg_path():
+                        PROGRESS[name] = {"done": True, "msg": "winget"}
+                        return
                 if not used:
                     raise RuntimeError(str(err))
                 PROGRESS[name] = {"got": 1, "total": 1, "msg": "распаковка…"}
@@ -176,6 +191,8 @@ def install(name):
             else:
                 raise RuntimeError("неизвестный компонент")
         except Exception as e:
+            import traceback
+            core.log("install %s: %s\n%s" % (name, e, traceback.format_exc()))
             PROGRESS[name] = {"error": str(e)}
     threading.Thread(target=work, daemon=True).start()
 

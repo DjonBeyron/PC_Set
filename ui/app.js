@@ -295,5 +295,18 @@ async function doUpdate() {
     const t0 = Date.now(); const w = setInterval(async () => { try { const s = await api.get("/api/state"); if (s.version !== r.current || Date.now() - t0 > 60000) { clearInterval(w); location.reload(); } } catch (e) { } }, 1500);
   } catch (e) { toast("Ошибка: " + e.message, 8000); }
 }
-$("#btnUpdate").onclick = doUpdate; $("#ver").onclick = doUpdate; $("#ver").title = "Нажмите, чтобы проверить и установить обновление"; $("#ver").style.cursor = "pointer";
+async function copyDiag() {
+  toast("Собираю диагностику (до 15 с)…", 4000);
+  try {
+    const r = await api.get("/api/diag"); let ok = false;
+    try { await navigator.clipboard.writeText(r.text); ok = true; } catch (e) { }
+    if (!ok) { $("#modalBody").innerHTML = `<h3>Скопируйте вручную (Ctrl+A, Ctrl+C)</h3><textarea style="height:60vh" id="diagTxt"></textarea>`; $("#diagTxt").value = r.text; $("#modal").classList.remove("hidden"); $("#diagTxt").select(); }
+    else toast("✔ Логи скопированы в буфер обмена — вставьте их в чат", 8000);
+  } catch (e) { toast("Не удалось собрать логи: " + e.message, 8000); }
+}
+let verTimer = null;
+$("#btnUpdate").onclick = doUpdate;
+$("#ver").onclick = () => { clearTimeout(verTimer); verTimer = setTimeout(doUpdate, 300); };           // 1 клик — проверить обновление
+$("#ver").ondblclick = () => { clearTimeout(verTimer); copyDiag(); };                                  // 2 клика — скопировать логи
+$("#ver").title = "1 клик — проверить обновление, 2 клика — скопировать логи"; $("#ver").style.cursor = "pointer";
 (async () => { renderTabs(); await refreshState(); go("overview"); })();

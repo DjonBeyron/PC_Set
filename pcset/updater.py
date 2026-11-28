@@ -38,6 +38,7 @@ def check():
     try:
         rv = remote_version()
     except Exception as e:
+        core.log("update check: %s" % e)
         return {"current": cur, "error": str(e)}
     return {"current": cur, "remote": rv, "available": rv != cur}
 

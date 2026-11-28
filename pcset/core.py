@@ -7,6 +7,16 @@ IS_WIN = os.name == "nt"
 LOCK = threading.RLock()
 
 
+def log(msg):
+    """Строка в data/app.log (его копирует двойной клик по версии)."""
+    try:
+        os.makedirs(DATA, exist_ok=True)
+        with open(os.path.join(DATA, "app.log"), "a", encoding="utf-8") as f:
+            f.write(time.strftime("%Y-%m-%d %H:%M:%S ") + str(msg).rstrip() + "\n")
+    except Exception:
+        pass
+
+
 def version():
     try:
         return json.load(open(os.path.join(ROOT, "version.json"), encoding="utf-8"))["version"]

@@ -1,7 +1,7 @@
 """Локальный HTTP-сервер: статика UI + JSON API. Слушает только 127.0.0.1."""
-import json, os, sys, threading, time, traceback, mimetypes, urllib.parse
+import json, os, sys, time, threading, time, traceback, mimetypes, urllib.parse
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
-from . import core, collector, sensors, bench, components, analyzer, compare, fixes, sync, updater
+from . import diag, core, collector, sensors, bench, components, analyzer, compare, fixes, sync, updater
 
 UI = os.path.join(core.ROOT, "ui")
 _snap_job = {"state": "idle"}
@@ -66,6 +66,8 @@ def api_get(path, q):
         return sync.preview()
     if path == "/api/sync/check":
         return sync.check()
+    if path == "/api/diag":
+        return {"text": diag.report()}
     if path == "/api/update/check":
         return updater.check()
     return None
@@ -153,7 +155,7 @@ class H(BaseHTTPRequestHandler):
                 r = api_get(u.path, urllib.parse.parse_qs(u.query))
                 return self._send(404 if r is None else 200, {"error": "not found"} if r is None else r)
             except Exception as e:
-                traceback.print_exc()
+                core.log("GET %s: %s\n%s" % (u.path, e, traceback.format_exc()))
                 return self._send(500, {"error": str(e)})
         rel = "index.html" if u.path in ("/", "") else u.path.lstrip("/")
         fp = os.path.normpath(os.path.join(UI, rel))
@@ -177,7 +179,7 @@ class H(BaseHTTPRequestHandler):
             r = api_post(self.path, body)
             self._send(404 if r is None else 200, {"error": "not found"} if r is None else r)
         except Exception as e:
-            traceback.print_exc()
+            core.log("POST %s: %s\n%s" % (self.path, e, traceback.format_exc()))
             self._send(500, {"error": str(e)})
 
 
