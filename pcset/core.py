@@ -7,6 +7,9 @@ IS_WIN = os.name == "nt"
 LOCK = threading.RLock()
 
 
+BOOT_VERSION = None  # версия кода, загруженного в память (может отличаться от version.json после обновления файлов)
+
+
 def log(msg):
     """Строка в data/app.log (его копирует двойной клик по версии)."""
     try:
@@ -15,6 +18,13 @@ def log(msg):
             f.write(time.strftime("%Y-%m-%d %H:%M:%S ") + str(msg).rstrip() + "\n")
     except Exception:
         pass
+
+
+def boot_version():
+    global BOOT_VERSION
+    if BOOT_VERSION is None:
+        BOOT_VERSION = version()
+    return BOOT_VERSION
 
 
 def version():

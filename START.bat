@@ -12,6 +12,9 @@ if %errorlevel% neq 0 (
   exit /b
 )
 
+rem --- закрыть старую копию приложения, если она ещё работает
+powershell -NoProfile -WindowStyle Hidden -Command "Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'python' -and $_.CommandLine -match '-m pcset' -and $_.ProcessId -ne $PID } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }" >nul 2>&1
+
 rem --- Python: встроенный (portable) или системный ---
 set "PY=%~dp0runtime\python\python.exe"
 if exist "%PY%" goto :run

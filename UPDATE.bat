@@ -3,6 +3,8 @@ chcp 65001 >nul
 cd /d "%~dp0"
 rem Ручное обновление PC SET без самого приложения (если встроенное обновление не работает).
 rem Скачивает последнюю версию ветки и заменяет файлы; папка data\ (история, токен) не трогается.
+powershell -NoProfile -WindowStyle Hidden -Command "Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'python' -and $_.CommandLine -match '-m pcset' -and $_.ProcessId -ne $PID } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }" >nul 2>&1
+timeout /t 2 /nobreak >nul
 set "BR=%~1"
 if "%BR%"=="" set "BR=main"
 echo Обновляю PC SET из ветки %BR% ...

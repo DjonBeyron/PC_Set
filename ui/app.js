@@ -36,10 +36,11 @@ async function refreshState() {
   const b = $("#adminBadge"); b.className = "badge " + (S.admin ? "ok" : "no"); b.textContent = S.admin ? "● администратор" : "○ без прав админа — нажмите";
   b.dataset.act = S.admin ? "" : "elevate";
   const msgs = [];
+  if (S.bootVersion && S.bootVersion !== S.version) msgs.push('Файлы обновлены до ' + S.version + ', но работает старый код (' + S.bootVersion + '). <button class="small" data-act="restartApp">Перезапустить приложение</button>');
   if (!S.windows) msgs.push("Режим разработки (не Windows): часть данных и тестов недоступна.");
   if (S.windows && !S.components.lhm.installed) msgs.push("Датчики температур/частот/мощности: установите LibreHardwareMonitor (Настройки → Компоненты).");
   if (!S.components.ffmpeg.installed) msgs.push("Монтажные тесты: установите ffmpeg (Настройки → Компоненты).");
-  $("#banner").innerHTML = msgs.map(esc).join("<br>");
+  $("#banner").innerHTML = msgs.map(m => m.startsWith("Файлы обновлены") ? m : esc(m)).join("<br>");
 }
 
 // ───────── Обзор ─────────
@@ -283,6 +284,7 @@ document.addEventListener("click", async ev => {
     if (a === "upload") return doUpload(t, "#upComment", "#upAppend", "#upOut");
     if (a === "mUpload") return doUpload(t, "#mComment", "#mAppend", "#mOut");
     if (a === "copyDiag") return copyDiag();
+    if (a === "restartApp") { await api.post("/api/restart"); toast("Перезапуск…", 10000); const t0 = Date.now(); const w = setInterval(async () => { try { const s = await api.get("/api/state"); if (s.bootVersion === s.version || Date.now() - t0 > 40000) { clearInterval(w); location.reload(); } } catch (e) { } }, 1500); return; }
     if (a === "install") { await api.post("/api/component/install", { name: t.dataset.n }); toast("Загрузка запущена"); return; }
     if (a === "sensRestart") { await api.post("/api/sensors/restart"); return toast("Датчики перезапущены"); }
     if (a === "saveSettings") { await api.post("/api/settings", { repo: $("#sRepo").value.trim(), branch: $("#sBranch").value.trim(), updateBranch: $("#sUpd").value.trim(), token: $("#sToken").value, machineLabel: $("#sLabel").value, redact: $("#sRedact").checked, diskTestDir: $("#sDisk").value.trim(), diskTestMB: +$("#sDiskMB").value || 2048, sustainedSec: +$("#sSus").value || 20 }); toast("Сохранено"); return refreshState(); }

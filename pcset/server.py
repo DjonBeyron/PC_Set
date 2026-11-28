@@ -23,7 +23,7 @@ def _snapshot_bg(note=""):
 
 def api_get(path, q):
     if path == "/api/state":
-        return {"version": core.version(), "admin": core.is_admin(), "windows": core.IS_WIN, "machineId": core.machine_id(), "slug": core.machine_slug(),
+        return {"version": core.version(), "bootVersion": core.boot_version(), "admin": core.is_admin(), "windows": core.IS_WIN, "machineId": core.machine_id(), "slug": core.machine_slug(),
                 "settings": core.public_settings(), "components": components.status(), "snapshotJob": _snap_job, "bench": bench.status(),
                 "hasSnapshot": bool(collector.latest()), "power": core.power_status(), "suites": {k: v["label"] for k, v in bench.SUITES.items()}, "defaultSuites": bench.DEFAULT_SUITES,
                 "csc": bool(bench.find_csc()), "requirements": components.requirements(), "setupRunning": components.SETUP["running"]}
@@ -121,6 +121,11 @@ def api_post(path, body):
         ctypes.windll.shell32.ShellExecuteW(None, "runas", core.pyw(), "-m pcset --no-browser --restart", core.ROOT, 0)
         threading.Timer(1.0, lambda: os._exit(0)).start()
         return {"ok": True}
+    if path == "/api/restart":
+        def _r():
+            core.respawn(); os._exit(0)
+        threading.Timer(0.8, _r).start()
+        return {"ok": True}
     if path == "/api/quit":
         threading.Timer(0.5, lambda: os._exit(0)).start()
         return {"ok": True}
@@ -183,11 +188,33 @@ class H(BaseHTTPRequestHandler):
             self._send(500, {"error": str(e)})
 
 
+def _evict_old(port):
+    """Если на порту уже работает (возможно, старая) копия PC SET — просим её закрыться и занимаем порт."""
+    import urllib.request
+    try:
+        urllib.request.urlopen("http://127.0.0.1:%d/api/state" % port, timeout=2).read()
+    except Exception:
+        return
+    core.log("порт %d занят старой копией PC SET — закрываю" % port)
+    try:
+        urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:%d/api/quit" % port, data=b"{}", headers={"Content-Type": "application/json"}), timeout=3).read()
+    except Exception:
+        pass
+    for _ in range(20):
+        time.sleep(0.5)
+        try:
+            urllib.request.urlopen("http://127.0.0.1:%d/api/state" % port, timeout=1).read()
+        except Exception:
+            return
+
+
 def serve():
     s = core.settings()
     if "--restart" in sys.argv:
         time.sleep(2.5)  # дать старому процессу освободить порт
     port = int(s.get("port") or 8765)
+    core.boot_version()
+    _evict_old(port)
     core.ensure("snapshots")
     sensors.HUB.start(components.lhm_dir())
     httpd = None
