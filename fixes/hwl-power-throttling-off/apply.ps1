@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 $p = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power\PowerThrottling'
 $existed = Test-Path $p
 if (-not $existed) { New-Item -Path $p -Force | Out-Null }

@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 $bk  = $env:PCSET_BACKUP_DIR
 $key = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes'
 $ac = (Get-ItemProperty $key -Name ActiveOverlayAcPowerScheme -ErrorAction SilentlyContinue).ActiveOverlayAcPowerScheme

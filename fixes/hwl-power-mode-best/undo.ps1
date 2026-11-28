@@ -1,4 +1,4 @@
-$f = Join-Path $env:PCSET_BACKUP_DIR 'overlay.json'
+﻿$f = Join-Path $env:PCSET_BACKUP_DIR 'overlay.json'
 if (-not (Test-Path $f)) { Write-Output 'Нет сохранённого режима'; exit 1 }
 $j = Get-Content $f -Raw | ConvertFrom-Json
 $old = $j.ac

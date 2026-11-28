@@ -1,4 +1,4 @@
-# update.ps1 — ручное обновление PC SET. Без параметра пробует main, затем ветку разработки.
+﻿# update.ps1 — ручное обновление PC SET. Без параметра пробует main, затем ветку разработки.
 param([string]$Branch = '')
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12

@@ -1,4 +1,4 @@
-# killall.ps1 — жёстко завершает ВСЕ копии PC SET (из любых папок), их фоновые датчики и всё, что держит порты 8765-8784.
+﻿# killall.ps1 — жёстко завершает ВСЕ копии PC SET (из любых папок), их фоновые датчики и всё, что держит порты 8765-8784.
 param([int]$ExcludePid = 0)
 $ErrorActionPreference = 'SilentlyContinue'
 $me = $PID

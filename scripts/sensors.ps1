@@ -1,4 +1,4 @@
-# sensors.ps1 — живые датчики. Печатает JSON-строку раз в секунду. Параметры: -LhmDir <папка с LibreHardwareMonitorLib.dll>
+﻿# sensors.ps1 — живые датчики. Печатает JSON-строку раз в секунду. Параметры: -LhmDir <папка с LibreHardwareMonitorLib.dll>
 param([string]$LhmDir = '', [int]$Interval = 1000)
 $ErrorActionPreference = 'SilentlyContinue'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8

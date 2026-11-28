@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 $bk = $env:PCSET_BACKUP_DIR
 $out = (powercfg /getactivescheme) | Out-String
 if ($out -match '([0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12})') { $cur = $Matches[1] } else { throw 'не удалось определить активную схему' }

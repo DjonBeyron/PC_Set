@@ -1,4 +1,4 @@
-$f = Join-Path $env:PCSET_BACKUP_DIR 'saved.json'
+﻿$f = Join-Path $env:PCSET_BACKUP_DIR 'saved.json'
 if (-not (Test-Path $f)) { Write-Output 'Нет сохранённых значений'; exit 1 }
 $j = Get-Content $f -Raw | ConvertFrom-Json
 $p = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power\PowerThrottling'

@@ -1,4 +1,4 @@
-# collect.ps1 — сбор данных о ПК. Печатает один JSON в stdout. PowerShell 5.1+
+﻿# collect.ps1 — сбор данных о ПК. Печатает один JSON в stdout. PowerShell 5.1+
 $ErrorActionPreference = 'SilentlyContinue'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 function Try-Run($sb) { try { & $sb } catch { $null } }

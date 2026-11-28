@@ -116,7 +116,8 @@
     $w("#wFx").innerHTML = (!S.admin ? `<div class="sev warn"><div>⚠️</div><div><b>Нет прав администратора</b> — <button class="small" data-w="elevate">Запустить от администратора</button></div></div>` : "") +
       (fx.map(f => { const st = f.state || {}; return `<div class="card"><b>${esc(f.title)}</b> <span class="pill ${f.risk}">риск: ${esc(f.risk)}</span>${st.status && st.status !== "new" ? `<span class="pill ${st.status}">${esc(st.status)}</span>` : ""}${f.reboot ? '<span class="pill">нужна перезагрузка</span>' : ""}
         <div class="dim" style="margin:6px 0">${esc(f.description)}</div><div class="row"><button class="small" data-w="fxApply" data-id="${f.id}">▶ Применить</button>${f.scripts.undo ? `<button class="small ghost" data-w="fxUndo" data-id="${f.id}" ${st.status === "applied" ? "" : "disabled"}>↶ Откатить</button>` : ""}</div>
-        ${st.status === "failed" ? `<div class="log">${esc((st.stdout || "") + (st.stderr || ""))}</div>` : ""}</div>`; }).join("") || '<div class="card dim">Исправлений пока нет. Вернитесь после того, как я отвечу на «читай логи», и обновите приложение на предыдущем слайде.</div>');
+        ${(st.steps || []).length ? `<div class="dim">${st.steps.map(x => (x.ok ? "✔ " : "✖ ") + esc(x.name) + (x.ok ? "" : " — " + esc(x.detail))).join("<br>")}</div>` : ""}
+        ${st.status === "failed" ? `<div class="log">${esc((st.stdout || "") + (st.stderr || ""))}</div><div class="dim">Отправьте логи (двойной клик по версии) — причина будет в отчёте.</div>` : ""}</div>`; }).join("") || '<div class="card dim">Исправлений пока нет. Вернитесь после того, как я отвечу на «читай логи», и обновите приложение на предыдущем слайде.</div>');
   }, canNext: () => true });
 
   STEPS.push(benchStep("after"));

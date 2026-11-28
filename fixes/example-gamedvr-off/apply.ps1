@@ -1,4 +1,4 @@
-$bk = $env:PCSET_BACKUP_DIR
+﻿$bk = $env:PCSET_BACKUP_DIR
 $items = @(
   @{p='HKCU:\System\GameConfigStore'; n='GameDVR_Enabled'},
   @{p='HKCU:\Software\Microsoft\Windows\CurrentVersion\GameDVR'; n='AppCaptureEnabled'}
