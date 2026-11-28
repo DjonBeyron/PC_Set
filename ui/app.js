@@ -1,0 +1,272 @@
+"use strict";
+// ───────── утилиты ─────────
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const api = {
+  async get(p) { const r = await fetch(p); const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); return j; },
+  async post(p, b) { const r = await fetch(p, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b || {}) }); const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); return j; },
+};
+function toast(msg, ms = 5000) { const d = document.createElement("div"); d.textContent = msg; $("#toast").append(d); setTimeout(() => d.remove(), ms); }
+const fmt = (v, d = 1) => v == null ? "—" : (typeof v === "number" ? (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString("ru") : +v.toFixed(d)) : v);
+const sevIcon = { crit: "⛔", warn: "⚠️", info: "ℹ️" };
+let S = {}, tab = "overview", pollTimer = null, gpuRunning = false;
+
+const ICONS = {
+  cpu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="1"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 3v3M12 3v3M15 3v3M9 18v3M12 18v3M15 18v3M3 9h3M3 12h3M3 15h3M18 9h3M18 12h3M18 15h3"/></svg>',
+  ram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2" y="7" width="20" height="9" rx="1"/><path d="M5 16v3M9 16v3M13 16v3M17 16v3M6 10v3M10 10v3M14 10v3M18 10v3"/></svg>',
+  gpu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2" y="6" width="19" height="11" rx="1"/><circle cx="9" cy="11.5" r="3"/><circle cx="9" cy="11.5" r=".6"/><path d="M15 9h3M15 12h3M4 17v3M21 9v5"/></svg>',
+  disk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h6M17 15h.01"/><circle cx="12" cy="9.5" r="1.2"/></svg>',
+  board: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="1.5"/><rect x="7" y="7" width="5" height="5"/><path d="M15 7h3M15 10h3M7 16h10"/></svg>',
+  monitor: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8M12 16v4"/></svg>',
+  net: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r=".8"/></svg>',
+  battery: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2" y="8" width="17" height="9" rx="1.5"/><path d="M21 11v3M6 11v3M10 11v3"/></svg>',
+  os: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 5l8-1.3v8H3zM13 3.5L21 2v9.7h-8zM3 13h8v8l-8-1.3zM13 13h8v9l-8-1.5z"/></svg>',
+  driver: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M14 4l6 6-9 9H5v-6zM12 6l6 6"/></svg>',
+  proc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>',
+  power: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v9M6.5 6.5a8 8 0 1 0 11 0"/></svg>',
+};
+
+// ───────── вкладки ─────────
+const TABS = [["overview", "Обзор"], ["hardware", "Железо"], ["sensors", "Датчики"], ["bench", "Бенчмарк"], ["history", "История и сравнение"], ["fixes", "Исправления"], ["repo", "Репозиторий / логи"], ["settings", "Настройки"]];
+function renderTabs() { $("#tabs").innerHTML = TABS.map(([k, l]) => `<button data-act="tab" data-k="${k}" class="${k === tab ? "on" : ""}">${l}</button>`).join(""); }
+async function go(k) { tab = k; renderTabs(); clearInterval(pollTimer); pollTimer = null; $("#view").innerHTML = '<p class="dim">Загрузка…</p>'; try { await VIEWS[k](); } catch (e) { $("#view").innerHTML = `<div class="card">Ошибка: ${esc(e.message)}</div>`; } }
+async function refreshState() {
+  S = await api.get("/api/state");
+  $("#ver").textContent = "v" + S.version;
+  const b = $("#adminBadge"); b.className = "badge " + (S.admin ? "ok" : "no"); b.textContent = S.admin ? "● администратор" : "○ без прав админа — нажмите";
+  b.dataset.act = S.admin ? "" : "elevate";
+  const msgs = [];
+  if (!S.windows) msgs.push("Режим разработки (не Windows): часть данных и тестов недоступна.");
+  if (S.windows && !S.components.lhm.installed) msgs.push("Датчики температур/частот/мощности: установите LibreHardwareMonitor (Настройки → Компоненты).");
+  if (!S.components.ffmpeg.installed) msgs.push("Монтажные тесты: установите ffmpeg (Настройки → Компоненты).");
+  $("#banner").innerHTML = msgs.map(esc).join("<br>");
+}
+
+// ───────── Обзор ─────────
+const VIEWS = {};
+VIEWS.overview = async () => {
+  await refreshState();
+  const snap = await api.get("/api/snapshot"); const fnd = await api.get("/api/findings");
+  const v = $("#view");
+  if (!snap.os) {
+    v.innerHTML = `<div class="card"><h2>Первичный сбор данных…</h2><p class="dim">Идёт анализ системы (15–40 с).</p></div>`;
+    pollTimer = setInterval(async () => { await refreshState(); if (S.hasSnapshot) go("overview"); }, 3000); return;
+  }
+  const cpu = (snap.cpu || [])[0] || {}, gpus = snap.gpu || [];
+  v.innerHTML = `
+  <div class="row"><h2 style="margin:0;flex:1">${esc(snap.system.manufacturer)} ${esc(snap.system.model)}</h2>
+    <button data-act="snapshot">⟳ Обновить снимок системы</button></div>
+  <div class="tiles">
+    <div class="tile"><div class="l">Процессор</div><div class="v" style="font-size:15px">${esc(cpu.name)}</div><div class="l">${cpu.cores} ядер / ${cpu.threads} потоков</div></div>
+    <div class="tile"><div class="l">Память</div><div class="v">${fmt(snap.system.totalRamGB)} ГБ</div><div class="l">${(snap.ram.modules || []).length} планок, ${esc(((snap.ram.modules || [])[0] || {}).configuredMHz || "?")} МГц</div></div>
+    <div class="tile"><div class="l">Видео</div><div class="v" style="font-size:15px">${gpus.map(g => esc(g.name)).join("<br>") || "—"}</div></div>
+    <div class="tile"><div class="l">Windows</div><div class="v" style="font-size:15px">${esc(snap.os.caption)}</div><div class="l">сборка ${esc(snap.os.build)}, аптайм ${fmt(snap.os.uptimeHours)} ч</div></div>
+    <div class="tile"><div class="l">Схема питания</div><div class="v" style="font-size:14px">${esc(((snap.settings || {}).activePowerPlan || "").replace(/.*\(|\).*/g, "") || "?")}</div></div>
+  </div>
+  <h3>Найденные проблемы и замечания (${fnd.length})</h3>
+  ${fnd.length ? fnd.map(f => `<div class="sev ${f.severity}"><div>${sevIcon[f.severity] || ""}</div><div><b>${esc(f.title)}</b><div class="d">${esc(f.detail)}</div>${f.fix ? `<div class="d">Есть готовое исправление: <a href="#" data-act="tab" data-k="fixes">${esc(f.fix)}</a></div>` : ""}</div></div>`).join("") : '<div class="card dim">Явных проблем по снимку не найдено. Запустите бенчмарк — он выявляет троттлинг и просадки.</div>'}
+  <p class="dim">Снимок: ${esc(snap.collectedAt)}. Выводы строятся автоматически по правилам; полный разбор — после загрузки логов в репозиторий.</p>`;
+};
+
+// ───────── Железо ─────────
+function kv(obj, depth = 0) {
+  if (obj == null) return "—";
+  if (Array.isArray(obj)) { if (!obj.length) return "—"; if (typeof obj[0] !== "object") return obj.map(esc).join(", "); return obj.map(o => `<div style="margin-bottom:6px;padding-left:8px;border-left:2px solid #444">${kv(o, depth + 1)}</div>`).join(""); }
+  if (typeof obj === "object") return `<table class="kv">${Object.entries(obj).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${kv(v, depth + 1)}</td></tr>`).join("")}</table>`;
+  return esc(obj);
+}
+VIEWS.hardware = async () => {
+  const s = await api.get("/api/snapshot"); window._snap = s;
+  if (!s.os) { $("#view").innerHTML = '<div class="card">Снимка ещё нет — вернитесь на «Обзор».</div>'; return; }
+  const cards = [
+    ["cpu", "Процессор", (s.cpu[0] || {}).name, "cpu"], ["ram", "Память", `${s.system.totalRamGB} ГБ`, "ram"], ["gpu", "Видеокарта", (s.gpu || []).map(g => g.name).join(" · "), "gpu"],
+    ["disk", "Накопители", (s.disks || []).map(d => d.name).join(" · "), "disks"], ["board", "Материнская плата / BIOS", `${s.system.boardVendor || ""} ${s.system.boardModel || ""}`, "system"],
+    ["monitor", "Мониторы", (s.monitors || []).map(m => m.name).filter(Boolean).join(" · ") || "—", "monitors"], ["net", "Сеть", (s.network || []).map(n => n.desc).join(" · "), "network"],
+    ["battery", "Батарея", s.battery ? `износ ${s.battery.wearPct ?? "?"}%` : "нет", "battery"], ["os", "Windows", s.os.caption, "os"],
+    ["driver", "Драйверы / проблемные устройства", `${(s.problemDevices || []).length} проблем`, "drivers"], ["proc", "Процессы и автозагрузка", `${(s.startup || []).length} в автозагрузке`, "procs"],
+    ["power", "Настройки Windows (питание, игры, защита)", "влияют на скорость", "settings"]];
+  $("#view").innerHTML = `<h2>Железо</h2><p class="dim">Нажмите на иконку — откроются все характеристики.</p><div class="grid">${cards.map(([ic, t, sub, key]) => `<div class="hw" data-act="hw" data-k="${key}">${ICONS[ic]}<div><b>${t}</b><span>${esc(sub)}</span></div></div>`).join("")}</div>`;
+};
+function hwDetail(k) {
+  const s = window._snap; const T = { cpu: ["Процессор", s.cpu], ram: ["Память", s.ram], gpu: ["Видеокарта", { gpu: s.gpu, nvidiaSmi: s.nvidiaSmi }], disks: ["Накопители", { disks: s.disks, volumes: s.volumes }],
+    system: ["Система / плата / BIOS", s.system], monitors: ["Мониторы", s.monitors], network: ["Сеть", s.network], battery: ["Батарея", s.battery || "нет"], os: ["Windows", s.os],
+    drivers: ["Драйверы", { problemDevices: s.problemDevices, keyDrivers: s.keyDrivers }], procs: ["Процессы", { topProcesses: s.topProcesses, startup: s.startup, services: s.services }], settings: ["Настройки Windows", s.settings] }[k];
+  $("#modalBody").innerHTML = `<h2>${T[0]}</h2>${kv(T[1])}`; $("#modal").classList.remove("hidden");
+}
+
+// ───────── Датчики ─────────
+function spark(cv, data, color = "#4d86d6") {
+  const c = cv.getContext("2d"), w = cv.width = cv.clientWidth * 2, h = cv.height = cv.clientHeight * 2; c.clearRect(0, 0, w, h);
+  const d = data.filter(x => x != null); if (d.length < 2) return; const mn = Math.min(...d), mx = Math.max(...d, mn + 1);
+  c.strokeStyle = color; c.lineWidth = 2; c.beginPath(); d.forEach((v, i) => { const x = i / (d.length - 1) * w, y = h - 3 - (v - mn) / (mx - mn) * (h - 6); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke();
+}
+VIEWS.sensors = async () => {
+  await refreshState();
+  const tiles = [["cpuTempC", "CPU температура", "°C"], ["cpuClockMHz", "CPU частота (ср.)", "МГц"], ["cpuPowerW", "CPU мощность", "Вт"], ["cpuLoad", "CPU загрузка", "%"], ["cpuPerfPct", "CPU «Performance» (ограничение)", "%"],
+    ["gpuTempC", "GPU температура", "°C"], ["gpuClockMHz", "GPU частота", "МГц"], ["gpuPowerW", "GPU мощность", "Вт"], ["gpuLoad", "GPU загрузка", "%"]];
+  $("#view").innerHTML = `<h2>Датчики <small class="dim" id="lhmState"></small></h2><div class="tiles" id="tiles">${tiles.map(([k, l, u]) => `<div class="tile" data-k="${k}"><div class="l">${l}</div><div class="v">—</div><canvas></canvas></div>`).join("")}</div><div id="gpuThr"></div>
+  <h3>Все датчики</h3><div class="row"><input type="text" id="sFilter" placeholder="фильтр…"></div><div id="allSens"></div>`;
+  const upd = async () => {
+    if (tab !== "sensors") return; const d = await api.get("/api/sensors"); const raw = d.raw || {};
+    $("#lhmState").textContent = raw.lhm ? "(LibreHardwareMonitor активен)" : "(базовый режим: установите LibreHardwareMonitor и PawnIO в Настройках)";
+    for (const [k, l, u] of tiles) { const t = $(`.tile[data-k=${k}]`); const v = d.summary[k]; t.querySelector(".v").textContent = v == null ? "—" : fmt(v) + " " + u; spark(t.querySelector("canvas"), d.history.map(x => x[k])); }
+    const th = (d.summary.gpuThrottle || {}); $("#gpuThr").innerHTML = (th.thermal || th.power) ? `<div class="sev warn"><div>⚠️</div><div><b>GPU ограничена: ${th.thermal ? "температура " : ""}${th.power ? "питание" : ""}</b></div></div>` : "";
+    const f = ($("#sFilter") || {}).value?.toLowerCase() || ""; const groups = {};
+    (raw.sensors || []).forEach(s => { if (f && !(s.hw + s.type + s.name).toLowerCase().includes(f)) return; (groups[s.hw] = groups[s.hw] || []).push(s); });
+    const unit = { Temperature: "°C", Clock: "МГц", Power: "Вт", Load: "%", Fan: "об/мин", Voltage: "В", Data: "ГБ", Factor: "", Throughput: "Б/с", Level: "%", Control: "%", Current: "А", Energy: "мВт·ч", SmallData: "МБ", Frequency: "Гц", Noise: "дБА" };
+    $("#allSens").innerHTML = Object.entries(groups).map(([hw, l]) => `<details open><summary>${esc(hw)} <span class="dim">(${l.length})</span></summary><table><tr><th>Тип</th><th>Датчик</th><th class="n">Значение</th><th class="n">Мин</th><th class="n">Макс</th></tr>${l.map(s => `<tr><td>${esc(s.type)}</td><td>${esc(s.name)}</td><td class="n">${fmt(s.value, 2)} ${unit[s.type] || ""}</td><td class="n">${fmt(s.min, 1)}</td><td class="n">${fmt(s.max, 1)}</td></tr>`).join("")}</table></details>`).join("") || '<p class="dim">Нет данных датчиков (нужен LibreHardwareMonitor и права администратора).</p>';
+  };
+  await upd(); pollTimer = setInterval(upd, 1500);
+};
+
+// ───────── Бенчмарк ─────────
+VIEWS.bench = async () => {
+  await refreshState(); const b = S.bench; const runs = await api.get("/api/runs");
+  $("#view").innerHTML = `<h2>Честный бенчмарк</h2>
+  <div class="card"><p class="dim" style="margin-top:0">Нативные тесты (C# без внешних зависимостей) + ffmpeg (экспорт/эффекты, как в монтажных программах) + WebGL (GPU: игровая сцена и эффекты 4K). Во время замера ничего не запускайте, ноутбук — на зарядке. Для сравнения «до/после» используйте одни и те же настройки.</p>
+  <div class="row">${Object.entries(S.suites).map(([k, l]) => `<label class="chk"><input type="checkbox" class="suite" value="${k}" ${S.defaultSuites.includes(k) ? "checked" : ""}> ${esc(l)}</label>`).join("")}</div>
+  <div class="row"><select id="bPhase"><option value="before">ДО правок</option><option value="after">ПОСЛЕ правок</option><option value="other">Другое</option></select>
+  <input type="text" id="bLabel" placeholder="Название замера (напр. «до оптимизации»)" style="flex:1;min-width:240px"><button id="bStart" data-act="benchStart">▶ Запустить замер</button><button class="ghost" data-act="benchCancel" id="bCancel">Стоп</button></div>
+  <div id="bProg"></div></div>
+  <div id="bLast"></div>
+  <h3>Сохранённые замеры (${runs.length})</h3><div id="bRuns">${runsTable(runs)}</div>`;
+  const tick = async () => { if (tab !== "bench") return; const st = await api.get("/api/bench/status"); renderProg(st); if (st.needsGpu && !gpuRunning) runGpu(); if (st.state === "done" && st.runId && !window._shown) { window._shown = st.runId; showRun(st.runId, "#bLast"); } if (st.state === "running") window._shown = null; };
+  await tick(); pollTimer = setInterval(tick, 1500);
+  if (b.state === "done" && b.runId) showRun(b.runId, "#bLast");
+};
+function runsTable(runs) { return runs.length ? `<table><tr><th>Дата</th><th>Фаза</th><th>Название</th><th>Итоги по группам</th><th></th></tr>${runs.slice().reverse().map(r => `<tr><td>${esc(r.ts.replace("T", " "))}</td><td>${esc({ before: "ДО", after: "ПОСЛЕ", other: "—" }[r.phase] || r.phase)}</td><td>${esc(r.label || "")}</td><td class="mono">${Object.entries(r.scores || {}).map(([g, v]) => `${esc(g)} ${v}`).join(" · ")}</td><td><button class="small ghost" data-act="showRun" data-id="${r.id}">открыть</button></td></tr>`).join("")}</table>` : '<p class="dim">Замеров пока нет.</p>'; }
+function renderProg(st) {
+  const el = $("#bProg"); if (!el) return; const run = st.state === "running";
+  $("#bStart").disabled = run; $("#bCancel").style.display = run ? "" : "none";
+  if (st.state === "idle") { el.innerHTML = ""; return; }
+  el.innerHTML = `<div class="progress"><i style="width:${st.progress || 0}%"></i></div><div>${run ? "Выполняется: <b>" + esc(st.stage) + "</b>" : st.state === "done" ? "✅ Готово" : st.state === "error" ? "❌ " + esc(st.error) : esc(st.state)}</div><div class="log">${esc((st.log || []).join("\n"))}</div>`;
+}
+async function runGpu() {
+  gpuRunning = true; const ov = $("#gpuOverlay"); ov.classList.remove("hidden"); const bar = $("#gpuProg i");
+  try {
+    const r = await GpuBench({ onProgress: (p, m) => { bar.style.width = Math.round(p * 100) + "%"; $("#gpuMsg").textContent = m; } });
+    $("#gpuInfo").textContent = r.renderer; await api.post("/api/bench/gpu", r);
+  } catch (e) { toast("GPU-тест: " + e.message); await api.post("/api/bench/gpu", { error: e.message }); }
+  ov.classList.add("hidden"); gpuRunning = false;
+}
+async function showRun(id, target) {
+  const r = await api.get("/api/run?id=" + id); if (!r.id) return; const el = $(target); if (!el) return;
+  const cmp = await api.get("/api/compare?a=" + id + "&b=" + id); const rows = cmp.rows.filter(x => x.after != null);
+  const groups = {}; rows.forEach(x => (groups[x.group] = groups[x.group] || []).push(x));
+  el.innerHTML = `<div class="card"><h3 style="margin-top:0">Результат: ${esc(r.label || r.id)} <span class="dim">${esc(r.ts.replace("T", " "))}</span></h3>
+  <div class="scorebox">${Object.entries(r.scores || {}).map(([g, v]) => `<div class="tile"><div class="l">${esc(g)}</div><div class="v">${v}</div></div>`).join("")}</div>
+  ${Object.entries(r.errors || {}).length ? `<div class="sev warn"><div>⚠️</div><div><b>Не выполнено:</b> ${Object.entries(r.errors).map(([k, v]) => esc(k + ": " + v)).join("; ")}</div></div>` : ""}
+  ${(r.findings || []).map(f => `<div class="sev ${f.severity}"><div>${sevIcon[f.severity]}</div><div><b>${esc(f.title)}</b><div class="d">${esc(f.detail)}</div></div></div>`).join("")}
+  ${Object.entries(groups).map(([g, l]) => `<h3>${esc(g)}</h3><table>${l.map(x => `<tr><td>${esc(x.label)}</td><td class="n">${fmt(x.after)} ${esc(x.unit)}</td></tr>`).join("")}</table>`).join("")}
+  ${(r.results["cpu-mt"] || {}).timeline ? '<h3>Таймлайн нагрузки (устойчивость)</h3><canvas class="chart" id="chMt"></canvas><div class="dim" id="chLegend"></div>' : ""}
+  ${r.results["gpu"] ? `<p class="dim">GPU: ${esc(r.results.gpu.renderer)}${r.results.gpu.software ? " — ПРОГРАММНЫЙ РЕНДЕР!" : ""}</p>` : ""}</div>`;
+  if (!$("#chMt")) return;
+  const st = (r.stages["cpu-mt"] || {}).sensors || {}; const tl = st.timeline || [];
+  lineChart($("#chMt"), [{ l: "Пропускная способность CPU", c: "#4d86d6", d: (r.results["cpu-mt"] || {}).timeline || [] }, { l: "Частота CPU, МГц", c: "#6fd08c", d: tl.map(x => x.cpuClockMHz) }, { l: "Темп. CPU, °C", c: "#ff7b7b", d: tl.map(x => x.cpuTempC) }, { l: "Мощность CPU, Вт", c: "#e0b84d", d: tl.map(x => x.cpuPowerW) }]);
+}
+function lineChart(cv, series) {
+  const c = cv.getContext("2d"), w = cv.width = cv.clientWidth * 2, h = cv.height = cv.clientHeight * 2; c.clearRect(0, 0, w, h);
+  $("#chLegend").innerHTML = series.map(s => `<span style="color:${s.c}">■ ${s.l}</span>`).join(" &nbsp; ");
+  series.forEach(s => { const d = s.d.map(v => v == null ? null : v); const v = d.filter(x => x != null); if (v.length < 2) return; const mn = Math.min(...v), mx = Math.max(...v, mn + 1);
+    c.strokeStyle = s.c; c.lineWidth = 2.5; c.beginPath(); let first = true; d.forEach((y, i) => { if (y == null) return; const px = i / (d.length - 1) * w, py = h - 8 - (y - mn) / (mx - mn) * (h - 16); first ? c.moveTo(px, py) : c.lineTo(px, py); first = false; }); c.stroke(); });
+}
+
+// ───────── История / сравнение ─────────
+VIEWS.history = async () => {
+  const runs = await api.get("/api/runs"); const hist = await api.get("/api/history");
+  $("#view").innerHTML = `<h2>История и сравнение</h2>
+  <div class="card"><div class="row"><span>Сравнить:</span><select id="cA">${runs.map(r => `<option value="${r.id}">${esc(r.ts.replace("T", " "))} ${esc(r.label || r.phase)}</option>`).join("")}</select><span>→</span>
+  <select id="cB">${runs.map((r, i) => `<option value="${r.id}" ${i === runs.length - 1 ? "selected" : ""}>${esc(r.ts.replace("T", " "))} ${esc(r.label || r.phase)}</option>`).join("")}</select><button data-act="compare">Сравнить</button></div>
+  <p class="dim">A = «до», B = «после». Разница меньше ±3% считается погрешностью замера.</p><div id="cmpOut"></div></div>
+  <h3>Журнал действий (хранится локально в data/history.json и выгружается в репозиторий)</h3>
+  <div class="card"><div class="row"><input type="text" id="cmtText" placeholder="Заметка в журнал (например: «после этого фикса игра стала лагать»)" style="flex:1"><button data-act="addComment">Добавить</button></div>
+  <table><tr><th>Время</th><th>Тип</th><th>Событие</th></tr>${hist.events.slice().reverse().map(e => `<tr><td class="mono">${esc(e.ts.replace("T", " "))}</td><td>${esc(e.type)}</td><td>${esc(e.title)}${e.text ? "<br><span class='dim'>" + esc(e.text) + "</span>" : ""}</td></tr>`).join("")}</table></div>`;
+  if (runs.length >= 2) { $("#cA").selectedIndex = Math.max(0, runs.length - 2); }
+};
+async function doCompare() {
+  const a = $("#cA").value, b = $("#cB").value; const c = await api.get(`/api/compare?a=${a}&b=${b}`); if (c.error) return toast(c.error);
+  const arrow = { better: "▲ лучше", worse: "▼ хуже", same: "≈" };
+  const groups = {}; c.rows.forEach(x => (groups[x.group] = groups[x.group] || []).push(x));
+  $("#cmpOut").innerHTML = `<div class="scorebox">${Object.entries(c.summary).map(([g, s]) => `<div class="tile"><div class="l">${esc(g)}</div><div class="v ${s.verdict}">${s.pct > 0 ? "+" : ""}${s.pct}%</div></div>`).join("")}</div>
+  ${Object.entries(groups).map(([g, l]) => `<h3>${esc(g)}</h3><table><tr><th>Метрика</th><th class="n">До</th><th class="n">После</th><th class="n">Δ</th><th></th></tr>${l.map(x => `<tr><td>${esc(x.label)}</td><td class="n">${fmt(x.before)} ${esc(x.unit)}</td><td class="n">${fmt(x.after)} ${esc(x.unit)}</td><td class="n ${x.verdict || ""}">${x.deltaPct != null ? (x.deltaPct > 0 ? "+" : "") + x.deltaPct + "%" : "—"}</td><td class="${x.verdict || ""}">${arrow[x.verdict] || ""}</td></tr>`).join("")}</table>`).join("")}
+  ${c.events.length ? `<h3>Между замерами произошло</h3>${c.events.map(e => `<div class="sev info"><div>🛠</div><div><b>${esc(e.title)}</b></div></div>`).join("")}` : ""}
+  ${c.settingsDiff.length ? `<h3>Изменения в настройках системы между замерами</h3><table>${c.settingsDiff.map(d => `<tr><td class="mono">${esc(d.path)}</td><td class="mono">${esc(JSON.stringify(d.before))}</td><td>→</td><td class="mono">${esc(JSON.stringify(d.after))}</td></tr>`).join("")}</table>` : ""}`;
+}
+
+// ───────── Исправления ─────────
+VIEWS.fixes = async () => {
+  await refreshState(); const fx = await api.get("/api/fixes");
+  $("#view").innerHTML = `<h2>Исправления</h2><p class="dim">Fix-паки приходят вместе с обновлением приложения (папка <code>fixes/</code>). Перед применением создаётся точка восстановления и снимок системы, после — второй снимок и разница настроек. Каждое исправление можно откатить.</p>
+  ${!S.admin ? '<div class="sev warn"><div>⚠️</div><div><b>Нет прав администратора.</b> <button class="small" data-act="elevate">Запустить от администратора</button></div></div>' : ""}
+  ${fx.length ? fx.map(f => { const st = f.state || {}; return `<div class="card fix"><div style="flex:1"><b>${esc(f.title)}</b> ${f.example ? '<span class="pill">пример</span>' : ""}<span class="pill ${f.risk}">риск: ${esc(f.risk || "?")}</span>${st.status && st.status !== "new" ? `<span class="pill ${st.status}">${esc(st.status)}</span>` : ""}${f.reboot ? '<span class="pill">нужна перезагрузка</span>' : ""}
+    <div class="dim" style="margin:6px 0">${esc(f.description)}</div>
+    <details><summary>Скрипты</summary>${Object.keys(f.scripts).map(k => `<button class="small ghost" data-act="viewScript" data-id="${f.id}" data-kind="${k}">${k}</button> `).join("")}</details>
+    ${st.stdout ? `<details><summary>Лог последнего запуска (${esc(st.ts)}, код ${st.exitCode})</summary><div class="log">${esc(st.stdout + (st.stderr ? "\n[stderr]\n" + st.stderr : ""))}</div>${(st.diff || []).length ? `<div class="dim">Изменилось в системе: ${st.diff.length} параметров</div><table>${st.diff.slice(0, 30).map(d => `<tr><td class="mono">${esc(d.path)}</td><td class="mono">${esc(JSON.stringify(d.before))} → ${esc(JSON.stringify(d.after))}</td></tr>`).join("")}</table>` : ""}</details>` : ""}
+    </div><div class="btns"><button data-act="fixApply" data-id="${f.id}">▶ Применить</button>${f.scripts.undo ? `<button class="ghost" data-act="fixUndo" data-id="${f.id}" ${st.status === "applied" ? "" : "disabled"}>↶ Откатить</button>` : ""}</div></div>`; }).join("") : '<div class="card dim">Исправлений пока нет. Загрузите логи в репозиторий (вкладка «Репозиторий») и напишите «читай логи» — подготовлю fix-паки, затем нажмите «Обновление» вверху.</div>'}
+  <h3>Рекомендуемый порядок</h3><ol class="dim"><li>Замер «ДО» → 2. «Применить» нужные исправления → 3. Перезагрузка, если требуется → 4. Замер «ПОСЛЕ» → 5. Сравнение в «Истории» → 6. Загрузить логи.</li></ol>`;
+};
+
+// ───────── Репозиторий ─────────
+VIEWS.repo = async () => {
+  await refreshState(); const pv = await api.get("/api/sync/preview"); const st = S.settings;
+  $("#view").innerHTML = `<h2>Логи в репозиторий</h2>
+  <div class="card"><div class="row"><b>${esc(st.repo)}</b><span class="dim">ветка ${esc(st.branch)} → <code>${esc(pv.prefix)}</code></span><button class="ghost small" data-act="repoCheck">проверить доступ</button><span id="repoChk" class="dim"></span></div>
+  ${!st.tokenSet ? '<div class="sev warn"><div>⚠️</div><div><b>Нет токена GitHub.</b> Настройки → GitHub токен (fine-grained, доступ <i>Contents: Read and write</i> только к этому репозиторию).</div></div>' : ""}
+  <p class="dim">Будет загружено: ${Object.entries(pv.files).slice(0, 8).map(([k, n]) => `${esc(k)} (${Math.round(n / 1024)} КБ)`).join(", ")}${Object.keys(pv.files).length > 8 ? " …" : ""}. Личные данные (имя пользователя, имя ПК, MAC) ${pv.redact ? "маскируются" : "<b>НЕ маскируются</b>"}; серийные номера не собираются вообще.</p>
+  <textarea id="upComment" placeholder="Комментарий для разбора: что тормозит, что делали, что заметили (например: «в Premiere просадка при экспорте, после последнего фикса игры лагают»)"></textarea>
+  <div class="row"><label class="chk"><input type="checkbox" id="upAppend" checked> <b>Дополнить</b> — сохранить прежние логи и комментарии в репозитории (если выключить — всё в папке этой машины будет заменено)</label></div>
+  <button data-act="upload" id="upBtn">⬆ Загрузить в репозиторий</button> <span id="upOut"></span></div>
+  <p class="dim">Потом напишите мне в чате «читай логи» — я прочитаю <code>reports/${esc(S.slug)}/</code>, отвечу выводами и выложу fix-паки.</p>`;
+};
+
+// ───────── Настройки ─────────
+VIEWS.settings = async () => {
+  await refreshState(); const s = S.settings, c = S.components;
+  const comp = (n, title, desc, ok, extra = "") => `<tr><td><b>${title}</b><div class="dim">${desc}</div></td><td>${ok ? '<span class="pill applied">установлен</span>' + extra : '<span class="pill failed">нет</span>'}</td><td><button class="small" data-act="install" data-n="${n}">${ok ? "Переустановить" : "Установить"}</button> <span id="pg-${n}" class="dim"></span></td></tr>`;
+  $("#view").innerHTML = `<h2>Настройки</h2>
+  <div class="card"><h3 style="margin-top:0">Компоненты (бесплатные, с GitHub)</h3><table>
+   ${comp("lhm", "LibreHardwareMonitor", "Датчики: температуры, частоты, мощность, вентиляторы, напряжения (MPL-2.0)", c.lhm.installed)}
+   ${comp("pawnio", "PawnIO (драйвер для датчиков CPU/платы)", "Нужен LibreHardwareMonitor для температуры и мощности CPU. Ставится через winget (нужен админ).", c.pawnio)}
+   ${comp("ffmpeg", "ffmpeg (BtbN)", "Монтажные тесты: декод, эффекты, экспорт CPU и аппаратные кодеры", c.ffmpeg.installed, `<div class="dim mono">${esc(c.ffmpeg.version || "")}</div>`)}
+  </table><div class="row" style="margin-top:8px"><button class="ghost small" data-act="sensRestart">перезапустить датчики</button><span class="dim">после установки LibreHardwareMonitor/PawnIO</span></div></div>
+  <div class="card"><h3 style="margin-top:0">GitHub</h3>
+   <div class="row"><label>Репозиторий <input type="text" id="sRepo" value="${esc(s.repo)}"></label><label>Ветка <input type="text" id="sBranch" value="${esc(s.branch)}" style="width:100px"></label><label>Ветка обновлений (пусто = та же) <input type="text" id="sUpd" value="${esc(s.updateBranch)}" style="width:120px"></label></div>
+   <div class="row"><label>Токен <input type="password" id="sToken" value="${esc(s.token)}" style="width:340px" placeholder="github_pat_…"></label><span class="dim">хранится только в data/settings.json на этом ПК</span></div>
+   <div class="row"><label>Имя машины в отчётах <input type="text" id="sLabel" value="${esc(s.machineLabel)}" placeholder="например: desktop или china-laptop"></label><label class="chk"><input type="checkbox" id="sRedact" ${s.redact ? "checked" : ""}> маскировать личные данные</label></div></div>
+  <div class="card"><h3 style="margin-top:0">Бенчмарк</h3><div class="row"><label>Папка для теста диска <input type="text" id="sDisk" value="${esc(s.diskTestDir)}" placeholder="пусто = C:\\pcset_bench"></label><label>Размер, МБ <input type="number" id="sDiskMB" value="${s.diskTestMB}" style="width:90px"></label><label>Устойчивая нагрузка CPU, с <input type="number" id="sSus" value="${s.sustainedSec}" style="width:70px"></label></div>
+   <p class="dim">Для диска с несколькими накопителями запустите замер отдельно, указав папку на нужном диске. 60+ секунд нагрузки лучше выявляют троттлинг.</p></div>
+  <button data-act="saveSettings">Сохранить</button> <button class="ghost" data-act="quit">Закрыть приложение</button>`;
+  pollTimer = setInterval(async () => { if (tab !== "settings") return; const st = await api.get("/api/state"); for (const n of ["lhm", "ffmpeg", "pawnio"]) { const p = st.components.progress[n]; const el = $("#pg-" + n); if (el && p) el.textContent = p.error ? "✖ " + p.error : p.done ? "✔ готово" : p.total ? Math.round(100 * p.got / p.total) + "%" : (p.msg || "…"); } }, 1000);
+};
+
+// ───────── действия ─────────
+document.addEventListener("click", async ev => {
+  const t = ev.target.closest("[data-act]"); if (!t) return; ev.preventDefault(); const a = t.dataset.act; if (!a) return;
+  try {
+    if (a === "tab") return go(t.dataset.k);
+    if (a === "closeModal") return $("#modal").classList.add("hidden");
+    if (a === "hw") return hwDetail(t.dataset.k);
+    if (a === "elevate") { if (!confirm("Приложение перезапустится с правами администратора (запрос UAC).")) return; await api.post("/api/elevate"); toast("Перезапуск… откройте http://127.0.0.1:8765/ через несколько секунд", 15000); setTimeout(() => location.reload(), 6000); return; }
+    if (a === "snapshot") { await api.post("/api/snapshot", {}); toast("Сбор данных запущен…"); const w = setInterval(async () => { await refreshState(); if (S.snapshotJob.state !== "running") { clearInterval(w); if (tab === "overview") go("overview"); } }, 3000); return; }
+    if (a === "benchStart") { const suites = [...document.querySelectorAll(".suite:checked")].map(x => x.value); if (!suites.length) return toast("Выберите хотя бы один набор"); window._shown = null; await api.post("/api/bench/start", { suites, phase: $("#bPhase").value, label: $("#bLabel").value }); toast("Замер запущен. Не трогайте ПК и держите вкладку открытой."); return; }
+    if (a === "benchCancel") return api.post("/api/bench/cancel");
+    if (a === "showRun") { go("bench").then(() => showRun(t.dataset.id, "#bLast")); return; }
+    if (a === "compare") return doCompare();
+    if (a === "addComment") { const v = $("#cmtText").value.trim(); if (!v) return; await api.post("/api/comment", { text: v }); return go("history"); }
+    if (a === "viewScript") { const r = await api.get(`/api/fix/script?id=${t.dataset.id}&kind=${t.dataset.kind}`); $("#modalBody").innerHTML = `<h3>${esc(t.dataset.id)} / ${esc(t.dataset.kind)}</h3><div class="log" style="max-height:60vh">${esc(r.text)}</div>`; $("#modal").classList.remove("hidden"); return; }
+    if (a === "fixApply") { if (!confirm("Применить исправление? Будет создана точка восстановления и снимок системы (до минуты).")) return; t.disabled = true; toast("Применяю… подождите"); const r = await api.post("/api/fix/apply", { id: t.dataset.id }); toast(r.status === "applied" ? "✔ Применено" : "✖ Ошибка, см. лог"); return go("fixes"); }
+    if (a === "fixUndo") { if (!confirm("Откатить исправление?")) return; t.disabled = true; const r = await api.post("/api/fix/undo", { id: t.dataset.id }); toast(r.status === "reverted" ? "✔ Откатено" : "✖ Ошибка"); return go("fixes"); }
+    if (a === "repoCheck") { try { const r = await api.get("/api/sync/check"); $("#repoChk").innerHTML = `✔ доступ ${r.push ? "на запись есть" : "<b>только чтение</b>"}; репозиторий ${r.private ? "приватный" : "<b style='color:#ffb86b'>ПУБЛИЧНЫЙ — логи увидят все</b>"}`; } catch (e) { $("#repoChk").textContent = "✖ " + e.message; } return; }
+    if (a === "upload") { t.disabled = true; $("#upOut").textContent = "Загружаю…"; try { const r = await api.post("/api/sync/upload", { comment: $("#upComment").value, append: $("#upAppend").checked }); $("#upOut").innerHTML = `✔ ${r.mode === "append" ? "дополнено" : "заменено"} (${r.files.length} файлов${r.deleted ? ", удалено " + r.deleted : ""}) — <a href="${esc(r.url)}" target="_blank">открыть на GitHub</a>`; $("#upComment").value = ""; } catch (e) { $("#upOut").textContent = "✖ " + e.message; } t.disabled = false; return; }
+    if (a === "install") { await api.post("/api/component/install", { name: t.dataset.n }); toast("Загрузка запущена"); return; }
+    if (a === "sensRestart") { await api.post("/api/sensors/restart"); return toast("Датчики перезапущены"); }
+    if (a === "saveSettings") { await api.post("/api/settings", { repo: $("#sRepo").value.trim(), branch: $("#sBranch").value.trim(), updateBranch: $("#sUpd").value.trim(), token: $("#sToken").value, machineLabel: $("#sLabel").value, redact: $("#sRedact").checked, diskTestDir: $("#sDisk").value.trim(), diskTestMB: +$("#sDiskMB").value || 2048, sustainedSec: +$("#sSus").value || 20 }); toast("Сохранено"); return refreshState(); }
+    if (a === "quit") { await api.post("/api/quit"); document.body.innerHTML = "<p style='padding:30px'>Приложение остановлено. Можно закрыть вкладку.</p>"; return; }
+  } catch (e) { toast("Ошибка: " + e.message, 9000); }
+});
+$("#btnUpdate").onclick = async () => {
+  try { const r = await api.get("/api/update/check"); if (r.error) return toast("Проверка обновления: " + r.error, 8000);
+    if (!r.available) return toast(`Установлена актуальная версия ${r.current}`);
+    if (confirm(`Доступна версия ${r.remote} (у вас ${r.current}). Обновить и перезапустить? Ваши данные (data/) сохранятся.`)) { await api.post("/api/update/apply"); toast("Обновлено, перезапуск…", 15000); setTimeout(() => location.reload(), 7000); } } catch (e) { toast("Ошибка: " + e.message, 8000); }
+};
+(async () => { renderTabs(); await refreshState(); go("overview"); })();

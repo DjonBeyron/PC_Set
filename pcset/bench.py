@@ -1,0 +1,310 @@
+"""Оркестратор бенчмарка: нативный pcbench.exe (C#), ffmpeg-тесты «монтажа», GPU (WebGL из браузера), запись датчиков."""
+import json, os, re, subprocess, threading, time, hashlib, shutil, glob
+from . import core, sensors, components
+
+SUITES = {
+    "cpu":     {"label": "CPU (1 поток + все потоки, устойчивость)", "stages": ["cpu-st", "cpu-mt"]},
+    "mem":     {"label": "Память (пропускная способность, задержка)", "stages": ["mem"]},
+    "disk":    {"label": "Диск (послед., 4K, устойчивая запись)", "stages": ["disk"]},
+    "latency": {"label": "Задержки системы (лаги, DPC, планировщик)", "stages": ["latency"]},
+    "edit":    {"label": "Монтаж: ffmpeg (декод/эффекты/экспорт/HW-энкодеры)", "stages": ["ff-decode", "ff-effects", "ff-x264", "ff-x264-4k", "ff-hw"]},
+    "game":    {"label": "Игры: симуляция кадра CPU + 3D-сцена GPU (WebGL)", "stages": ["game", "gpu"]},
+}
+DEFAULT_SUITES = ["cpu", "mem", "disk", "latency", "edit", "game"]
+
+JOB = {"state": "idle"}  # idle|running|done|error|cancelled
+_job_lock = threading.Lock()
+_cancel = threading.Event()
+_gpu_result = {"ev": threading.Event(), "data": None}
+
+
+def bench_dir():
+    return core.ensure("bench")
+
+
+def runs_dir():
+    return core.ensure("runs")
+
+
+# ───────── сборка pcbench.exe ─────────
+def find_csc():
+    if not core.IS_WIN:
+        import shutil as sh
+        return sh.which("mcs")
+    for base in (r"C:\Windows\Microsoft.NET\Framework64\v4.0.30319", r"C:\Windows\Microsoft.NET\Framework\v4.0.30319"):
+        p = os.path.join(base, "csc.exe")
+        if os.path.exists(p):
+            return p
+    return None
+
+
+def build_exe():
+    src = os.path.join(core.ROOT, "bench", "pcbench.cs")
+    h = hashlib.sha256(open(src, "rb").read()).hexdigest()[:10]
+    out = os.path.join(core.ensure("bin"), "pcbench-%s.exe" % h)
+    if os.path.exists(out):
+        return out, h
+    csc = find_csc()
+    if not csc:
+        raise RuntimeError("Не найден компилятор C# (csc.exe из .NET Framework 4.x)")
+    rc, so, se = core.run([csc, "/nologo", "/optimize+", "/platform:anycpu", "/out:" + out, src], timeout=120)
+    if rc != 0 or not os.path.exists(out):
+        raise RuntimeError("Сборка pcbench не удалась: " + (so + se)[:800])
+    return out, h
+
+
+def _runner(exe):
+    return [exe] if core.IS_WIN else ["mono", exe]
+
+
+def run_native(exe, test, **kw):
+    """Запустить тест pcbench, вернуть (result, ticks). Опрашивает отмену."""
+    cmd = _runner(exe) + [test] + ["%s=%s" % kv for kv in kw.items()]
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=core.popen_flags())
+    ticks, result, err = [], None, None
+    for line in p.stdout:
+        if _cancel.is_set():
+            p.kill()
+            raise RuntimeError("cancelled")
+        try:
+            ev = json.loads(line.decode("utf-8", "replace"))
+        except Exception:
+            continue
+        if ev.get("ev") == "tick":
+            ticks.append(ev)
+            JOB["tick"] = ev
+        elif ev.get("ev") == "result":
+            result = ev
+        elif ev.get("ev") == "error":
+            err = ev.get("msg")
+    p.wait()
+    if err:
+        raise RuntimeError(err)
+    if result is None:
+        raise RuntimeError("тест %s не вернул результат: %s" % (test, p.stderr.read().decode("utf-8", "replace")[:300]))
+    return result
+
+
+# ───────── ffmpeg ─────────
+def ff_run(ffmpeg, args, timeout=300):
+    """Запуск ffmpeg с -progress; возвращает dict(frames, wall, fps, ok, err)."""
+    cmd = [ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-y", "-progress", "pipe:1", "-nostats"] + args
+    t0 = time.time()
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=core.popen_flags())
+    frames = 0
+    err_buf = []
+    th = threading.Thread(target=lambda: err_buf.append(p.stderr.read().decode("utf-8", "replace")), daemon=True)
+    th.start()
+    for line in p.stdout:
+        if _cancel.is_set():
+            p.kill()
+            raise RuntimeError("cancelled")
+        m = re.match(rb"frame=\s*(\d+)", line)
+        if m:
+            frames = int(m.group(1))
+        if time.time() - t0 > timeout:
+            p.kill()
+            break
+    p.wait()
+    th.join(2)
+    wall = time.time() - t0
+    ok = p.returncode == 0 and frames > 0
+    return {"ok": ok, "frames": frames, "wall": round(wall, 2), "fps": round(frames / wall, 2) if wall > 0 else 0, "err": "" if ok else (err_buf[0] if err_buf else "")[:300]}
+
+
+def ff_source(ffmpeg):
+    """Генерируем один раз детерминированный «тяжёлый» исходник 1080p30 (10 с) — как реальный отснятый материал."""
+    d = bench_dir()
+    path = os.path.join(d, "source_1080p30_v1.mp4")
+    if os.path.exists(path) and os.path.getsize(path) > 1_000_000:
+        return path
+    vf = "mandelbrot=size=1920x1080:rate=30:maxiter=400,noise=alls=14:allf=t:all_seed=1234,format=yuv420p"
+    r = ff_run(ffmpeg, ["-f", "lavfi", "-i", vf, "-t", "10", "-c:v", "libx264", "-preset", "veryfast", "-crf", "14", "-pix_fmt", "yuv420p", path], timeout=300)
+    if not r["ok"]:
+        raise RuntimeError("не удалось создать исходник: " + r["err"])
+    return path
+
+
+def ff_hw_encoders(ffmpeg):
+    rc, out, err = core.run([ffmpeg, "-hide_banner", "-encoders"], timeout=30)
+    return [e for e in ("h264_nvenc", "hevc_nvenc", "h264_qsv", "hevc_qsv", "h264_amf", "hevc_amf") if e in out]
+
+
+def stage_ffmpeg(stage, ffmpeg, src):
+    n = "-threads"
+    if stage == "ff-decode":
+        r = ff_run(ffmpeg, ["-i", src, "-f", "null", "-"])
+        return {"fps": r["fps"], "frames": r["frames"], "ok": r["ok"], "err": r["err"]}
+    if stage == "ff-effects":  # цепочка «как в AE/Premiere»: размытие, резкость, цвет, масштаб
+        r = ff_run(ffmpeg, ["-i", src, "-vf", "gblur=sigma=6,unsharp=5:5:1.2,eq=contrast=1.1:saturation=1.25,scale=1280:720", "-f", "null", "-"])
+        return {"fps": r["fps"], "frames": r["frames"], "ok": r["ok"], "err": r["err"]}
+    if stage == "ff-x264":
+        out = os.path.join(bench_dir(), "out_x264.mp4")
+        r = ff_run(ffmpeg, ["-i", src, "-c:v", "libx264", "-preset", "medium", "-crf", "20", out])
+        try: os.remove(out)
+        except Exception: pass
+        return {"fps": r["fps"], "frames": r["frames"], "ok": r["ok"], "err": r["err"]}
+    if stage == "ff-x264-4k":
+        out = os.path.join(bench_dir(), "out_4k.mp4")
+        r = ff_run(ffmpeg, ["-i", src, "-vf", "scale=3840:2160:flags=lanczos", "-c:v", "libx264", "-preset", "fast", "-crf", "22", out])
+        try: os.remove(out)
+        except Exception: pass
+        return {"fps": r["fps"], "frames": r["frames"], "ok": r["ok"], "err": r["err"]}
+    if stage == "ff-hw":
+        res = {}
+        for enc in ff_hw_encoders(ffmpeg):
+            if not enc.startswith("h264"):
+                continue
+            out = os.path.join(bench_dir(), "out_hw.mp4")
+            r = ff_run(ffmpeg, ["-i", src, "-c:v", enc, "-b:v", "12M", out], timeout=120)
+            try: os.remove(out)
+            except Exception: pass
+            res[enc] = {"fps": r["fps"], "ok": r["ok"], "err": r["err"]}
+        if not res:
+            res["_none"] = {"fps": 0, "ok": False, "err": "в этой сборке ffmpeg нет аппаратных кодеров"}
+        return res
+    raise RuntimeError("unknown ffmpeg stage")
+
+
+# ───────── запуск набора ─────────
+def status():
+    j = dict(JOB)
+    j.pop("run", None)
+    return j
+
+
+def gpu_submit(data):
+    _gpu_result["data"] = data
+    _gpu_result["ev"].set()
+
+
+def cancel():
+    _cancel.set()
+
+
+def start(suites, label="", phase="other", note=""):
+    with _job_lock:
+        if JOB.get("state") == "running":
+            raise RuntimeError("Бенчмарк уже выполняется")
+        _cancel.clear()
+        JOB.clear()
+        JOB.update({"state": "running", "stage": "init", "log": [], "progress": 0, "startedAt": time.time()})
+    threading.Thread(target=_run, args=(suites, label, phase, note), daemon=True).start()
+
+
+def _log(msg):
+    JOB.setdefault("log", []).append(time.strftime("%H:%M:%S ") + msg)
+
+
+def _run(suites, label, phase, note):
+    s = core.settings()
+    run = {"id": core.new_id("run-"), "ts": core.now_iso(), "label": label, "phase": phase, "note": note, "machineId": core.machine_id(),
+           "appVersion": core.version(), "suites": suites, "results": {}, "stages": {}, "errors": {}}
+    stages = [st for su in suites for st in SUITES[su]["stages"]]
+    try:
+        exe, h = build_exe()
+        run["pcbenchBuild"] = h
+        env = {"isAdmin": core.is_admin(), "onAC": (sensors.HUB.latest_raw or {}).get("onAC")}
+        snap = core.read_json(os.path.join(core.DATA, "latest_snapshot.json")) or {}
+        env["powerPlan"] = (snap.get("settings") or {}).get("activePowerPlan")
+        env["onAC"] = snap.get("onAC", env["onAC"])
+        env["snapshotId"] = snap.get("id")
+        run["env"] = env
+        ffmpeg, src = None, None
+        if any(x.startswith("ff-") for x in stages):
+            ffmpeg = components.ffmpeg_path()
+            if not ffmpeg:
+                _log("ffmpeg не установлен — тесты монтажа пропущены (Настройки → Компоненты)")
+                stages = [x for x in stages if not x.startswith("ff-")]
+                run["errors"]["edit"] = "ffmpeg не установлен"
+            else:
+                _log("Готовлю исходник для монтажных тестов…")
+                JOB["stage"] = "prepare"
+                src = ff_source(ffmpeg)
+                run["ffmpegVersion"] = components.ffmpeg_version()
+        total = len(stages)
+        for i, st in enumerate(stages):
+            if _cancel.is_set():
+                raise RuntimeError("cancelled")
+            JOB.update({"stage": st, "progress": round(100 * i / max(1, total))})
+            _log("▶ " + st)
+            time.sleep(1.5)  # дать системе «остыть» после предыдущего этапа
+            sensors.HUB.record_start()
+            t0 = time.time()
+            try:
+                res = _stage(st, exe, ffmpeg, src, s)
+                run["results"][st] = res
+            except RuntimeError as e:
+                if str(e) == "cancelled":
+                    raise
+                run["errors"][st] = str(e)
+                _log("✖ %s: %s" % (st, e))
+            finally:
+                samples = sensors.HUB.record_stop()
+                run["stages"][st] = {"seconds": round(time.time() - t0, 1), "sensors": sensors.stage_summary(samples)}
+        JOB.update({"progress": 100, "stage": "done"})
+        from . import analyzer
+        run["scores"] = analyzer.scores(run)
+        run["findings"] = analyzer.analyze(core.read_json(os.path.join(core.DATA, "latest_snapshot.json")) or {}, run)
+        core.write_json(os.path.join(runs_dir(), run["id"] + ".json"), run)
+        core.add_event("benchmark", "Замер [%s] %s" % (phase, label or run["id"]), runId=run["id"], phase=phase, scores=run["scores"], note=note)
+        JOB.update({"state": "done", "runId": run["id"]})
+        _log("Готово: " + run["id"])
+    except RuntimeError as e:
+        if str(e) == "cancelled":
+            JOB.update({"state": "cancelled"}); _log("Отменено")
+        else:
+            JOB.update({"state": "error", "error": str(e)}); _log("Ошибка: " + str(e))
+    except Exception as e:
+        JOB.update({"state": "error", "error": "%s: %s" % (type(e).__name__, e)}); _log("Ошибка: %s" % e)
+
+
+def _stage(st, exe, ffmpeg, src, s):
+    if st == "cpu-st":
+        return run_native(exe, "cpu-st", sec=3)
+    if st == "cpu-mt":
+        return run_native(exe, "cpu-mt", sec=int(s.get("sustainedSec", 20)))
+    if st == "mem":
+        return run_native(exe, "mem", mb=128)
+    if st == "disk":
+        if core.IS_WIN:
+            d = s.get("diskTestDir") or (os.path.join(os.environ.get("SystemDrive", "C:") + "\\", "pcset_bench") if core.is_admin() else os.path.join(os.environ.get("TEMP", "C:\\Windows\\Temp"), "pcset_bench"))
+        else:
+            d = s.get("diskTestDir") or "/tmp/pcset_bench"
+        return run_native(exe, "disk", dir=d, mb=int(s.get("diskTestMB", 2048)), randsec=5)
+    if st == "latency":
+        return run_native(exe, "latency", sec=10)
+    if st == "game":
+        return run_native(exe, "game", sec=15)
+    if st.startswith("ff-"):
+        return stage_ffmpeg(st, ffmpeg, src)
+    if st == "gpu":
+        _gpu_result["ev"].clear(); _gpu_result["data"] = None
+        JOB["needsGpu"] = True
+        _log("Жду GPU-тест из браузера (держите вкладку приложения открытой и активной)")
+        ok = _gpu_result["ev"].wait(timeout=240)
+        JOB["needsGpu"] = False
+        d = _gpu_result["data"]
+        if not ok or not d:
+            raise RuntimeError("GPU-тест не выполнен (вкладка браузера была закрыта/неактивна)")
+        if d.get("error"):
+            raise RuntimeError("GPU-тест: " + str(d["error"]))
+        if d.get("hiddenDuring"):
+            _log("⚠ вкладка была скрыта во время GPU-теста — результат может быть занижен")
+        return d
+    raise RuntimeError("неизвестный этап " + st)
+
+
+def list_runs():
+    out = []
+    for f in sorted(glob.glob(os.path.join(runs_dir(), "*.json"))):
+        r = core.read_json(f)
+        if r:
+            out.append({k: r.get(k) for k in ("id", "ts", "label", "phase", "note", "scores", "suites", "env")})
+    return out
+
+
+def get_run(rid):
+    if not re.match(r"^[\w-]+$", rid):
+        return None
+    return core.read_json(os.path.join(runs_dir(), rid + ".json"))

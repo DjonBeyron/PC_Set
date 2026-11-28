@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PC SET</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header>
+  <div class="logo"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 5h16v10H4zM9 19h6M12 15v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> PC SET <small id="ver"></small></div>
+  <nav id="tabs"></nav>
+  <div class="right"><span id="adminBadge" class="badge"></span><button id="btnUpdate" class="ghost" title="Проверить обновление приложения">⟳ Обновление</button></div>
+</header>
+<div id="banner"></div>
+<main id="view"></main>
+<div id="modal" class="modal hidden"><div class="modal-box"><button class="close" data-act="closeModal">✕</button><div id="modalBody"></div></div></div>
+<div id="gpuOverlay" class="modal hidden"><div class="modal-box wide"><h3>GPU-тест — не переключайте вкладку</h3><div id="gpuInfo" class="dim"></div><canvas id="gpuCanvas" width="1920" height="1080" style="width:100%;max-width:640px;background:#000"></canvas><div id="gpuProg" class="progress"><i></i></div><div id="gpuMsg"></div></div></div>
+<div id="toast"></div>
+<script src="gpu.js"></script><script src="app.js"></script>
+</body></html>

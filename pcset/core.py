@@ -1,0 +1,169 @@
+"""Пути, настройки, JSON-хранилище, запуск процессов."""
+import json, os, sys, time, subprocess, threading, hashlib, re, uuid, tempfile, shutil
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(ROOT, "data")
+IS_WIN = os.name == "nt"
+LOCK = threading.RLock()
+
+
+def version():
+    try:
+        return json.load(open(os.path.join(ROOT, "version.json"), encoding="utf-8"))["version"]
+    except Exception:
+        return "?"
+
+
+def ensure(*parts):
+    p = os.path.join(DATA, *parts)
+    os.makedirs(p, exist_ok=True)
+    return p
+
+
+def now_iso():
+    return time.strftime("%Y-%m-%dT%H:%M:%S")
+
+
+def new_id(prefix=""):
+    return prefix + time.strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:4]
+
+
+def read_json(path, default=None):
+    try:
+        with open(path, encoding="utf-8-sig") as f:
+            return json.load(f)
+    except Exception:
+        return default
+
+
+def write_json(path, obj):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, path)
+
+
+DEFAULT_SETTINGS = {
+    "repo": "DjonBeyron/PC_Set",
+    "branch": "main",
+    "token": "",
+    "machineLabel": "",
+    "port": 8765,
+    "diskTestDir": "",
+    "diskTestMB": 2048,
+    "sustainedSec": 20,
+    "redact": True,
+    "updateBranch": "",
+}
+
+
+def settings():
+    s = dict(DEFAULT_SETTINGS)
+    s.update(read_json(os.path.join(DATA, "settings.json"), {}) or {})
+    return s
+
+
+def save_settings(patch):
+    with LOCK:
+        s = settings()
+        for k, v in patch.items():
+            if k in DEFAULT_SETTINGS:
+                if k == "token" and v == "********":
+                    continue
+                s[k] = v
+        write_json(os.path.join(DATA, "settings.json"), s)
+        return s
+
+
+def public_settings():
+    s = settings()
+    s["tokenSet"] = bool(s.get("token"))
+    s["token"] = "********" if s["token"] else ""
+    return s
+
+
+def machine_id():
+    """Стабильный анонимный id машины (sha256 от MachineGuid)."""
+    raw = None
+    if IS_WIN:
+        try:
+            import winreg
+            k = winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Cryptography", 0, winreg.KEY_READ | winreg.KEY_WOW64_64KEY)
+            raw = winreg.QueryValueEx(k, "MachineGuid")[0]
+        except Exception:
+            pass
+    if not raw:
+        raw = read_json(os.path.join(DATA, "machine.json"), {}).get("raw")
+        if not raw:
+            raw = uuid.uuid4().hex
+            write_json(os.path.join(DATA, "machine.json"), {"raw": raw})
+    return hashlib.sha256(raw.encode()).hexdigest()[:8]
+
+
+def machine_slug():
+    lab = settings().get("machineLabel") or "pc"
+    lab = re.sub(r"[^A-Za-z0-9_-]+", "-", lab.strip()).strip("-").lower() or "pc"
+    return "%s-%s" % (lab, machine_id())
+
+
+def is_admin():
+    if not IS_WIN:
+        return os.geteuid() == 0 if hasattr(os, "geteuid") else False
+    try:
+        import ctypes
+        return bool(ctypes.windll.shell32.IsUserAnAdmin())
+    except Exception:
+        return False
+
+
+def popen_flags():
+    return 0x08000000 if IS_WIN else 0  # CREATE_NO_WINDOW
+
+
+def run(cmd, timeout=120, cwd=None, env=None):
+    """Запуск процесса -> (returncode, stdout, stderr). Текст в UTF-8."""
+    e = dict(os.environ)
+    if env:
+        e.update(env)
+    try:
+        p = subprocess.run(cmd, capture_output=True, timeout=timeout, cwd=cwd, env=e, creationflags=popen_flags())
+        dec = lambda b: b.decode("utf-8", "replace") if b else ""
+        return p.returncode, dec(p.stdout), dec(p.stderr)
+    except subprocess.TimeoutExpired as ex:
+        return -9, (ex.stdout or b"").decode("utf-8", "replace"), "timeout"
+    except Exception as ex:
+        return -1, "", str(ex)
+
+
+def powershell_exe():
+    return "powershell.exe" if IS_WIN else (shutil.which("pwsh") or "pwsh")
+
+
+def ps_file(path, args=(), timeout=180, env=None, cwd=None):
+    cmd = [powershell_exe(), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", path] + list(args)
+    return run(cmd, timeout=timeout, env=env, cwd=cwd)
+
+
+# ---- события (история манипуляций) ----
+def history_path():
+    return os.path.join(DATA, "history.json")
+
+
+def load_history():
+    h = read_json(history_path(), None)
+    if not h:
+        h = {"schema": 1, "machineId": machine_id(), "events": []}
+    return h
+
+
+def add_event(type_, title, **extra):
+    """Добавить событие в history.json: snapshot|benchmark|fix_applied|fix_undone|comment|upload|update."""
+    with LOCK:
+        h = load_history()
+        ev = {"id": new_id("e-"), "ts": now_iso(), "type": type_, "title": title, "appVersion": version()}
+        ev.update(extra)
+        h["events"].append(ev)
+        h["machineId"] = machine_id()
+        write_json(history_path(), h)
+        return ev

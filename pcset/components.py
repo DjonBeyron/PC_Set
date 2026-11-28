@@ -1,0 +1,126 @@
+"""Внешние компоненты с GitHub (бесплатные): LibreHardwareMonitor (датчики), ffmpeg BtbN (монтажные тесты)."""
+import json, os, re, shutil, urllib.request, zipfile, threading, time
+from . import core
+
+LHM_API = "https://api.github.com/repos/LibreHardwareMonitor/LibreHardwareMonitor/releases/latest"
+FFMPEG_API = "https://api.github.com/repos/BtbN/FFmpeg-Builds/releases/latest"
+PROGRESS = {}
+
+
+def comp_dir(name):
+    return core.ensure("components", name)
+
+
+def http_json(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "pc-set", "Accept": "application/vnd.github+json"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def download(url, dest, key):
+    req = urllib.request.Request(url, headers={"User-Agent": "pc-set"})
+    with urllib.request.urlopen(req, timeout=60) as r, open(dest, "wb") as f:
+        total = int(r.headers.get("Content-Length") or 0)
+        got = 0
+        while True:
+            b = r.read(1 << 20)
+            if not b:
+                break
+            f.write(b)
+            got += len(b)
+            PROGRESS[key] = {"got": got, "total": total}
+
+
+def lhm_dir():
+    d = os.path.join(core.DATA, "components", "lhm")
+    return d if os.path.exists(os.path.join(d, "LibreHardwareMonitorLib.dll")) else ""
+
+
+def ffmpeg_path():
+    exe = "ffmpeg.exe" if core.IS_WIN else "ffmpeg"
+    d = os.path.join(core.DATA, "components", "ffmpeg")
+    for root, _, files in os.walk(d):
+        if exe in files:
+            return os.path.join(root, exe)
+    if not core.IS_WIN:
+        return shutil.which("ffmpeg")
+    return shutil.which("ffmpeg")
+
+
+def ffmpeg_version():
+    p = ffmpeg_path()
+    if not p:
+        return None
+    rc, out, _ = core.run([p, "-version"], timeout=15)
+    return out.splitlines()[0] if out else None
+
+
+_cache = {"t": 0, "v": None}
+
+
+def status():
+    import time as _t
+    if _t.time() - _cache["t"] > 20 or any(isinstance(p, dict) and p.get("done") for p in PROGRESS.values()) and _cache["t"] < _t.time() - 3:
+        _cache["v"] = {"ffmpegVersion": ffmpeg_version(), "pawnio": pawnio_installed()}
+        _cache["t"] = _t.time()
+    c = _cache["v"]
+    return {"lhm": {"installed": bool(lhm_dir()), "dir": lhm_dir()}, "ffmpeg": {"installed": bool(ffmpeg_path()), "version": c["ffmpegVersion"]},
+            "progress": PROGRESS, "pawnio": c["pawnio"]}
+
+
+def pawnio_installed():
+    if not core.IS_WIN:
+        return False
+    rc, out, _ = core.run(["sc.exe", "query", "PawnIO"], timeout=10)
+    return rc == 0 and "STATE" in out
+
+
+def install(name):
+    """Фоновая установка компонента. Возвращает сразу, прогресс в PROGRESS[name]."""
+    def work():
+        try:
+            PROGRESS[name] = {"got": 0, "total": 0, "msg": "запрос релиза…"}
+            if name == "lhm":
+                rel = http_json(LHM_API)
+                assets = [a for a in rel["assets"] if a["name"].lower().endswith(".zip")]
+                pick = next((a for a in assets if a["name"] == "LibreHardwareMonitor.zip"), None) or next((a for a in assets if "net" not in a["name"].lower()), None) or assets[0]
+                dest = os.path.join(comp_dir("_dl"), pick["name"])
+                download(pick["browser_download_url"], dest, name)
+                target = os.path.join(core.DATA, "components", "lhm")
+                shutil.rmtree(target, ignore_errors=True)
+                os.makedirs(target)
+                with zipfile.ZipFile(dest) as z:
+                    z.extractall(target)
+                # dll может лежать во вложенной папке — поднять
+                if not os.path.exists(os.path.join(target, "LibreHardwareMonitorLib.dll")):
+                    for root, _, files in os.walk(target):
+                        if "LibreHardwareMonitorLib.dll" in files:
+                            for f in os.listdir(root):
+                                shutil.move(os.path.join(root, f), os.path.join(target, f))
+                            break
+                PROGRESS[name] = {"done": True, "msg": rel.get("tag_name", "")}
+            elif name == "ffmpeg":
+                rel = http_json(FFMPEG_API)
+                assets = [a for a in rel["assets"] if re.search(r"win64-gpl-\d", a["name"]) and a["name"].endswith(".zip")] or \
+                         [a for a in rel["assets"] if "win64-gpl" in a["name"] and "shared" not in a["name"] and a["name"].endswith(".zip")]
+                if not assets:
+                    raise RuntimeError("не нашёл сборку ffmpeg win64-gpl")
+                pick = assets[0]
+                dest = os.path.join(comp_dir("_dl"), pick["name"])
+                download(pick["browser_download_url"], dest, name)
+                target = os.path.join(core.DATA, "components", "ffmpeg")
+                shutil.rmtree(target, ignore_errors=True)
+                os.makedirs(target)
+                with zipfile.ZipFile(dest) as z:
+                    z.extractall(target)
+                PROGRESS[name] = {"done": True, "msg": pick["name"]}
+            elif name == "pawnio":
+                rc, out, err = core.run(["winget", "install", "--id", "namazso.PawnIO", "-e", "--silent", "--accept-source-agreements", "--accept-package-agreements"], timeout=300)
+                if rc != 0:
+                    raise RuntimeError("winget: " + (out + err)[-300:] + " | ручная установка: https://github.com/namazso/PawnIO.Setup/releases")
+                PROGRESS[name] = {"done": True, "msg": "ok"}
+            else:
+                raise RuntimeError("неизвестный компонент")
+        except Exception as e:
+            PROGRESS[name] = {"error": str(e)}
+    threading.Thread(target=work, daemon=True).start()

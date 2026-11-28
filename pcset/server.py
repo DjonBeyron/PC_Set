@@ -1,0 +1,204 @@
+"""Локальный HTTP-сервер: статика UI + JSON API. Слушает только 127.0.0.1."""
+import json, os, sys, threading, time, traceback, mimetypes, urllib.parse
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
+from . import core, collector, sensors, bench, components, analyzer, compare, fixes, sync, updater
+
+UI = os.path.join(core.ROOT, "ui")
+_snap_job = {"state": "idle"}
+RESTART = {"flag": False}
+
+
+def _snapshot_bg(note=""):
+    if _snap_job.get("state") == "running":
+        return
+    _snap_job.update({"state": "running", "error": None})
+    def w():
+        try:
+            collector.snapshot_and_save(note)
+            _snap_job["state"] = "done"
+        except Exception as e:
+            _snap_job.update({"state": "error", "error": str(e)})
+    threading.Thread(target=w, daemon=True).start()
+
+
+def api_get(path, q):
+    if path == "/api/state":
+        return {"version": core.version(), "admin": core.is_admin(), "windows": core.IS_WIN, "machineId": core.machine_id(), "slug": core.machine_slug(),
+                "settings": core.public_settings(), "components": components.status(), "snapshotJob": _snap_job, "bench": bench.status(),
+                "hasSnapshot": bool(collector.latest()), "suites": {k: v["label"] for k, v in bench.SUITES.items()}, "defaultSuites": bench.DEFAULT_SUITES,
+                "csc": bool(bench.find_csc())}
+    if path == "/api/snapshot":
+        return collector.latest() or {}
+    if path == "/api/findings":
+        snap = collector.latest() or {}
+        runs = bench.list_runs()
+        last = bench.get_run(runs[-1]["id"]) if runs else None
+        return analyzer.analyze(snap, last) if snap else []
+    if path == "/api/sensors":
+        return sensors.HUB.snapshot()
+    if path == "/api/bench/status":
+        return bench.status()
+    if path == "/api/runs":
+        return bench.list_runs()
+    if path == "/api/run":
+        return bench.get_run(q.get("id", [""])[0]) or {"error": "not found"}
+    if path == "/api/compare":
+        a, b = bench.get_run(q.get("a", [""])[0]), bench.get_run(q.get("b", [""])[0])
+        if not a or not b:
+            return {"error": "run not found"}
+        res = compare.compare(a, b)
+        sa = core.read_json(os.path.join(core.DATA, "snapshots", (a.get("env") or {}).get("snapshotId", "x") + ".json"))
+        sb = core.read_json(os.path.join(core.DATA, "snapshots", (b.get("env") or {}).get("snapshotId", "x") + ".json"))
+        res["settingsDiff"] = compare.snapshot_diff(sa, sb) if sa and sb else []
+        res["a"] = {k: a.get(k) for k in ("id", "ts", "label", "phase")}
+        res["b"] = {k: b.get(k) for k in ("id", "ts", "label", "phase")}
+        res["events"] = [e for e in core.load_history()["events"] if a["ts"] <= e["ts"] <= b["ts"] and e["type"] in ("fix_applied", "fix_undone", "comment")]
+        return res
+    if path == "/api/history":
+        return core.load_history()
+    if path == "/api/fixes":
+        return fixes.list_fixes()
+    if path == "/api/fix/script":
+        return {"text": fixes.read_script(q.get("id", [""])[0], q.get("kind", ["apply"])[0])}
+    if path == "/api/sync/preview":
+        return sync.preview()
+    if path == "/api/sync/check":
+        return sync.check()
+    if path == "/api/update/check":
+        return updater.check()
+    return None
+
+
+def api_post(path, body):
+    if path == "/api/settings":
+        core.save_settings(body)
+        return core.public_settings()
+    if path == "/api/snapshot":
+        _snapshot_bg(body.get("note", ""))
+        return {"ok": True}
+    if path == "/api/bench/start":
+        bench.start(body.get("suites") or bench.DEFAULT_SUITES, body.get("label", ""), body.get("phase", "other"), body.get("note", ""))
+        return {"ok": True}
+    if path == "/api/bench/cancel":
+        bench.cancel()
+        return {"ok": True}
+    if path == "/api/bench/gpu":
+        bench.gpu_submit(body)
+        return {"ok": True}
+    if path == "/api/fix/apply":
+        return fixes.apply(body["id"], body.get("restorePoint", True))
+    if path == "/api/fix/undo":
+        return fixes.undo(body["id"])
+    if path == "/api/component/install":
+        components.install(body["name"])
+        return {"ok": True}
+    if path == "/api/sensors/restart":
+        sensors.HUB.restart(components.lhm_dir())
+        return {"ok": True}
+    if path == "/api/comment":
+        core.add_event("comment", "Комментарий", text=body.get("text", ""), runId=body.get("runId"))
+        return {"ok": True}
+    if path == "/api/sync/upload":
+        return sync.upload(body.get("comment", ""), bool(body.get("append", True)))
+    if path == "/api/update/apply":
+        r = updater.apply_update()
+        RESTART["flag"] = True
+        threading.Timer(1.5, lambda: os._exit(77)).start()
+        return r
+    if path == "/api/elevate":
+        if not core.IS_WIN:
+            return {"error": "только Windows"}
+        import ctypes
+        exe = sys.executable
+        params = "-m pcset"
+        ctypes.windll.shell32.ShellExecuteW(None, "runas", exe, params, core.ROOT, 1)
+        threading.Timer(1.0, lambda: os._exit(0)).start()
+        return {"ok": True}
+    if path == "/api/quit":
+        threading.Timer(0.5, lambda: os._exit(0)).start()
+        return {"ok": True}
+    return None
+
+
+class H(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, *a):
+        pass
+
+    def _send(self, code, data, ctype="application/json; charset=utf-8"):
+        b = data if isinstance(data, bytes) else json.dumps(data, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(b)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(b)
+
+    def _host_ok(self):
+        h = (self.headers.get("Host") or "").split(":")[0]
+        return h in ("127.0.0.1", "localhost")
+
+    def do_GET(self):
+        if not self._host_ok():
+            return self._send(403, {"error": "bad host"})
+        u = urllib.parse.urlparse(self.path)
+        if u.path.startswith("/api/"):
+            try:
+                r = api_get(u.path, urllib.parse.parse_qs(u.query))
+                return self._send(404 if r is None else 200, {"error": "not found"} if r is None else r)
+            except Exception as e:
+                traceback.print_exc()
+                return self._send(500, {"error": str(e)})
+        rel = "index.html" if u.path in ("/", "") else u.path.lstrip("/")
+        fp = os.path.normpath(os.path.join(UI, rel))
+        if not fp.startswith(UI) or not os.path.isfile(fp):
+            return self._send(404, b"not found", "text/plain")
+        ct = mimetypes.guess_type(fp)[0] or "application/octet-stream"
+        if ct.startswith("text/") or ct in ("application/javascript", "image/svg+xml"):
+            ct += "; charset=utf-8"
+        self._send(200, open(fp, "rb").read(), ct)
+
+    def do_POST(self):
+        # защита от CSRF с чужих сайтов: принимаем только JSON с нашим Origin/Host
+        if not self._host_ok() or not (self.headers.get("Content-Type") or "").startswith("application/json"):
+            return self._send(403, {"error": "forbidden"})
+        org = self.headers.get("Origin")
+        if org and urllib.parse.urlparse(org).hostname not in ("127.0.0.1", "localhost"):
+            return self._send(403, {"error": "bad origin"})
+        n = int(self.headers.get("Content-Length") or 0)
+        try:
+            body = json.loads(self.rfile.read(n) or b"{}")
+            r = api_post(self.path, body)
+            self._send(404 if r is None else 200, {"error": "not found"} if r is None else r)
+        except Exception as e:
+            traceback.print_exc()
+            self._send(500, {"error": str(e)})
+
+
+def serve():
+    s = core.settings()
+    port = int(s.get("port") or 8765)
+    core.ensure("snapshots")
+    sensors.HUB.start(components.lhm_dir())
+    httpd = None
+    for p in range(port, port + 20):
+        try:
+            httpd = ThreadingHTTPServer(("127.0.0.1", p), H)
+            port = p
+            break
+        except OSError:
+            continue
+    if not httpd:
+        raise RuntimeError("не удалось занять порт")
+    httpd.daemon_threads = True
+    url = "http://127.0.0.1:%d/" % port
+    print("PC SET %s — %s  (admin=%s)" % (core.version(), url, core.is_admin()))
+    if "--no-browser" not in sys.argv:
+        threading.Timer(0.8, lambda: __import__("webbrowser").open(url)).start()
+    if not collector.latest():
+        _snapshot_bg("первичный")
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        pass

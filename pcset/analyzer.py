@@ -1,0 +1,119 @@
+"""Движок выводов: правила «что тормозит» по снимку системы + замеру. Каждый вывод — id, severity, title, detail, fix (id fix-пака)."""
+from . import compare
+
+
+def scores(run):
+    return compare.group_scores(compare.flatten(run))
+
+
+def F(sev, id_, title, detail, fix=None):
+    d = {"id": id_, "severity": sev, "title": title, "detail": detail}
+    if fix:
+        d["fix"] = fix
+    return d
+
+
+def analyze(s, run=None):
+    f = []
+    st = s.get("settings") or {}
+    sysd = s.get("system") or {}
+    plan = (st.get("activePowerPlan") or "").lower()
+    laptop = sysd.get("isLaptop")
+    if plan and any(w in plan for w in ("saver", "эконом")):
+        f.append(F("crit", "power-saver", "Схема питания «Экономия энергии»", "CPU ограничен по частоте — самая частая причина «мощный ПК тормозит».", "example-power-plan"))
+    elif plan and any(w in plan for w in ("balanced", "сбаланс")) and not laptop:
+        f.append(F("info", "power-balanced", "Схема питания «Сбалансированная»", "На десктопе лучше «Высокая/Максимальная производительность» для монтажа и игр.", "example-power-plan"))
+    if laptop and s.get("onAC") is False:
+        f.append(F("warn", "on-battery", "Ноутбук работает от батареи", "От батареи CPU/GPU ограничены. Для замеров и работы подключите зарядку."))
+    mods = (s.get("ram") or {}).get("modules") or []
+    if len(mods) == 1 and (s.get("ram") or {}).get("slotsTotal", 0) >= 2 and (s.get("ram") or {}).get("totalGB", 0) > 0:
+        f.append(F("warn", "ram-single", "Память в одноканальном режиме", "Установлена одна планка при ≥2 слотах: пропускная способность ~вдвое ниже. Особенно бьёт по встроенной графике и монтажу."))
+    for m in mods:
+        sp, cf = m.get("speedMHz"), m.get("configuredMHz")
+        if sp and cf and cf < sp * 0.9:
+            f.append(F("warn", "ram-xmp", "Память работает медленнее своей номинальной скорости", "Планка рассчитана на %s МГц, работает на %s. Включите XMP/EXPO в BIOS (или это ограничение платформы)." % (sp, cf)))
+            break
+    sd = (s.get("systemDrive") or "C:").rstrip("\\:/").upper()
+    for v in s.get("volumes") or []:
+        if (v.get("letter") or "").upper() == sd and v.get("sizeGB"):
+            pct = 100 * v["freeGB"] / v["sizeGB"]
+            if pct < 10:
+                f.append(F("crit", "disk-full", "Системный диск почти заполнен (%.0f%% свободно)" % pct, "Менее 10% свободного места — падает скорость записи и кэша SSD, тормозит Windows и монтажные кэши."))
+            elif pct < 20:
+                f.append(F("warn", "disk-low", "Мало места на системном диске (%.0f%% свободно)" % pct, "Рекомендуется держать ≥20% свободно."))
+    for d in s.get("disks") or []:
+        if d.get("health") not in (None, "Healthy"):
+            f.append(F("crit", "disk-health-" + str(d.get("name")), "Диск %s: состояние %s" % (d.get("name"), d.get("health")), "Проверьте SMART, сделайте резервную копию."))
+        if isinstance(d.get("wearPct"), (int, float)) and d["wearPct"] >= 80:
+            f.append(F("warn", "disk-wear", "Износ SSD %s: %s%%" % (d.get("name"), d["wearPct"]), "Ресурс накопителя на исходе."))
+        if (d.get("media") == "HDD") and len(s.get("disks") or []) == 1:
+            f.append(F("crit", "hdd-only", "Система на жёстком диске (HDD)", "HDD в роли системного диска — главная причина лагов. SSD даст кратный прирост."))
+    for g in s.get("gpu") or []:
+        n = (g.get("name") or "")
+        if "Basic Display" in n or "Базовый видеоадаптер" in n:
+            f.append(F("crit", "gpu-basic", "Нет драйвера видеокарты (Microsoft Basic Display)", "Типично после переустановки Windows: без драйвера GPU графика и аппаратное ускорение не работают. Установите драйвер производителя."))
+    if len(s.get("gpu") or []) >= 2:
+        f.append(F("info", "hybrid-gpu", "Гибридная графика (встроенная + дискретная)", "Убедитесь, что монтажные/игровые программы запускаются на дискретной GPU (Параметры → Графика)."))
+    pd = s.get("problemDevices") or []
+    if pd:
+        f.append(F("warn", "problem-devices", "Устройства с ошибками/без драйверов: %d" % len(pd), "; ".join("%s (%s)" % (d.get("name") or "?", d.get("class") or "?") for d in pd[:6]) + ". После переустановки Windows поставьте драйверы чипсета/графики/Wi-Fi с сайта производителя."))
+    if st.get("vbs") == 1 or st.get("hvci") == 1:
+        f.append(F("info", "vbs", "Включена изоляция ядра / VBS", "Защита на основе виртуализации может снижать FPS и скорость CPU на 5–15% в некоторых играх/задачах. Отключать — только осознанно."))
+    if st.get("gameMode") == 0:
+        f.append(F("info", "gamemode-off", "Игровой режим Windows выключен", "Включение обычно слегка улучшает стабильность кадров."))
+    if st.get("gameDvr") == 1 or st.get("appCaptureEnabled") == 1:
+        f.append(F("info", "gamedvr", "Фоновая запись игр (Game DVR) включена", "Съедает ресурсы GPU/CPU в играх.", "example-gamedvr-off"))
+    if st.get("defenderRealtime") and (st.get("defenderSigAgeDays") or 0) > 14:
+        f.append(F("info", "defender-old", "Антивирусные базы Defender устарели", "Обновите защиту."))
+    if len(st.get("antivirus") or []) > 1:
+        f.append(F("warn", "multi-av", "Несколько антивирусов одновременно", ", ".join(st["antivirus"]) + " — конфликты и нагрузка на диск/CPU."))
+    if st.get("pendingReboot"):
+        f.append(F("info", "pending-reboot", "Ожидается перезагрузка", "Установка обновлений/компонентов не завершена."))
+    if (s.get("startup") or []) and len(s["startup"]) > 15:
+        f.append(F("info", "startup-many", "Много программ в автозагрузке: %d" % len(s["startup"]), "Лишнее в автозагрузке тормозит систему после старта."))
+    if (s.get("os") or {}).get("uptimeHours", 0) > 24 * 14:
+        f.append(F("info", "uptime", "Компьютер не перезагружался %.0f дней" % (s["os"]["uptimeHours"] / 24), "Выключение/перезагрузка освобождает память и сбрасывает зависшие драйверы."))
+    live = ((s.get("topProcesses") or {}).get("liveCpu")) or []
+    if live and live[0].get("cpuPct", 0) > 25:
+        f.append(F("warn", "bg-cpu", "Фоновый процесс грузит CPU: %s (%.0f%%)" % (live[0]["name"], live[0]["cpuPct"]), "Процесс занят в простое, замеры будут занижены."))
+    cp = s.get("cpuPerf") or {}
+    bat = s.get("battery") or {}
+    if isinstance(bat.get("wearPct"), (int, float)) and bat["wearPct"] > 40:
+        f.append(F("info", "battery-wear", "Износ батареи %.0f%%" % bat["wearPct"], "Сильно изношенная батарея может вызывать ограничение частот на ноутбуках."))
+    if run:
+        r = run.get("results") or {}
+        mt = r.get("cpu-mt") or {}
+        if mt.get("dropPct", 0) > 12:
+            sens = ((run.get("stages") or {}).get("cpu-mt") or {}).get("sensors", {}).get("agg", {})
+            t = (sens.get("cpuTempC") or {}).get("max")
+            why = " Температура до %s°C — похоже на термотроттлинг (охлаждение/термопаста/пыль)." % t if t and t > 88 else " Температура не критична — вероятнее лимит мощности (PL1/PL2) или схема питания."
+            f.append(F("crit" if mt["dropPct"] > 25 else "warn", "cpu-throttle", "Производительность CPU падает под нагрузкой на %.0f%%" % mt["dropPct"], "Скорость в конце теста заметно ниже, чем в начале." + why))
+        dk = r.get("disk") or {}
+        bus = None
+        for d in s.get("disks") or []:
+            bus = bus or d.get("bus")
+        if dk.get("seqReadMBs") and any((d.get("bus") == "NVMe") for d in s.get("disks") or []) and dk["seqReadMBs"] < 1200:
+            f.append(F("warn", "nvme-slow", "NVMe читает медленно (%.0f MB/s)" % dk["seqReadMBs"], "Для NVMe ожидается >1500 MB/s: проверьте слот/PCIe-линки, драйвер NVMe, троттлинг по температуре."))
+        if dk.get("seqWriteMBs") and dk.get("seqWriteMinMBs") and dk["seqWriteMinMBs"] < dk["seqWriteMBs"] * 0.3:
+            f.append(F("info", "ssd-cache", "Запись SSD резко падает после заполнения кэша", "Минимум %.0f MB/s при среднем %.0f MB/s — особенность SSD без DRAM/QLC; для монтажа держите кэш на другом диске." % (dk["seqWriteMinMBs"], dk["seqWriteMBs"])))
+        la = r.get("latency") or {}
+        if la.get("gapsOver1ms", 0) > 5 or la.get("maxGapUs", 0) > 5000:
+            f.append(F("warn", "latency-stalls", "Системные паузы (лаги потоков): макс %.1f мс, >1 мс: %d" % (la.get("maxGapUs", 0) / 1000, la.get("gapsOver1ms", 0)), "Обычно виноваты драйверы (DPC), антивирус или фоновые службы. Проверьте после правок."))
+        gm = r.get("game") or {}
+        if gm.get("low1Fps") and gm.get("avgFps") and gm["low1Fps"] < gm["avgFps"] * 0.4:
+            f.append(F("warn", "frame-stutter", "Неровные кадры в симуляции (1%% low = %.0f%% от среднего)" % (100 * gm["low1Fps"] / gm["avgFps"]), "Есть статтеры: фоновая нагрузка, парковка ядер, энергосбережение."))
+        gp = r.get("gpu") or {}
+        if gp.get("software"):
+            f.append(F("crit", "gpu-software", "Браузер рисует на CPU, а не на GPU", "WebGL идёт через программный рендер (%s). Включите аппаратное ускорение в браузере и поставьте драйвер GPU." % gp.get("renderer", "")))
+        vend = " ".join(((g.get("vendor") or "") + " " + (g.get("name") or "")).lower() for g in s.get("gpu") or [])
+        has = {"nvenc": "nvidia" in vend, "qsv": "intel" in vend, "amf": "amd" in vend or "radeon" in vend}
+        for en, rr in (r.get("ff-hw") or {}).items():
+            if en != "_none" and not rr.get("ok") and has.get(en.split("_")[1]):
+                f.append(F("warn", "hw-enc-fail-" + en, "Аппаратный кодер %s не запустился" % en, (rr.get("err") or "")[:200] + " — вероятно проблема драйвера GPU."))
+        for stg, sd_ in (run.get("stages") or {}).items():
+            ag = (sd_.get("sensors") or {}).get("agg") or {}
+            if stg == "gpu" and (ag.get("gpuTempC") or {}).get("max", 0) > 88:
+                f.append(F("warn", "gpu-hot", "GPU нагрелась до %s°C" % ag["gpuTempC"]["max"], "Возможен термотроттлинг видеокарты."))
+            if (sd_.get("sensors") or {}).get("gpuThrottle", {}).get("power") or (sd_.get("sensors") or {}).get("gpuThrottle", {}).get("thermal"):
+                f.append(F("warn", "gpu-throttle-" + stg, "GPU троттлится на этапе %s" % stg, "nvidia-smi сообщает об ограничении частоты (питание/температура)."))
+    return f
