@@ -9,7 +9,24 @@ class GhError(Exception):
     pass
 
 
-def _req(method, path, token, body=None):
+def _req(method, path, token, body=None, tries=7):
+    """Запрос к GitHub с повторами при сбоях сети/TLS (VPN, прокси, антивирус иногда рвут соединение). Все вызовы повторяемы безопасно."""
+    import ssl, time as _t
+    last = None
+    for attempt in range(1, tries + 1):
+        try:
+            return _req_once(method, path, token, body)
+        except GhError as e:
+            if getattr(e, "retry", False) and attempt < tries:
+                last = e
+                core.log("github %s %s: сбой сети (попытка %d/%d): %s" % (method, path.split("/")[-1], attempt, tries, e))
+                _t.sleep(min(1.5 * attempt, 8))
+                continue
+            raise
+    raise last
+
+
+def _req_once(method, path, token, body=None):
     url = path if path.startswith("http") else API + path
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(url, data=data, method=method, headers={
@@ -27,9 +44,13 @@ def _req(method, path, token, body=None):
                           "Новый токен создавать не нужно, права применяются сразу. (GitHub: %s %s → 403)" % (repo, method, path.split("/")[-1]))
         if e.code == 401:
             raise GhError("GitHub отклонил токен (401): он неверный, просрочен или удалён. Создайте новый и вставьте в Настройки.")
-        raise GhError("%s %s → %s %s" % (method, path, e.code, msg[:300]))
-    except Exception as e:
-        raise GhError("%s %s → %s" % (method, path, e))
+        ex = GhError("%s %s → %s %s" % (method, path, e.code, msg[:300]))
+        ex.retry = e.code in (500, 502, 503, 504)
+        raise ex
+    except Exception as e:  # ssl.SSLError, ConnectionError, timeout, URLError
+        ex = GhError("%s %s → %s%s" % (method, path, e, " (обрыв TLS: проверьте VPN/прокси/антивирус — Karing, Happ и т. п.)" if "SSL" in str(e) or "ssl" in str(e) else ""))
+        ex.retry = True
+        raise ex
 
 
 def check(s=None):
