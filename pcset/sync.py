@@ -83,6 +83,12 @@ def build_local_files():
     }
     for r in runs:
         files["benchmarks/%s.json" % r["id"]] = r
+    from . import engineer
+    for rep in engineer.list_reports():
+        files["engineer/%s.json" % rep["id"]] = engineer.get_report(rep["id"])
+    pb = engineer.load_playbook()
+    if pb:
+        files["engineer/playbook-used.json"] = {k: v for k, v in pb.items() if k != "_path"}
     return files
 
 

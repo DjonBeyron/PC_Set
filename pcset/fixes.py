@@ -67,7 +67,7 @@ def _exec(fid, script, backup_dir, timeout=600, env_extra=None):
     env = {"PCSET_BACKUP_DIR": backup_dir, "PCSET_FIX_DIR": d}
     env.update(env_extra or {})
     if script.lower().endswith(".ps1"):
-        return core.ps_file(path, timeout=timeout, env=env, cwd=d)
+        return core.ps_file_utf8(path, timeout=timeout, env=env, cwd=d)
     if script.lower().endswith((".bat", ".cmd")):
         return core.run(["cmd.exe", "/c", path], timeout=timeout, env=env, cwd=d)
     if not core.IS_WIN and script.endswith(".sh"):
@@ -171,12 +171,12 @@ def _do_locked(fid, kind, restore_point=True, snapshots=True):
     return entry
 
 
-def apply(fid, restore_point=True):
-    return _do(fid, "apply", restore_point)
+def apply(fid, restore_point=True, snapshots=True):
+    return _do(fid, "apply", restore_point, snapshots)
 
 
-def undo(fid):
-    return _do(fid, "undo", False)
+def undo(fid, snapshots=True):
+    return _do(fid, "undo", False, snapshots)
 
 
 def verify(fid, mode="apply"):

@@ -1,7 +1,7 @@
 """Локальный HTTP-сервер: статика UI + JSON API. Слушает только 127.0.0.1."""
 import json, os, sys, time, threading, time, traceback, mimetypes, urllib.parse
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
-from . import diag, core, collector, sensors, bench, components, analyzer, compare, fixes, sync, updater
+from . import engineer, diag, core, collector, sensors, bench, components, analyzer, compare, fixes, sync, updater
 
 UI = os.path.join(core.ROOT, "ui")
 _snap_job = {"state": "idle"}
@@ -38,6 +38,12 @@ def api_get(path, q):
         return analyzer.analyze(snap, last) if snap else []
     if path == "/api/sensors":
         return sensors.HUB.snapshot()
+    if path == "/api/engineer/state":
+        pb = engineer.load_playbook()
+        return {"playbook": engineer.public_playbook(pb), "job": engineer.status(), "active": engineer.active_list(), "reports": engineer.list_reports(),
+                "power": core.power_status(), "admin": core.is_admin()}
+    if path == "/api/engineer/report":
+        return engineer.get_report(q.get("id", [""])[0]) or {"error": "not found"}
     if path == "/api/bench/live":
         j = bench.status()
         hub = sensors.HUB.snapshot()
@@ -95,6 +101,19 @@ def api_post(path, body):
     if path == "/api/bench/start":
         bench.start(body.get("suites") or bench.DEFAULT_SUITES, body.get("label", ""), body.get("phase", "other"), body.get("note", ""))
         return {"ok": True}
+    if path == "/api/engineer/start":
+        engineer.start(body.get("confirmed") or [])
+        return {"ok": True}
+    if path == "/api/engineer/cancel":
+        engineer.cancel()
+        return {"ok": True}
+    if path == "/api/engineer/continue":
+        engineer.continue_manual()
+        return {"ok": True}
+    if path == "/api/engineer/dismiss":
+        return engineer.dismiss()
+    if path == "/api/engineer/revert":
+        return engineer.revert_all()
     if path == "/api/baseline/set":
         return compare.set_baseline(body["id"])
     if path == "/api/bench/cancel":

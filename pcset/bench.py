@@ -9,6 +9,7 @@ SUITES = {
     "latency": {"label": "Задержки системы (лаги, DPC, планировщик)", "stages": ["latency"]},
     "edit":    {"label": "Монтаж: ffmpeg (декод/эффекты/экспорт/HW-энкодеры)", "stages": ["ff-decode", "ff-effects", "ff-x264", "ff-x264-4k", "ff-hw"]},
     "idle":    {"label": "Простой: температура/мощность/частота без нагрузки (≈1,5 мин) — не трогайте ПК", "stages": ["idle"]},
+    "gamecpu": {"label": "Игры: только симуляция кадра на CPU (без браузера)", "stages": ["game"]},
     "game":    {"label": "Игры: симуляция кадра CPU + 3D-сцена GPU (WebGL)", "stages": ["game", "gpu"]},
 }
 PROTOCOL = 2   # версия методики замера: 2 = ffmpeg с высоким приоритетом, диск с очередью 8, остывание между этапами
@@ -207,24 +208,24 @@ def cancel():
     _cancel.set()
 
 
-def start(suites, label="", phase="other", note=""):
+def start(suites, label="", phase="other", note="", meta=None):
     with _job_lock:
         if JOB.get("state") == "running":
             raise RuntimeError("Бенчмарк уже выполняется")
         _cancel.clear()
         JOB.clear()
         JOB.update({"state": "running", "stage": "init", "log": [], "progress": 0, "startedAt": time.time()})
-    threading.Thread(target=_run, args=(suites, label, phase, note), daemon=True).start()
+    threading.Thread(target=_run, args=(suites, label, phase, note, meta), daemon=True).start()
 
 
 def _log(msg):
     JOB.setdefault("log", []).append(time.strftime("%H:%M:%S ") + msg)
 
 
-def _run(suites, label, phase, note):
+def _run(suites, label, phase, note, meta=None):
     s = core.settings()
     run = {"id": core.new_id("run-"), "ts": core.now_iso(), "label": label, "phase": phase, "note": note, "machineId": core.machine_id(),
-           "appVersion": core.version(), "protocol": PROTOCOL, "suites": suites, "results": {}, "stages": {}, "errors": {}, "sensorDump": {}}
+           "appVersion": core.version(), "protocol": PROTOCOL, "suites": suites, "results": {}, "stages": {}, "errors": {}, "sensorDump": {}, "engineer": meta}
     stages = [st for su in suites for st in SUITES[su]["stages"]]
     try:
         exe, h = build_exe()
@@ -334,15 +335,19 @@ def _idle(total):
     sensors.HUB.record_start()
     t0 = time.time()
     procs = []
+    _wait(max(0, total - settle - 12))
+    hold = sensors.HUB.record_stop()   # запись датчиков ставим на паузу: замер процессов сам даёт нагрузку и не должен попасть в данные
     if core.IS_WIN:
-        rc, out, err = core.ps_file(os.path.join(core.ROOT, "scripts", "idle_procs.ps1"), args=["-Seconds", "10"], timeout=60)
+        rc, out, err = core.ps_file_utf8(os.path.join(core.ROOT, "scripts", "idle_procs.ps1"), args=["-Seconds", "10"], timeout=60)
         try:
             procs = json.loads(out.strip() or "[]")
             if isinstance(procs, dict):
                 procs = [procs]
         except Exception:
             procs = []
-    _wait(max(0, total - settle - (time.time() - t0)))
+    with sensors.HUB.lock:
+        sensors.HUB.log = hold
+        sensors.HUB.recording = True
     cur = dict(sensors.HUB.latest or {})
     return {"sec": total, "settleSec": settle, "topProcesses": procs, "loadNow": cur.get("cpuLoad")}
 

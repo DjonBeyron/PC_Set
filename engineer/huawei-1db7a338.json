@@ -1,0 +1,111 @@
+{
+ "id": "huawei-1db7a338",
+ "title": "HUAWEI RLEFG-XX · Core i9-13900H · лимит мощности и тепла",
+ "note": "Подготовлено по логам этого ноутбука: после замены термопасты процессор упирается в лимит мощности платформы (35–42 Вт) и в ~90 °C; в простое греется из-за схемы питания. Режим инженера проверяет, какие настройки реально дают выигрыш на устойчивой нагрузке (экспорт видео), и оставляет лучший пресет.",
+ "base": [
+  "eng-defaults",
+  "hwl-power-throttling-off"
+ ],
+ "profile": {
+  "suites": [
+   "idle",
+   "cpu",
+   "edit",
+   "gamecpu"
+  ],
+  "sustainedSec": 40,
+  "diskMB": 512,
+  "idleSec": 60
+ },
+ "settle": {
+  "tempC": 66,
+  "loadPct": 8,
+  "stableSec": 15,
+  "maxWaitSec": 300
+ },
+ "preconditions": [
+  {
+   "id": "ac",
+   "type": "auto",
+   "title": "Зарядка подключена"
+  },
+  {
+   "id": "huawei_perf",
+   "type": "manual",
+   "title": "В Huawei PC Manager выбран режим Performance (Fn+P) — приложение проверить это не может"
+  },
+  {
+   "id": "stand",
+   "type": "manual",
+   "title": "Ноутбук стоит на подставке/ровной твёрдой поверхности, вентиляционные отверстия не закрыты"
+  },
+  {
+   "id": "closed",
+   "type": "manual",
+   "title": "Закрыты Premiere/After Effects, браузер, торренты, Discord, облачные синхронизации"
+  }
+ ],
+ "scenarios": [
+  {
+   "id": "base",
+   "title": "Исходный: Windows «Сбалансированная»",
+   "tweaks": []
+  },
+  {
+   "id": "maxstate99",
+   "title": "Без турбо-разгона (макс. состояние CPU 99%)",
+   "tweaks": [
+    "eng-maxstate-99"
+   ]
+  },
+  {
+   "id": "quiet",
+   "title": "Тихий фон (службы Windows остановлены на время замера)",
+   "tweaks": [
+    "eng-quiet-background"
+   ]
+  },
+  {
+   "id": "best-overlay",
+   "title": "Windows: режим питания «Best performance»",
+   "tweaks": [
+    "hwl-power-mode-best"
+   ]
+  },
+  {
+   "id": "huawei-balanced",
+   "title": "Huawei: режим Balanced (вручную)",
+   "tweaks": [],
+   "manual": {
+    "prompt": "Нажмите Fn+P (или откройте Huawei PC Manager → Optimization) и выберите Balanced. Затем нажмите «Продолжить».",
+    "restore": "Верните режим Performance (Fn+P) и нажмите «Продолжить»."
+   }
+  }
+ ],
+ "score": {
+  "perf": [
+   "cpu_mt",
+   "cpu_mt_tail",
+   "ff_x264",
+   "ff_x264_4k",
+   "ff_effects"
+  ],
+  "minGainPct": 3,
+  "idleTempMaxIncreaseC": 8
+ },
+ "confirm": true,
+ "tweakNotes": {
+  "eng-maxstate-99": "Параметр может быть скрыт производителем — тогда см. логи.",
+  "hwl-power-mode-best": "Если Windows не принял режим — на этом ноутбуке он недоступен."
+ },
+ "manualActions": [
+  {
+   "title": "Режим Huawei PC Manager оставить на Performance (Fn+P) для работы",
+   "why": "Режим Performance поднимает лимит мощности платформы с ~35 до 42 Вт: это даёт ~+9% на всех потоках и ~+18% на экспорте. Приложение переключить его не может."
+  },
+  {
+   "title": "Для длительных экспортов держать ноутбук на подставке",
+   "why": "Температура ядер под нагрузкой около 90 °C — подставка улучшает отвод тепла."
+  }
+ ]
+}

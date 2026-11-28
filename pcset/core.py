@@ -279,6 +279,16 @@ def powershell_exe():
     return "powershell.exe" if IS_WIN else (shutil.which("pwsh") or "pwsh")
 
 
+def ps_file_utf8(path, args=(), timeout=600, env=None, cwd=None):
+    """Запуск .ps1 с принудительным UTF-8 на выводе (иначе русский текст превращается в «?????» на ПК с OEM-кодировкой 437/850)."""
+    q = str(path).replace("'", "''")
+    a = " ".join("'%s'" % str(x).replace("'", "''") for x in args)
+    cmd_s = ("[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; $OutputEncoding=[System.Text.Encoding]::UTF8; "
+             "try { & '%s' %s; $c=$LASTEXITCODE } catch { Write-Output ('ОШИБКА: ' + $_.Exception.Message); $c=1 }; if ($null -eq $c) { $c=0 }; exit $c") % (q, a)
+    cmd = [powershell_exe(), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", cmd_s]
+    return run(cmd, timeout=timeout, env=env, cwd=cwd)
+
+
 def ps_file(path, args=(), timeout=180, env=None, cwd=None):
     cmd = [powershell_exe(), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", path] + list(args)
     return run(cmd, timeout=timeout, env=env, cwd=cwd)

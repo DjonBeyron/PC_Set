@@ -1,0 +1,11 @@
+{
+ "id": "eng-quiet-background",
+ "title": "Тихий фон: на время теста остановить Windows Search, SysMain, телеметрию, Центр обновления",
+ "risk": "low",
+ "requiresAdmin": true,
+ "reboot": false,
+ "description": "Останавливает фоновые службы, которые могут внезапно грузить диск и процессор во время замера (WSearch, SysMain, DiagTrack, wuauserv, BITS, PresentMonService). Остановленные запоминаются и запускаются обратно откатом. Службы не отключаются навсегда.",
+ "apply": "apply.ps1",
+ "undo": "undo.ps1",
+ "verify": "verify.ps1"
+}

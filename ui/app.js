@@ -27,7 +27,7 @@ const ICONS = {
 };
 
 // ───────── вкладки ─────────
-const TABS = [["overview", "Обзор"], ["hardware", "Железо"], ["sensors", "Датчики"], ["bench", "Бенчмарк"], ["history", "История и сравнение"], ["fixes", "Исправления"], ["repo", "Репозиторий / логи"], ["settings", "Настройки"]];
+const TABS = [["overview", "Обзор"], ["hardware", "Железо"], ["sensors", "Датчики"], ["bench", "Бенчмарк"], ["history", "История"], ["engineer", "🛠 Инженер"], ["repo", "Логи в репо"], ["settings", "Настройки"]];
 function renderTabs() { $("#tabs").innerHTML = TABS.map(([k, l]) => `<button data-act="tab" data-k="${k}" class="${k === tab ? "on" : ""}">${l}</button>`).join(""); }
 async function go(k) { tab = k; renderTabs(); clearInterval(pollTimer); pollTimer = null; $("#view").innerHTML = '<p class="dim">Загрузка…</p>'; try { await VIEWS[k](); } catch (e) { $("#view").innerHTML = `<div class="card">Ошибка: ${esc(e.message)}</div>`; } }
 async function refreshState() {
@@ -89,7 +89,7 @@ VIEWS.overview = async () => {
   <div id="findHolder">${findHtml(fnd)}</div>
   <p class="dim">Снимок: ${esc(snap.collectedAt)}. Выводы пересчитываются автоматически (питание — в реальном времени); полный разбор — после загрузки логов в репозиторий.</p>`;
 };
-function findHtml(fnd) { return `${fnd.length ? fnd.map(f => `<div class="sev ${f.severity}"><div>${sevIcon[f.severity] || ""}</div><div><b>${esc(f.title)}</b><div class="d">${esc(f.detail)}</div>${f.fix ? `<div class="d">Есть готовое исправление: <a href="#" data-act="tab" data-k="fixes">${esc(f.fix)}</a></div>` : ""}</div></div>`).join("") : '<div class="card dim">Явных проблем по снимку не найдено. Запустите бенчмарк — он выявляет троттлинг и просадки.</div>'}`; }
+function findHtml(fnd) { return `${fnd.length ? fnd.map(f => `<div class="sev ${f.severity}"><div>${sevIcon[f.severity] || ""}</div><div><b>${esc(f.title)}</b><div class="d">${esc(f.detail)}</div>${f.fix ? `<div class="d">Проверяется в <a href="#" data-act="tab" data-k="engineer">режиме инженера</a></div>` : ""}</div></div>`).join("") : '<div class="card dim">Явных проблем по снимку не найдено. Запустите бенчмарк — он выявляет троттлинг и просадки.</div>'}`; }
 
 // ───────── Железо ─────────
 function kv(obj, depth = 0) {
@@ -246,21 +246,6 @@ async function doCompare() {
   ${c.settingsDiff.length ? `<h3>Изменения в настройках системы между замерами</h3><table>${c.settingsDiff.map(d => `<tr><td class="mono">${esc(d.path)}</td><td class="mono">${esc(JSON.stringify(d.before))}</td><td>→</td><td class="mono">${esc(JSON.stringify(d.after))}</td></tr>`).join("")}</table>` : ""}`;
 }
 
-// ───────── Исправления ─────────
-VIEWS.fixes = async () => {
-  await refreshState(); const fx = await api.get("/api/fixes");
-  $("#view").innerHTML = `<h2>Исправления</h2><p class="dim">Fix-паки приходят вместе с обновлением приложения (папка <code>fixes/</code>). Перед применением создаётся точка восстановления и снимок системы, после — второй снимок и разница настроек. Каждое исправление можно откатить.</p>
-  ${fx.some(f => f.deprecated && ["applied", "unconfirmed"].includes((f.state || {}).status)) ? '<div class="sev crit"><div>↶</div><div><b>Применены исправления, которые лучше убрать.</b> Они держат процессор на максимальной частоте в простое.<div class="d"><button data-act="undoAllBad">↶ Откатить всё не рекомендуемое</button> — откатит их по очереди и проверит, что система вернулась.</div></div></div>' : ""}
-  ${!S.admin ? '<div class="sev warn"><div>⚠️</div><div><b>Нет прав администратора.</b> <button class="small" data-act="elevate">Запустить от администратора</button></div></div>' : ""}
-  ${fx.length ? fx.map(f => { const st = f.state || {}; return `<div class="card fix"><div style="flex:1"><b>${esc(f.title)}</b> ${f.example ? '<span class="pill">пример</span>' : ""}<span class="pill ${f.risk}">риск: ${esc(f.risk || "?")}</span>${st.status && st.status !== "new" ? `<span class="pill ${st.status}">${st.status === "unconfirmed" ? "применён? (восстановлено по бэкапу)" : esc(st.status)}</span>` : ""}${f.deprecated ? '<span class="pill failed">не рекомендуется</span>' : ""}${st.verified === true ? '<span class="pill applied">подтверждено системой</span>' : st.verified === false ? '<span class="pill failed">НЕ подтверждено системой</span>' : (st.status === "applied" ? '<span class="pill">проверки нет</span>' : "")}${f.reboot ? '<span class="pill">нужна перезагрузка</span>' : ""}
-    <div class="dim" style="margin:6px 0">${esc(f.description)}</div>
-    <details><summary>Скрипты</summary>${Object.keys(f.scripts).map(k => `<button class="small ghost" data-act="viewScript" data-id="${f.id}" data-kind="${k}">${k}</button> `).join("")}</details>
-    ${(st.steps || []).length ? `<div class="dim" style="margin-top:6px">${st.steps.map(x => (x.ok ? "✔ " : "✖ ") + esc(x.name) + (x.ok ? "" : " — " + esc(x.detail))).join("<br>")}</div>` : ""}
-    ${st.stdout || st.stderr ? `<details><summary>Лог последнего запуска (${esc(st.ts)}, код ${st.exitCode})</summary><div class="log">${esc(st.stdout + (st.stderr ? "\n[stderr]\n" + st.stderr : ""))}</div>${(st.diff || []).length ? `<div class="dim">Изменилось в системе: ${st.diff.length} параметров</div><table>${st.diff.slice(0, 30).map(d => `<tr><td class="mono">${esc(d.path)}</td><td class="mono">${esc(JSON.stringify(d.before))} → ${esc(JSON.stringify(d.after))}</td></tr>`).join("")}</table>` : ""}</details>` : ""}
-    </div><div class="btns"><button data-act="fixApply" data-id="${f.id}">▶ Применить</button>${f.scripts.verify ? `<button class="ghost" data-act="fixVerify" data-id="${f.id}" title="Прочитать реальное состояние системы и сравнить с ожидаемым">🔎 Проверить сейчас</button>` : ""}${f.scripts.undo ? `<button class="ghost" data-act="fixUndo" data-id="${f.id}" ${["applied", "unconfirmed"].includes(st.status) ? "" : "disabled"}>↶ Откатить</button>` : ""}</div></div>`; }).join("") : '<div class="card dim">Исправлений пока нет. Загрузите логи в репозиторий (вкладка «Репозиторий») и напишите «читай логи» — подготовлю fix-паки, затем нажмите «Обновление» вверху.</div>'}
-  <h3>Рекомендуемый порядок</h3><ol class="dim"><li>Замер «ДО» → 2. «Применить» нужные исправления → 3. Перезагрузка, если требуется → 4. Замер «ПОСЛЕ» → 5. Сравнение в «Истории» → 6. Загрузить логи.</li></ol>`;
-};
-
 // ───────── Репозиторий ─────────
 VIEWS.repo = async () => {
   await refreshState(); const pv = await api.get("/api/sync/preview"); const st = S.settings;
@@ -312,14 +297,11 @@ document.addEventListener("click", async ev => {
     if (a === "baselineSet") { if (!t.dataset.id || !confirm("Сделать СВЕЖИЙ замер новым эталоном? Прежний эталон перестанет быть «первым» в сравнении (сам файл замера останется).")) return; await api.post("/api/baseline/set", { id: t.dataset.id }); toast("Эталон заменён"); return go("history"); }
     if (a === "addComment") { const v = $("#cmtText").value.trim(); if (!v) return; await api.post("/api/comment", { text: v }); return go("history"); }
     if (a === "viewScript") { const r = await api.get(`/api/fix/script?id=${t.dataset.id}&kind=${t.dataset.kind}`); $("#modalBody").innerHTML = `<h3>${esc(t.dataset.id)} / ${esc(t.dataset.kind)}</h3><div class="log" style="max-height:60vh">${esc(r.text)}</div>`; $("#modal").classList.remove("hidden"); return; }
-    if (a === "fixApply") { if (window._fixBusy) return toast("Подождите: другое исправление ещё применяется — они идут по одному"); if (!confirm("Применить исправление? Будет создана точка восстановления и снимок системы (до минуты).")) return; window._fixBusy = true; document.querySelectorAll("[data-act=fixApply],[data-act=fixUndo]").forEach(b => b.disabled = true); toast("Применяю… подождите, не закрывайте приложение"); try { const r = await api.post("/api/fix/apply", { id: t.dataset.id }); toast(r.status !== "applied" ? "✖ Скрипт завершился с ошибкой, см. шаги" : r.verified === false ? "⚠ Скрипт выполнен, но система НЕ подтвердила изменение" : r.verified === true ? "✔ Применено и подтверждено системой" : "✔ Выполнено (проверки нет)", 9000); } finally { window._fixBusy = false; } return go("fixes"); }
-    if (a === "undoAllBad") { if (window._fixBusy) return toast("Подождите: идёт другое действие"); if (!confirm("Откатить все не рекомендуемые исправления? Это займёт 1–2 минуты (создаются снимки системы).")) return; window._fixBusy = true; document.querySelectorAll("button").forEach(b => { if (b.dataset.act && b.dataset.act.startsWith("fix")) b.disabled = true; }); t.disabled = true; toast("Откатываю… не закрывайте приложение", 8000); try { const r = await api.post("/api/fix/undo_deprecated", {}); const ok = r.results.filter(x => x.status === "reverted" && x.verified !== false).length; $("#modalBody").innerHTML = `<h3>${ok === r.results.length ? "✔ Всё откатилось" : "⚠ Часть не откатилась"}</h3><ul>${r.results.map(x => `<li>${x.status === "reverted" ? (x.verified === false ? "⚠" : "✔") : "✖"} ${esc(x.title)} — ${x.status === "reverted" ? (x.verified === true ? "откатилось, подтверждено системой" : x.verified === false ? "скрипт выполнен, но система НЕ подтвердила" : "откатилось") : "ошибка " + esc(x.error || "")}</li>`).join("")}</ul><p class="dim">Теперь нажмите «Замерить ПК в простое» на вкладке «Бенчмарк».</p>`; $("#modal").classList.remove("hidden"); } finally { window._fixBusy = false; } return go("fixes"); }
-    if (a === "fixVerify") { t.disabled = true; try { const r = await api.post("/api/fix/verify", { id: t.dataset.id, mode: "apply" }); $("#modalBody").innerHTML = `<h3>${r.ok ? "✔ Состояние подтверждено" : "✖ Система НЕ в ожидаемом состоянии"}</h3><div class="log">${esc(r.output)}</div>`; $("#modal").classList.remove("hidden"); } finally { t.disabled = false; } return; }
-    if (a === "fixUndo") { if (window._fixBusy) return toast("Подождите: идёт другое действие"); if (!confirm("Откатить исправление?")) return; window._fixBusy = true; document.querySelectorAll("[data-act=fixApply],[data-act=fixUndo]").forEach(b => b.disabled = true); try { const r = await api.post("/api/fix/undo", { id: t.dataset.id }); toast(r.status === "reverted" ? "✔ Откатено" : "✖ Ошибка"); } finally { window._fixBusy = false; } return go("fixes"); }
     if (a === "repoCheck") { try { const r = await api.get("/api/sync/check"); $("#repoChk").innerHTML = `${r.push ? "✔ запись разрешена" : "✖ <b>записи нет</b>: " + esc(r.error || "")}; репозиторий ${r.private ? "приватный" : "<b style='color:#ffb86b'>ПУБЛИЧНЫЙ — логи увидят все</b>"}`; } catch (e) { $("#repoChk").textContent = "✖ " + e.message; } return; }
     if (a === "upload") return doUpload(t, "#upComment", "#upAppend", "#upOut");
     if (a === "mUpload") return doUpload(t, "#mComment", "#mAppend", "#mOut");
     if (a === "copyDiag") return copyDiag();
+    if (a === "uploadModal") return openUploadModal();
     if (a === "restartApp") return restartNow();
     if (a === "install") { await api.post("/api/component/install", { name: t.dataset.n }); toast("Загрузка запущена"); return; }
     if (a === "sensRestart") { await api.post("/api/sensors/restart"); return toast("Датчики перезапущены"); }
@@ -370,40 +352,7 @@ async function copyDiag() {
     else toast("✔ Логи скопированы в буфер обмена — вставьте их в чат", 8000);
   } catch (e) { toast("Не удалось собрать логи: " + e.message, 8000); }
 }
-function showHowTo() {
-  $("#modalBody").innerHTML = `<h2>Как тестировать</h2>
-  <h3>0. Подготовка (один раз)</h3><ol>
-   <li>Запустите <b>START.bat</b> (разрешите запрос администратора). Вверху должно быть «● администратор».</li>
-   <li>На «Обзоре» блок «Для полной работы не хватает»: нажмите «Скачать и установить недостающее», дождитесь ✅ у всех пунктов (ffmpeg ~150 МБ).</li>
-   <li>«Настройки»: имя машины (например <code>china-laptop</code>), токен GitHub, «Сохранить». «Репозиторий / логи → проверить доступ».</li></ol>
-  <h3>1. Условия замера (чтобы цифры были честными)</h3><ul>
-   <li>Ноутбук — <b>на зарядке</b>, схема питания та, в которой обычно работаете.</li>
-   <li>Закройте браузерные вкладки, мессенджеры, Premiere/AE, игры. Ничего не запускайте и не трогайте мышь во время замера.</li>
-   <li>Вкладку PC SET <b>не сворачивайте и не переключайте</b> — на этапе GPU она должна быть активной.</li>
-   <li>Перед первым замером дайте ПК 2–3 минуты в простое (холодный старт vs. прогретый даёт разницу).</li></ul>
-  <h3>2. Замер «ДО»</h3><ol>
-   <li>«Обзор» → «Обновить снимок системы» (ждите полосу до 100%).</li>
-   <li>«Бенчмарк» → оставьте все наборы → фаза <b>ДО правок</b> → название → «Запустить замер» (≈4–8 минут).</li>
-   <li>Для устойчивости CPU: «Настройки» → «Устойчивая нагрузка CPU» поставьте 60 с (лучше ловит троттлинг), потом повторите замер.</li></ol>
-  <h3>3. Отправить мне</h3><ol>
-   <li><b>Двойной клик по версии</b> (или вкладка «Репозиторий / логи») → комментарий: что тормозит и где (например «Premiere: экспорт, предпросмотр лагает»).</li>
-   <li>Галочка <b>Дополнить</b> — прежние логи/комментарии сохраняются; без неё папка машины заменится.</li>
-   <li>«Отправить» → напишите мне в чат: <b>читай логи</b>.</li></ol>
-  <h3>4. Применить исправления</h3><ol>
-   <li>Я выкладываю fix-паки. <b>Один клик по версии</b> → «Обновить». Если приложение не обновляется — запустите <code>UPDATE.bat</code>.</li>
-   <li>«Исправления» → читаем описание → «Применить» (создаётся точка восстановления). Нужна перезагрузка — перезагрузитесь.</li>
-   <li>Не понравилось — «Откатить» у этого же исправления.</li></ol>
-  <h3>5. Замер «ПОСЛЕ» и сравнение</h3><ol>
-   <li>Те же условия, те же наборы и настройки → фаза <b>ПОСЛЕ правок</b>.</li>
-   <li>«История и сравнение»: A = «до», B = «после» → «Сравнить». ▲ лучше, ▼ хуже, ≈ в пределах шума (±3%).</li>
-   <li>Снова отправьте логи (с комментарием: что стало лучше/хуже субъективно) и напишите «читай логи».</li></ol>
-  <h3>Если что-то не работает</h3><ul>
-   <li>Двойной клик по версии → «Отправить» — диагностика (сеть, компоненты, ошибки) уйдёт вместе с логами.</li>
-   <li>Что-то странное или «старая версия» после обновления → кнопка <b>⟲ Перезапуск</b> вверху или <code>RESTART.bat</code> (закрывает ВСЕ копии из любых папок и запускает заново).</li>
-   <li>Замер можно остановить кнопкой «Стоп». Тестовый файл диска удаляется автоматически.</li></ul>`;
-  $("#modal").classList.remove("hidden");
-}
-$("#btnHelp").onclick = showHowTo;
+$("#btnHelp").onclick = () => go("engineer"); $("#btnHelp").textContent = "🛠 Режим инженера";
 $("#btnRestart").onclick = () => { if (confirm("Закрыть ВСЕ копии PC SET и запустить заново? Идущий замер прервётся.")) restartNow(); };
 async function restartNow() { await api.post("/api/restart"); toast("Перезапуск…", 10000); const t0 = Date.now(); const w = setInterval(async () => { try { const s = await api.get("/api/state"); if (s.pid && s.pid !== S.pid) { clearInterval(w); location.reload(); } } catch (e) { } if (Date.now() - t0 > 40000) { clearInterval(w); toast("Не перезапустилось — запустите RESTART.bat", 10000); } }, 1500); }
 let verTimer = null;

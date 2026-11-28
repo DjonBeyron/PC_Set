@@ -68,3 +68,5 @@ details summary{cursor:pointer;color:var(--dim)}
 .live .tag{padding:2px 9px;border-radius:9px;font-size:11px;font-weight:700;color:#111}
 .lgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}.lg{font-size:12px;margin-bottom:3px}.lgd{font-size:11px;margin-top:3px}
 @media(max-width:800px){.lgrid{grid-template-columns:1fr}}
+
+table.cmp th,table.cmp td{min-width:110px}table.cmp td.best{font-weight:700;background:rgba(111,208,140,.10)}

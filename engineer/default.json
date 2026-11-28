@@ -1,0 +1,78 @@
+{
+ "id": "default",
+ "title": "Универсальный набор сценариев",
+ "note": "Общий набор: исходное состояние против нескольких безопасных настроек питания.",
+ "base": [
+  "eng-defaults"
+ ],
+ "profile": {
+  "suites": [
+   "idle",
+   "cpu",
+   "edit",
+   "gamecpu"
+  ],
+  "sustainedSec": 40,
+  "diskMB": 512,
+  "idleSec": 60
+ },
+ "settle": {
+  "tempC": 68,
+  "loadPct": 8,
+  "stableSec": 15,
+  "maxWaitSec": 300
+ },
+ "preconditions": [
+  {
+   "id": "ac",
+   "type": "auto",
+   "title": "Зарядка подключена"
+  },
+  {
+   "id": "closed",
+   "type": "manual",
+   "title": "Закрыты тяжёлые программы, браузер, торренты"
+  }
+ ],
+ "scenarios": [
+  {
+   "id": "base",
+   "title": "Исходный: Windows «Сбалансированная»",
+   "tweaks": []
+  },
+  {
+   "id": "maxstate99",
+   "title": "Без турбо-разгона (макс. состояние CPU 99%)",
+   "tweaks": [
+    "eng-maxstate-99"
+   ]
+  },
+  {
+   "id": "quiet",
+   "title": "Тихий фон",
+   "tweaks": [
+    "eng-quiet-background"
+   ]
+  },
+  {
+   "id": "best-overlay",
+   "title": "Windows: «Best performance»",
+   "tweaks": [
+    "hwl-power-mode-best"
+   ]
+  }
+ ],
+ "score": {
+  "perf": [
+   "cpu_mt",
+   "cpu_mt_tail",
+   "ff_x264",
+   "ff_x264_4k",
+   "ff_effects"
+  ],
+  "minGainPct": 3,
+  "idleTempMaxIncreaseC": 8
+ },
+ "confirm": true,
+ "manualActions": []
+}
