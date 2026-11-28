@@ -8,7 +8,7 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(W.st)); } catch (e) { } };
   const $w = s => document.querySelector("#wiz " + s);
   const PROFILES = { quick: { name: "Быстрый (≈4 мин)", sustained: 20, diskMB: 1024, suites: ["cpu", "mem", "disk", "latency", "edit", "game"] },
-                     full: { name: "Полный (≈8–10 мин, лучше ловит троттлинг)", sustained: 60, diskMB: 2048, suites: ["cpu", "mem", "disk", "latency", "edit", "game"] } };
+                     full: { name: "Полный (≈10–12 мин, лучше ловит троттлинг, + простой)", sustained: 60, diskMB: 2048, suites: ["cpu", "mem", "disk", "latency", "edit", "game", "idle"] } };
   const ok = (b, t) => `<span class="${b ? "better" : "worse"}">${b ? "✔" : "✖"}</span> ${t}`;
 
   // ───────── слайды ─────────

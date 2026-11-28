@@ -150,7 +150,7 @@ VIEWS.bench = async () => {
   <div class="card"><p class="dim" style="margin-top:0">Нативные тесты (C# без внешних зависимостей) + ffmpeg (экспорт/эффекты, как в монтажных программах) + WebGL (GPU: игровая сцена и эффекты 4K). Во время замера ничего не запускайте, ноутбук — на зарядке. Для сравнения «до/после» используйте одни и те же настройки.</p>
   <div class="row">${Object.entries(S.suites).map(([k, l]) => `<label class="chk"><input type="checkbox" class="suite" value="${k}" ${S.defaultSuites.includes(k) ? "checked" : ""}> ${esc(l)}</label>`).join("")}</div>
   <div class="row"><select id="bPhase"><option value="before">ДО правок</option><option value="after">ПОСЛЕ правок</option><option value="other">Другое</option></select>
-  <input type="text" id="bLabel" placeholder="Название замера (напр. «до оптимизации»)" style="flex:1;min-width:200px"><input type="text" id="bNote" placeholder="Условия (напр. «на морозе −20 °C», «на подставке»)" style="flex:1;min-width:200px"><button id="bStart" data-act="benchStart">▶ Запустить замер</button><button class="ghost" data-act="benchCancel" id="bCancel">Стоп</button></div>
+  <input type="text" id="bLabel" placeholder="Название замера (напр. «до оптимизации»)" style="flex:1;min-width:200px"><input type="text" id="bNote" placeholder="Условия (напр. «на морозе −20 °C», «на подставке»)" style="flex:1;min-width:200px"><button id="bStart" data-act="benchStart">▶ Запустить замер</button><button class="ghost" data-act="benchIdle" id="bIdle" title="Ничего не нагружает: пишет температуру, мощность, частоту и кто грузит CPU (≈1,5 мин). Не трогайте ПК.">🌡 Замерить ПК в простое</button><button class="ghost" data-act="benchCancel" id="bCancel">Стоп</button></div>
   <div id="bProg"></div></div>
   ${LiveBench.html("bLiveBox")}
   <div id="bLast"></div>
@@ -186,6 +186,7 @@ async function showRun(id, target) {
   ${(r.findings || []).map(f => `<div class="sev ${f.severity}"><div>${sevIcon[f.severity]}</div><div><b>${esc(f.title)}</b><div class="d">${esc(f.detail)}</div></div></div>`).join("")}
   ${Object.entries(groups).map(([g, l]) => `<h3>${esc(g)}</h3><table>${l.map(x => `<tr><td>${esc(x.label)}</td><td class="n">${fmt(x.after)} ${esc(x.unit)}</td></tr>`).join("")}</table>`).join("")}
   ${(r.results["cpu-mt"] || {}).timeline ? '<h3>Таймлайн нагрузки (устойчивость)</h3><canvas class="chart" id="chMt"></canvas><div class="dim" id="chLegend"></div>' : ""}
+  ${(r.results.idle || {}).topProcesses ? `<h3>Простой: что грузит CPU</h3><table>${r.results.idle.topProcesses.slice(0, 8).map(p => `<tr><td>${esc(p.name)}</td><td class="n">${p.cpuPct}%</td></tr>`).join("") || "<tr><td class='dim'>ничего заметного</td></tr>"}</table>` : ""}
   ${r.results["gpu"] ? `<p class="dim">GPU: ${esc(r.results.gpu.renderer)}${r.results.gpu.software ? " — ПРОГРАММНЫЙ РЕНДЕР!" : ""}</p>` : ""}</div>`;
   if (!$("#chMt")) return;
   const st = (r.stages["cpu-mt"] || {}).sensors || {}; const tl = st.timeline || [];
@@ -303,6 +304,7 @@ document.addEventListener("click", async ev => {
     if (a === "snapshot") { await api.post("/api/snapshot", {}); await refreshState(); const h = $("#snapHolder"); if (h) h.innerHTML = snapBar(); const w = setInterval(async () => { await refreshState(); if (S.snapshotJob.state !== "running") { clearInterval(w); if (tab === "overview") go("overview"); } }, 1000); return; }
     if (a === "setupStart") { await api.post("/api/setup/start"); await refreshState(); const b = $("#reqHolder"); if (b) b.innerHTML = reqCard(); return; }
     if (a === "benchStart") { const suites = [...document.querySelectorAll(".suite:checked")].map(x => x.value); if (!suites.length) return toast("Выберите хотя бы один набор"); window._shown = null; await api.post("/api/bench/start", { suites, phase: $("#bPhase").value, label: $("#bLabel").value, note: ($("#bNote") || {}).value || "" }); toast("Замер запущен. Не трогайте ПК и держите вкладку открытой."); return; }
+    if (a === "benchIdle") { window._shown = null; await api.post("/api/bench/start", { suites: ["idle"], phase: "other", label: "простой", note: ($("#bNote") || {}).value || "" }); toast("Замер простоя запущен (~1,5 мин). Не трогайте ПК."); return; }
     if (a === "benchCancel") return api.post("/api/bench/cancel");
     if (a === "showRun") { go("bench").then(() => showRun(t.dataset.id, "#bLast")); return; }
     if (a === "compare") return doCompare();

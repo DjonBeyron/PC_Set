@@ -80,6 +80,12 @@ def analyze(s, run=None):
     bat = s.get("battery") or {}
     if isinstance(bat.get("wearPct"), (int, float)) and bat["wearPct"] > 40:
         f.append(F("info", "battery-wear", "Износ батареи %.0f%%" % bat["wearPct"], "Сильно изношенная батарея может вызывать ограничение частот на ноутбуках."))
+    if run and (run.get("stages") or {}).get("idle"):
+        ia = (((run["stages"]["idle"].get("sensors") or {}).get("agg")) or {})
+        ip, ic, il, it = (ia.get("cpuPowerW") or {}).get("avg"), (ia.get("cpuClockMHz") or {}).get("avg"), (ia.get("cpuLoad") or {}).get("avg"), (ia.get("cpuTempC") or {}).get("avg")
+        if ip is not None and il is not None and il < 10 and ip > 12 and (ic or 0) > 3000:
+            f.append(F("warn", "idle-hot", "В простое CPU на %.0f ГГц, %.0f Вт, %.0f °C при загрузке %.0f%%" % ((ic or 0) / 1000, ip, it or 0, il),
+                       "Процессор не снижает частоту в простое — это схема питания «Максимальная производительность» (минимальное состояние CPU 100%) или фоновая нагрузка. Верните схему «Сбалансированная» и повторите замер простоя."))
     if run:
         r = run.get("results") or {}
         mt = r.get("cpu-mt") or {}

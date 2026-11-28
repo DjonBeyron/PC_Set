@@ -8,6 +8,7 @@ SUITES = {
     "disk":    {"label": "Диск (послед., 4K, устойчивая запись)", "stages": ["disk"]},
     "latency": {"label": "Задержки системы (лаги, DPC, планировщик)", "stages": ["latency"]},
     "edit":    {"label": "Монтаж: ffmpeg (декод/эффекты/экспорт/HW-энкодеры)", "stages": ["ff-decode", "ff-effects", "ff-x264", "ff-x264-4k", "ff-hw"]},
+    "idle":    {"label": "Простой: температура/мощность/частота без нагрузки (≈1,5 мин) — не трогайте ПК", "stages": ["idle"]},
     "game":    {"label": "Игры: симуляция кадра CPU + 3D-сцена GPU (WebGL)", "stages": ["game", "gpu"]},
 }
 PROTOCOL = 2   # версия методики замера: 2 = ffmpeg с высоким приоритетом, диск с очередью 8, остывание между этапами
@@ -26,6 +27,7 @@ STAGE_INFO = {
     "ff-x264": ("Монтаж: экспорт H.264 1080p", "ffmpeg кодирует видео 1080p на процессоре (x264, режим medium)", "CPU"),
     "ff-x264-4k": ("Монтаж: экспорт 4K", "ffmpeg масштабирует до 4K и кодирует на процессоре", "CPU"),
     "ff-hw": ("Монтаж: аппаратные кодеры", "Пробую кодирование видеокартой: NVENC / QuickSync / AMF (что есть)", "GPU"),
+    "idle": ("Простой ПК", "Ничего не нагружаем: 20 с на успокоение, затем запись температуры, мощности, частоты и список процессов, которые грузят CPU в простое. НЕ ТРОГАЙТЕ ПК", "—"),
     "game": ("Игры: симуляция кадра", "6000 объектов, физика и «ИИ» на всех ядрах, считается FPS и 1% low", "CPU"),
     "gpu": ("GPU: игровая сцена и 4K-эффекты", "В окне браузера: 800 тыс. треугольников с освещением 1080p, затем blur+цвет на кадре 4K. Вкладку не сворачивать", "GPU"),
 }
@@ -317,6 +319,34 @@ def _cooldown(limit=45, target=72):
         time.sleep(2)
 
 
+def _wait(sec):
+    t0 = time.time()
+    while time.time() - t0 < sec:
+        if _cancel.is_set():
+            raise RuntimeError("cancelled")
+        time.sleep(0.5)
+
+
+def _idle(total):
+    """Простой: 20 с успокоения, дальше пишем датчики и кто грузит CPU. Запись датчиков перезапускается после успокоения."""
+    settle = min(20, max(5, total // 4))
+    _wait(settle)
+    sensors.HUB.record_start()
+    t0 = time.time()
+    procs = []
+    if core.IS_WIN:
+        rc, out, err = core.ps_file(os.path.join(core.ROOT, "scripts", "idle_procs.ps1"), args=["-Seconds", "10"], timeout=60)
+        try:
+            procs = json.loads(out.strip() or "[]")
+            if isinstance(procs, dict):
+                procs = [procs]
+        except Exception:
+            procs = []
+    _wait(max(0, total - settle - (time.time() - t0)))
+    cur = dict(sensors.HUB.latest or {})
+    return {"sec": total, "settleSec": settle, "topProcesses": procs, "loadNow": cur.get("cpuLoad")}
+
+
 def _stage(st, exe, ffmpeg, src, s):
     if st == "cpu-st":
         return run_native(exe, "cpu-st", sec=3)
@@ -334,6 +364,8 @@ def _stage(st, exe, ffmpeg, src, s):
         return run_native(exe, "latency", sec=10)
     if st == "game":
         return run_native(exe, "game", sec=15)
+    if st == "idle":
+        return _idle(int(s.get("idleSec", 90)))
     if st.startswith("ff-"):
         return stage_ffmpeg(st, ffmpeg, src)
     if st == "gpu":

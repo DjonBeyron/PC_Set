@@ -46,6 +46,17 @@ def summarize(sample):
         m["cpuClockMHz"] = round(sum(cpu_clocks) / len(cpu_clocks))
         m["cpuClockMaxMHz"] = round(max(cpu_clocks))
     m.update(gpu)
+    for s in sens:
+        if s["hwType"] == "Cpu" and s["type"] == "Power" and s["name"] == "CPU Platform":
+            m["cpuPlatformW"] = s["value"]
+        if s["hwType"] == "Battery" and s["name"] in ("Discharge Rate", "Charge Rate"):
+            m["batteryRateW"] = s["value"] if s["name"] == "Charge Rate" else -s["value"]
+    pc = [s["value"] for s in sens if s["hwType"] == "Cpu" and s["type"] == "Clock" and s["name"].startswith("P-Core")]
+    ec = [s["value"] for s in sens if s["hwType"] == "Cpu" and s["type"] == "Clock" and s["name"].startswith("E-Core")]
+    if pc:
+        m["pClockMHz"] = round(sum(pc) / len(pc))
+    if ec:
+        m["eClockMHz"] = round(sum(ec) / len(ec))
     fans = [s["value"] for s in sens if s["type"] == "Fan"]
     if fans:
         m["fanRpm"] = max(fans)
@@ -180,7 +191,7 @@ def stage_summary(samples):
     """Агрегаты по стадии бенчмарка + прореженный таймлайн (<=120 точек)."""
     if not samples:
         return {"samples": 0}
-    keys = ["cpuTempC", "cpuClockMHz", "cpuFreqMHz", "cpuPowerW", "cpuLoad", "cpuPerfPct", "cpuPerfLimitPct", "fanRpm", "thermalPassiveLimit", "nvmeTempC", "skinZoneC", "gpuTempC", "gpuClockMHz", "gpuPowerW", "gpuLoad"]
+    keys = ["cpuTempC", "cpuClockMHz", "cpuFreqMHz", "cpuPowerW", "cpuLoad", "cpuPerfPct", "cpuPerfLimitPct", "fanRpm", "thermalPassiveLimit", "nvmeTempC", "skinZoneC", "cpuPlatformW", "batteryRateW", "pClockMHz", "eClockMHz", "gpuTempC", "gpuClockMHz", "gpuPowerW", "gpuLoad"]
     agg = {}
     for k in keys:
         vals = [s[k] for s in samples if isinstance(s.get(k), (int, float))]

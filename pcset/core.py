@@ -87,6 +87,7 @@ DEFAULT_SETTINGS = {
     "redact": True,
     "updateBranch": "",
     "setupDone": False,
+    "idleSec": 90,
 }
 
 
