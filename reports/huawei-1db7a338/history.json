@@ -130,6 +130,322 @@
     "Игры": 148.5
    },
    "note": ""
+  },
+  {
+   "id": "e-20261128-154705-8207",
+   "ts": "2026-11-28T15:47:05",
+   "type": "upload",
+   "title": "Логи выгружены в репозиторий (дополнить)",
+   "appVersion": "1.17",
+   "commit": "c391826b",
+   "files": 10,
+   "deleted": 0,
+   "comment": ""
+  },
+  {
+   "id": "e-20261128-154721-7b6d",
+   "ts": "2026-11-28T15:47:21",
+   "type": "update",
+   "title": "Приложение обновлено до 1.18 (файлов: 44)",
+   "appVersion": "1.18",
+   "files": 44
+  },
+  {
+   "id": "e-20261128-154801-0ac9",
+   "ts": "2026-11-28T15:48:01",
+   "type": "snapshot",
+   "title": "Снимок системы: до apply example-gamedvr-off",
+   "appVersion": "1.18",
+   "snapshotId": "snap-20261128-154801-d966"
+  },
+  {
+   "id": "e-20261128-154816-5c40",
+   "ts": "2026-11-28T15:48:16",
+   "type": "snapshot",
+   "title": "Снимок системы: до apply example-power-plan",
+   "appVersion": "1.18",
+   "snapshotId": "snap-20261128-154816-29dd"
+  },
+  {
+   "id": "e-20261128-154824-53e9",
+   "ts": "2026-11-28T15:48:24",
+   "type": "snapshot",
+   "title": "Снимок системы: после apply example-gamedvr-off",
+   "appVersion": "1.18",
+   "snapshotId": "snap-20261128-154824-dd6b"
+  },
+  {
+   "id": "e-20261128-154824-bf05",
+   "ts": "2026-11-28T15:48:24",
+   "type": "fix_applied",
+   "title": "Отключить фоновую запись игр (Game DVR): применён ✓",
+   "appVersion": "1.18",
+   "fixId": "example-gamedvr-off",
+   "ok": true,
+   "exitCode": 0,
+   "risk": "low",
+   "stdout": "HKCU:\\System\\GameConfigStore\\GameDVR_Enabled: 1 -> 0\r\nHKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR\\AppCaptureEnabled:  -> 0\r\n",
+   "stderr": "",
+   "diff": [
+    {
+     "path": "cpu",
+     "before": [
+      {
+       "name": "13th Gen Intel(R) Core(TM) i9-13900H",
+       "manufacturer": "GenuineIntel",
+       "cores": 14,
+       "threads": 20,
+       "maxClockMHz": 2600,
+       "currentClockMHz": 2600,
+       "l2KB": 11776,
+       "l3KB": 24576,
+       "socket": "CPU0",
+       "virtualization": false,
+       "arch": 9,
+       "loadPct": null
+      }
+     ],
+     "after": [
+      {
+       "name": "13th Gen Intel(R) Core(TM) i9-13900H",
+       "manufacturer": "GenuineIntel",
+       "cores": 14,
+       "threads": 20,
+       "maxClockMHz": 2600,
+       "currentClockMHz": 2600,
+       "l2KB": 11776,
+       "l3KB": 24576,
+       "socket": "CPU0",
+       "virtualization": false,
+       "arch": 9,
+       "loadPct": 2
+      }
+     ]
+    },
+    {
+     "path": "powerSettings.aspm.ac",
+     "before": 2,
+     "after": 0
+    },
+    {
+     "path": "powerSettings.aspm.dc",
+     "before": 2,
+     "after": 0
+    },
+    {
+     "path": "powerSettings.minState.ac",
+     "before": 5,
+     "after": 100
+    },
+    {
+     "path": "settings.appCaptureEnabled",
+     "before": null,
+     "after": 0
+    },
+    {
+     "path": "settings.gameDvr",
+     "before": 1,
+     "after": 0
+    }
+   ],
+   "reboot": false,
+   "steps": [
+    {
+     "name": "точка восстановления",
+     "ok": true,
+     "detail": "WARNING: A new system restore point cannot be created because one has already been created within the past 1440 \r\nminutes. The frequency of restore point creation can be changed by creating the DWORD ",
+     "sec": 0.8
+    },
+    {
+     "name": "снимок системы до",
+     "ok": true,
+     "detail": "{'os': {'caption': 'Microsoft Windows 11 Home Single Language', 'version': '10.0.26200', 'build': '26200', 'arch': '64-bit', 'displayVersion': '25H2', 'ubr': 9974, 'installDate': '2025-10-31T06:32:22', 'lastBoot': '2026-11-23T06:19:05', 'uptimeHours': 129.5, 'freePhysMB': 8218, 'totalVisibleMB': 161",
+     "sec": 24.0
+    },
+    {
+     "name": "скрипт apply.ps1",
+     "ok": true,
+     "detail": "код 0",
+     "sec": 1.0
+    },
+    {
+     "name": "снимок системы после",
+     "ok": true,
+     "detail": "{'os': {'caption': 'Microsoft Windows 11 Home Single Language', 'version': '10.0.26200', 'build': '26200', 'arch': '64-bit', 'displayVersion': '25H2', 'ubr': 9974, 'installDate': '2025-10-31T06:32:22', 'lastBoot': '2026-11-23T06:19:05', 'uptimeHours': 129.5, 'freePhysMB': 7860, 'totalVisibleMB': 161",
+     "sec": 22.0
+    }
+   ],
+   "failedSteps": []
+  },
+  {
+   "id": "e-20261128-154827-dce2",
+   "ts": "2026-11-28T15:48:27",
+   "type": "snapshot",
+   "title": "Снимок системы: до apply hwl-power-mode-best",
+   "appVersion": "1.18",
+   "snapshotId": "snap-20261128-154827-8dfe"
+  },
+  {
+   "id": "e-20261128-154827-608f",
+   "ts": "2026-11-28T15:48:27",
+   "type": "snapshot",
+   "title": "Снимок системы: до apply hwl-pcie-aspm-off",
+   "appVersion": "1.18",
+   "snapshotId": "snap-20261128-154827-2b49"
+  },
+  {
+   "id": "e-20261128-154834-385c",
+   "ts": "2026-11-28T15:48:34",
+   "type": "snapshot",
+   "title": "Снимок системы: после apply example-power-plan",
+   "appVersion": "1.18",
+   "snapshotId": "snap-20261128-154834-4e13"
+  },
+  {
+   "id": "e-20261128-154834-3b6c",
+   "ts": "2026-11-28T15:48:34",
+   "type": "fix_applied",
+   "title": "Схема питания: Максимальная производительность: применён ✓",
+   "appVersion": "1.18",
+   "fixId": "example-power-plan",
+   "ok": true,
+   "exitCode": 0,
+   "risk": "low",
+   "stdout": "??????? ?????: 381b4222-f694-41f0-9685-ff5bb260df2e\r\n???????????? ?????: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c\r\n",
+   "stderr": "",
+   "diff": [
+    {
+     "path": "cpu",
+     "before": [
+      {
+       "name": "13th Gen Intel(R) Core(TM) i9-13900H",
+       "manufacturer": "GenuineIntel",
+       "cores": 14,
+       "threads": 20,
+       "maxClockMHz": 2600,
+       "currentClockMHz": 2600,
+       "l2KB": 11776,
+       "l3KB": 24576,
+       "socket": "CPU0",
+       "virtualization": false,
+       "arch": 9,
+       "loadPct": 5
+      }
+     ],
+     "after": [
+      {
+       "name": "13th Gen Intel(R) Core(TM) i9-13900H",
+       "manufacturer": "GenuineIntel",
+       "cores": 14,
+       "threads": 20,
+       "maxClockMHz": 2600,
+       "currentClockMHz": 2600,
+       "l2KB": 11776,
+       "l3KB": 24576,
+       "socket": "CPU0",
+       "virtualization": false,
+       "arch": 9,
+       "loadPct": 10
+      }
+     ]
+    },
+    {
+     "path": "network",
+     "before": [
+      {
+       "name": "Wi-Fi",
+       "desc": "Intel(R) Wi-Fi 6 AX201 160MHz",
+       "status": "Up",
+       "linkSpeed": "292.5 Mbps",
+       "driver": "23.30.0.6"
+      }
+     ],
+     "after": [
+      {
+       "name": "Wi-Fi",
+       "desc": "Intel(R) Wi-Fi 6 AX201 160MHz",
+       "status": "Up",
+       "linkSpeed": "520 Mbps",
+       "driver": "23.30.0.6"
+      }
+     ]
+    },
+    {
+     "path": "powerSettings.aspm.ac",
+     "before": 2,
+     "after": 0
+    },
+    {
+     "path": "powerSettings.aspm.dc",
+     "before": 2,
+     "after": 0
+    },
+    {
+     "path": "powerSettings.minState.ac",
+     "before": 5,
+     "after": 100
+    },
+    {
+     "path": "settings.activePowerPlan",
+     "before": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+     "after": "Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)"
+    },
+    {
+     "path": "settings.powerPlans",
+     "before": [
+      "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced) *"
+     ],
+     "after": [
+      "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+      "Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance) *"
+     ]
+    }
+   ],
+   "reboot": false,
+   "steps": [
+    {
+     "name": "точка восстановления",
+     "ok": true,
+     "detail": "WARNING: A new system restore point cannot be created because one has already been created within the past 1440 \r\nminutes. The frequency of restore point creation can be changed by creating the DWORD ",
+     "sec": 0.7
+    },
+    {
+     "name": "снимок системы до",
+     "ok": true,
+     "detail": "{'os': {'caption': 'Microsoft Windows 11 Home Single Language', 'version': '10.0.26200', 'build': '26200', 'arch': '64-bit', 'displayVersion': '25H2', 'ubr': 9974, 'installDate': '2025-10-31T06:32:22', 'lastBoot': '2026-11-23T06:19:05', 'uptimeHours': 129.5, 'freePhysMB': 7991, 'totalVisibleMB': 161",
+     "sec": 25.6
+    },
+    {
+     "name": "скрипт apply.ps1",
+     "ok": true,
+     "detail": "код 0",
+     "sec": 1.0
+    },
+    {
+     "name": "снимок системы после",
+     "ok": true,
+     "detail": "{'os': {'caption': 'Microsoft Windows 11 Home Single Language', 'version': '10.0.26200', 'build': '26200', 'arch': '64-bit', 'displayVersion': '25H2', 'ubr': 9974, 'installDate': '2025-10-31T06:32:22', 'lastBoot': '2026-11-23T06:19:05', 'uptimeHours': 129.5, 'freePhysMB': 7546, 'totalVisibleMB': 161",
+     "sec": 17.1
+    }
+   ],
+   "failedSteps": []
+  },
+  {
+   "id": "e-20261128-160229-82c2",
+   "ts": "2026-11-28T16:02:29",
+   "type": "benchmark",
+   "title": "Замер [after] после исправлений",
+   "appVersion": "1.18",
+   "runId": "run-20261128-154954-393b",
+   "phase": "after",
+   "scores": {
+    "CPU": 22870.9,
+    "Память": 38695.6,
+    "Диск": 9219.7,
+    "Монтаж": 48.0,
+    "Игры": 227.9
+   },
+   "note": ""
   }
  ]
 }

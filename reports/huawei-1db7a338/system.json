@@ -8,8 +8,8 @@
   "ubr": 9974,
   "installDate": "2025-10-31T06:32:22",
   "lastBoot": "2026-11-23T06:19:05",
-  "uptimeHours": 129.4,
-  "freePhysMB": 8283,
+  "uptimeHours": 129.5,
+  "freePhysMB": 7546,
   "totalVisibleMB": 16108
  },
  "system": {
@@ -39,7 +39,7 @@
    "socket": "CPU0",
    "virtualization": false,
    "arch": 9,
-   "loadPct": 6
+   "loadPct": 10
   }
  ],
  "ram": {
@@ -165,7 +165,7 @@
    "health": "Healthy",
    "operational": "OK",
    "spindle": 0,
-   "tempC": 46,
+   "tempC": 54,
    "wearPct": 0,
    "powerOnHours": null,
    "readErrors": null,
@@ -201,7 +201,7 @@
    "name": "Wi-Fi",
    "desc": "Intel(R) Wi-Fi 6 AX201 160MHz",
    "status": "Up",
-   "linkSpeed": "325 Mbps",
+   "linkSpeed": "520 Mbps",
    "driver": "23.30.0.6"
   }
  ],
@@ -778,13 +778,14 @@
   }
  ],
  "settings": {
-  "activePowerPlan": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+  "activePowerPlan": "Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)",
   "powerPlans": [
-   "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced) *"
+   "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+   "Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance) *"
   ],
   "gameMode": null,
-  "gameDvr": 1,
-  "appCaptureEnabled": null,
+  "gameDvr": 0,
+  "appCaptureEnabled": 0,
   "hags": null,
   "visualFx": null,
   "transparency": 1,
@@ -799,7 +800,7 @@
    {
     "name": "C:\\pagefile.sys",
     "allocMB": 2944,
-    "usedMB": 98
+    "usedMB": 93
    }
   ],
   "trimDisabled": "NTFS DisableDeleteNotify = 0  (Allows TRIM operations to be sent to the storage device) ReFS DisableDeleteNotify = 0  (Allows TRIM operations to be sent to the storage device)",
@@ -928,207 +929,207 @@
   "byMemory": [
    {
     "name": "Memory Compression",
-    "memMB": 627,
-    "cpuSec": 89.2
+    "memMB": 591,
+    "cpuSec": 89.3
    },
    {
     "name": "MsMpEng",
-    "memMB": 329,
-    "cpuSec": 3833.5
+    "memMB": 337,
+    "cpuSec": 3857.5
    },
    {
     "name": "explorer",
-    "memMB": 327,
-    "cpuSec": 154.7
+    "memMB": 336,
+    "cpuSec": 158.2
    },
    {
     "name": "browser",
     "memMB": 288,
-    "cpuSec": 259.7
+    "cpuSec": 264.9
    },
    {
     "name": "browser",
-    "memMB": 260,
-    "cpuSec": 669.7
+    "memMB": 278,
+    "cpuSec": 677.2
+   },
+   {
+    "name": "powershell",
+    "memMB": 245,
+    "cpuSec": 6.2
+   },
+   {
+    "name": "powershell",
+    "memMB": 242,
+    "cpuSec": 6.6
    },
    {
     "name": "powershell",
     "memMB": 212,
-    "cpuSec": 5.1
-   },
-   {
-    "name": "powershell",
-    "memMB": 209,
-    "cpuSec": 10.5
+    "cpuSec": 4.4
    },
    {
     "name": "RustDesk",
-    "memMB": 203,
-    "cpuSec": 586.7
+    "memMB": 201,
+    "cpuSec": 596.1
    },
    {
     "name": "msedge",
-    "memMB": 189,
-    "cpuSec": 787.5
+    "memMB": 200,
+    "cpuSec": 447.2
    },
    {
     "name": "msedge",
-    "memMB": 187,
-    "cpuSec": 145.8
+    "memMB": 199,
+    "cpuSec": 788.8
    },
    {
     "name": "msedge",
-    "memMB": 154,
-    "cpuSec": 446.9
+    "memMB": 188,
+    "cpuSec": 146.6
+   },
+   {
+    "name": "StartMenuExperienceHost",
+    "memMB": 166,
+    "cpuSec": 11.6
+   },
+   {
+    "name": "dwm",
+    "memMB": 155,
+    "cpuSec": 861.8
    },
    {
     "name": "msedge",
     "memMB": 145,
-    "cpuSec": 11
-   },
-   {
-    "name": "explorer",
-    "memMB": 144,
-    "cpuSec": 4.6
-   },
-   {
-    "name": "StartMenuExperienceHost",
-    "memMB": 121,
-    "cpuSec": 10.7
-   },
-   {
-    "name": "DSAService",
-    "memMB": 116,
-    "cpuSec": 93.2
+    "cpuSec": 11.2
    }
   ],
   "byCpuTime": [
    {
     "name": "MsMpEng",
-    "memMB": 329,
-    "cpuSec": 3833.5
+    "memMB": 337,
+    "cpuSec": 3857.5
    },
    {
     "name": "System",
     "memMB": 3,
-    "cpuSec": 2277.7
+    "cpuSec": 2316.7
    },
    {
     "name": "dwm",
-    "memMB": 109,
-    "cpuSec": 854.6
+    "memMB": 155,
+    "cpuSec": 861.8
    },
    {
     "name": "msedge",
-    "memMB": 189,
-    "cpuSec": 787.5
+    "memMB": 199,
+    "cpuSec": 788.8
    },
    {
     "name": "browser",
-    "memMB": 260,
-    "cpuSec": 669.7
+    "memMB": 278,
+    "cpuSec": 677.2
    },
    {
     "name": "RustDesk",
-    "memMB": 203,
-    "cpuSec": 586.7
+    "memMB": 201,
+    "cpuSec": 596.1
    },
    {
     "name": "karingService",
     "memMB": 90,
-    "cpuSec": 562.1
+    "cpuSec": 565.1
    },
    {
     "name": "svchost",
-    "memMB": 32,
-    "cpuSec": 469
+    "memMB": 36,
+    "cpuSec": 480.8
    },
    {
     "name": "WUDFHost",
     "memMB": 24,
-    "cpuSec": 466.7
+    "cpuSec": 474.9
    },
    {
     "name": "msedge",
-    "memMB": 154,
-    "cpuSec": 446.9
+    "memMB": 200,
+    "cpuSec": 447.2
    },
    {
     "name": "WUDFHost",
     "memMB": 19,
-    "cpuSec": 352.4
+    "cpuSec": 360.1
    },
    {
     "name": "svchost",
-    "memMB": 31,
-    "cpuSec": 350.2
+    "memMB": 32,
+    "cpuSec": 354.5
    },
    {
     "name": "RustDesk",
     "memMB": 28,
-    "cpuSec": 346.3
+    "cpuSec": 349.2
    },
    {
     "name": "NisSrv",
     "memMB": 17,
-    "cpuSec": 329.2
+    "cpuSec": 330.2
    },
    {
     "name": "esrv_svc",
-    "memMB": 82,
-    "cpuSec": 263.2
+    "memMB": 85,
+    "cpuSec": 270
    }
   ],
-  "count": 245,
+  "count": 263,
   "liveCpu": [
    {
+    "name": "taskhostw#2",
+    "cpuPct": 5
+   },
+   {
+    "name": "powershell#5",
+    "cpuPct": 4.4
+   },
+   {
+    "name": "powershell#4",
+    "cpuPct": 4.2
+   },
+   {
+    "name": "esrv_svc",
+    "cpuPct": 1.9
+   },
+   {
+    "name": "sihost",
+    "cpuPct": 1.6
+   },
+   {
+    "name": "MsMpEng",
+    "cpuPct": 1.6
+   },
+   {
+    "name": "svchost#44",
+    "cpuPct": 1.4
+   },
+   {
+    "name": "svchost#40",
+    "cpuPct": 1.1
+   },
+   {
     "name": "WmiPrvSE#1",
-    "cpuPct": 0.8
+    "cpuPct": 1.1
    },
    {
-    "name": "esrv",
-    "cpuPct": 0.2
-   },
-   {
-    "name": "csrss#1",
-    "cpuPct": 0.2
-   },
-   {
-    "name": "RustDesk#2",
-    "cpuPct": 0.2
-   },
-   {
-    "name": "WUDFHost#3",
-    "cpuPct": 0.2
-   },
-   {
-    "name": "msedge#9",
-    "cpuPct": 0.2
-   },
-   {
-    "name": "System",
-    "cpuPct": 0.2
-   },
-   {
-    "name": "svchost#7",
-    "cpuPct": 0.2
-   },
-   {
-    "name": "svchost#15",
-    "cpuPct": 0
-   },
-   {
-    "name": "svchost#12",
-    "cpuPct": 0
+    "name": "dwm",
+    "cpuPct": 1.1
    }
   ]
  },
  "cpuPerf": {
-  "performancePct": 44,
-  "utilityPct": 1,
-  "timePct": 11,
+  "performancePct": 137,
+  "utilityPct": 22,
+  "timePct": 17,
   "performanceLimitPct": 89,
-  "frequencyMHz": 2074
+  "frequencyMHz": 2320
  },
  "powerSettings": {
   "overlayAc": "ded574b5-45a0-4f42-8737-46345c09c238",
@@ -1140,13 +1141,13 @@
    "dc": 100
   },
   "minState": {
-   "ac": 5,
+   "ac": 100,
    "dc": 5
   },
   "coolingPolicy": {},
   "aspm": {
-   "ac": 2,
-   "dc": 2
+   "ac": 0,
+   "dc": 0
   }
  },
  "installedApps": [
@@ -1385,9 +1386,9 @@
    "throttleReasons": 0
   }
  ],
- "collectedAt": "2026-11-28T15:41:29",
+ "collectedAt": "2026-11-28T15:48:34",
  "isAdmin": true,
- "id": "snap-20261128-154130-ff18",
+ "id": "snap-20261128-154834-4e13",
  "machineId": "1db7a338",
- "note": "перед замером"
+ "note": "после apply example-power-plan"
 }

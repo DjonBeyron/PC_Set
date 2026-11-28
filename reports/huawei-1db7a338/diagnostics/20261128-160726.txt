@@ -1,0 +1,159 @@
+=== PC SET диагностика 2026-11-28T16:07:23 ===
+версия приложения: 1.18
+python: 3.14.0 | Windows-11-10.0.26200-SP0
+админ: True | папка: C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef | pid: 20712 | код в памяти: 1.18 | version.json: 1.18
+репозиторий: DjonBeyron/PC_Set | ветка: main | ветка обновлений: HUAWEI | токен: задан
+питание (сырые значения): {'onAC': True, 'batteryPct': 100, 'raw': {'ACLineStatus': 1, 'BatteryFlag': 1, 'pct': 100}, 'noBattery': False}
+системный прокси: нет
+запущенные копии PC SET:
+20712 C:\Users\<user>\AppData\Local\Programs\Python\Python314\pythonw.exe | "C:\Users\<user>\AppData\Local\Programs\Python\Python314\pythonw.exe"  -m pcset
+
+--- компоненты ---
+csc: ok=True progress=None
+lhm: ok=True progress=None
+pawnio: ok=True progress=None
+ffmpeg: ok=True progress=None
+
+--- доступность сети с этого ПК ---
+raw.githubusercontent.com: HTTP 404 Not Found (0.6 c)
+codeload.github.com: HTTP 404 Not Found (0.6 c)
+github.com (релизы): OK 206 (1.7 c)
+api.github.com: OK 206 (0.5 c)
+gyan.dev: OK 206 (1.3 c)
+python.org: OK 206 (0.5 c)
+
+--- последние события ---
+2026-11-28T15:46:24 benchmark Замер [before] до исправлений
+2026-11-28T15:47:05 upload Логи выгружены в репозиторий (дополнить)
+2026-11-28T15:47:21 update Приложение обновлено до 1.18 (файлов: 44)
+2026-11-28T15:48:01 snapshot Снимок системы: до apply example-gamedvr-off
+2026-11-28T15:48:16 snapshot Снимок системы: до apply example-power-plan
+2026-11-28T15:48:24 snapshot Снимок системы: после apply example-gamedvr-off
+2026-11-28T15:48:24 fix_applied Отключить фоновую запись игр (Game DVR): применён ✓
+2026-11-28T15:48:27 snapshot Снимок системы: до apply hwl-power-mode-best
+2026-11-28T15:48:27 snapshot Снимок системы: до apply hwl-pcie-aspm-off
+2026-11-28T15:48:34 snapshot Снимок системы: после apply example-power-plan
+2026-11-28T15:48:34 fix_applied Схема питания: Максимальная производительность: применён ✓
+2026-11-28T16:02:29 benchmark Замер [after] после исправлений
+
+--- app.log (хвост) ---
+    return _do(fid, "apply", restore_point)
+  File "C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\pcset\fixes.py", line 78, in _do
+    before = collector.snapshot_and_save("до %s %s" % (kind, fid)) if snapshots else None
+             ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\pcset\collector.py", line 60, in snapshot_and_save
+    snap = collect(progress)
+  File "C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\pcset\collector.py", line 53, in collect
+    raise RuntimeError("collect.ps1 не вернул данные (код %s): %s" % (p.returncode, (errbuf[0] if errbuf else "")[:500]))
+RuntimeError: collect.ps1 не вернул данные (код 1): At C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\scripts\collect.ps1:178 char:40
+
++ $r.collectedAt = (Get-Date).ToString('s')
+
++                                        ~~
+
+The string is missing the terminator: '.
+
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+
+    + FullyQualifiedErrorId : TerminatorExpectedAtEndOfString
+2026-11-28 15:35:14 POST /api/fix/apply: collect.ps1 не вернул данные (код 1): At C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\scripts\collect.ps1:178 char:40
+
++ $r.collectedAt = (Get-Date).ToString('s')
+
++                                        ~~
+
+The string is missing the terminator: '.
+
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+
+    + FullyQualifiedErrorId : TerminatorExpectedAtEndOfString
+
+ 
+
+
+Traceback (most recent call last):
+  File "C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\pcset\server.py", line 180, in do_POST
+    r = api_post(self.path, body)
+  File "C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\pcset\server.py", line 93, in api_post
+    return fixes.apply(body["id"], body.get("restorePoint", True))
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\pcset\fixes.py", line 95, in apply
+    return _do(fid, "apply", restore_point)
+  File "C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\pcset\fixes.py", line 78, in _do
+    before = collector.snapshot_and_save("до %s %s" % (kind, fid)) if snapshots else None
+             ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\pcset\collector.py", line 60, in snapshot_and_save
+    snap = collect(progress)
+  File "C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\pcset\collector.py", line 53, in collect
+    raise RuntimeError("collect.ps1 не вернул данные (код %s): %s" % (p.returncode, (errbuf[0] if errbuf else "")[:500]))
+RuntimeError: collect.ps1 не вернул данные (код 1): At C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\scripts\collect.ps1:178 char:40
+
++ $r.collectedAt = (Get-Date).ToString('s')
+
++                                        ~~
+
+The string is missing the terminator: '.
+
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+
+    + FullyQualifiedErrorId : TerminatorExpectedAtEndOfString
+2026-11-28 15:40:04 ветка HUAWEI недоступна, версия взята из claude/gifted-allen-enz9ef
+2026-11-28 15:40:07 codeload HUAWEI: HTTP Error 404: Not Found
+2026-11-28 15:40:08 обновление: 44 файлов -> 1.17, папка C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef, ветка claude/gifted-allen-enz9ef
+2026-11-28 15:40:12 killall: kill pid 1216 powershell.exe; closed: 1
+PC SET 1.17 — http://127.0.0.1:8765/  (admin=True)
+2026-11-28 15:46:44 ветка main не найдена, использую claude/gifted-allen-enz9ef
+2026-11-28 15:47:11 ветка HUAWEI недоступна, версия взята из claude/gifted-allen-enz9ef
+2026-11-28 15:47:17 ветка HUAWEI недоступна, версия взята из claude/gifted-allen-enz9ef
+2026-11-28 15:47:19 codeload HUAWEI: HTTP Error 404: Not Found
+2026-11-28 15:47:21 обновление: 44 файлов -> 1.18, папка C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef, ветка claude/gifted-allen-enz9ef
+2026-11-28 15:47:25 killall: kill pid 11792 powershell.exe; closed: 1
+PC SET 1.18 — http://127.0.0.1:8765/  (admin=True)
+2026-11-28 15:47:37 fix example-gamedvr-off apply: точка восстановления ✓ WARNING: A new system restore point cannot be created because one has already been created within the past 1440 
+
+minutes. The frequency of restore point creation can be changed by creating the DWORD
+2026-11-28 15:47:51 fix example-power-plan apply: точка восстановления ✓ WARNING: A new system restore point cannot be created because one has already been created within the past 1440 
+
+minutes. The frequency of restore point creation can be changed by creating the DWORD
+2026-11-28 15:47:59 fix hwl-pcie-aspm-off apply: точка восстановления ✓ WARNING: A new system restore point cannot be created because one has already been created within the past 1440 
+
+minutes. The frequency of restore point creation can be changed by creating the DWORD
+2026-11-28 15:48:01 fix example-gamedvr-off apply: снимок системы до ✓ {'os': {'caption': 'Microsoft Windows 11 Home Single Language', 'version': '10.0.26200', 'build': '26200', 'arch': '64-bit', 'displayVersion': '25H2', 'ubr': 9974, 'installDate': '2025-10-31T06:32:22'
+2026-11-28 15:48:02 fix example-gamedvr-off apply: скрипт apply.ps1 ✓ код 0
+2026-11-28 15:48:06 fix hwl-power-mode-best apply: точка восстановления ✓ WARNING: A new system restore point cannot be created because one has already been created within the past 1440 
+
+minutes. The frequency of restore point creation can be changed by creating the DWORD
+2026-11-28 15:48:15 fix hwl-power-throttling-off apply: точка восстановления ✓ WARNING: A new system restore point cannot be created because one has already been created within the past 1440 
+
+minutes. The frequency of restore point creation can be changed by creating the DWORD
+2026-11-28 15:48:16 fix example-power-plan apply: снимок системы до ✓ {'os': {'caption': 'Microsoft Windows 11 Home Single Language', 'version': '10.0.26200', 'build': '26200', 'arch': '64-bit', 'displayVersion': '25H2', 'ubr': 9974, 'installDate': '2025-10-31T06:32:22'
+2026-11-28 15:48:17 fix example-power-plan apply: скрипт apply.ps1 ✓ код 0
+2026-11-28 15:48:24 fix example-gamedvr-off apply: снимок системы после ✓ {'os': {'caption': 'Microsoft Windows 11 Home Single Language', 'version': '10.0.26200', 'build': '26200', 'arch': '64-bit', 'displayVersion': '25H2', 'ubr': 9974, 'installDate': '2025-10-31T06:32:22'
+2026-11-28 15:48:27 fix hwl-power-mode-best apply: снимок системы до ✓ {'os': {'caption': 'Microsoft Windows 11 Home Single Language', 'version': '10.0.26200', 'build': '26200', 'arch': '64-bit', 'displayVersion': '25H2', 'ubr': 9974, 'installDate': '2025-10-31T06:32:22'
+2026-11-28 15:48:27 fix hwl-pcie-aspm-off apply: снимок системы до ✓ {'os': {'caption': 'Microsoft Windows 11 Home Single Language', 'version': '10.0.26200', 'build': '26200', 'arch': '64-bit', 'displayVersion': '25H2', 'ubr': 9974, 'installDate': '2025-10-31T06:32:22'
+2026-11-28 15:48:28 fix hwl-pcie-aspm-off apply: скрипт apply.ps1 ✓ код 0
+2026-11-28 15:48:29 fix hwl-power-mode-best apply: скрипт apply.ps1 ✓ код 0
+2026-11-28 15:48:34 fix hwl-power-throttling-off apply: снимок системы до ✖ [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\<redacted>\\Desktop\\PC_Set-claude-gifted-allen-enz9ef\\data\\latest_snapshot.json.tmp' -> 'C:\\Users\\<redacted>\\Desktop\\PC_Set-claude-gifted-allen-enz9ef\\data\\latest_snapshot.json'
+Traceback (most recent call last):
+  File "C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\pcset\fixes.py", line 83, in step
+    r = fn()
+  File "C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\pcset\fixes.py", line 97, in <lambda>
+    before = step("снимок системы до", lambda: collector.snapshot_and_save("до %s %s" % (kind, fid))) if snapshots else None
+                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\pcset\collector.py", line 67, in snapshot_and_save
+    core.write_json(os.path.join(core.DATA, "latest_snapshot.json"), snap)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\pcset\core.py", line 64, in write_json
+    os.replace(tmp, path)
+    ~~~~~~~~~~^^^^^^^^^^^
+PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\<redacted>\\Desktop\\PC_Set-claude-gifted-allen-enz9ef\\data\\latest_snapshot.json.tmp' -> 'C:\\Users\\<redacted>\\Desktop\\PC_Set-claude-gifted-allen-enz9ef\\data\\latest_snapshot.json'
+2026-11-28 15:48:34 fix example-power-plan apply: снимок системы после ✓ {'os': {'caption': 'Microsoft Windows 11 Home Single Language', 'version': '10.0.26200', 'build': '26200', 'arch': '64-bit', 'displayVersion': '25H2', 'ubr': 9974, 'installDate': '2025-10-31T06:32:22'
+2026-11-28 15:48:35 fix hwl-power-throttling-off apply: скрипт apply.ps1 ✖ скрипт apply.ps1 завершился с кодом 1073807364
+Traceback (most recent call last):
+  File "C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\pcset\fixes.py", line 83, in step
+    r = fn()
+  File "C:\Users\<user>\Desktop\PC_Set-claude-gifted-allen-enz9ef\pcset\fixes.py", line 104, in run_script
+    raise RuntimeError("скрипт %s завершился с кодом %s" % (m["scripts"][kind], rc))
+RuntimeError: скрипт apply.ps1 завершился с кодом 1073807364
+2026-11-28 15:49:42 killall: closed: 0
+PC SET 1.18 — http://127.0.0.1:8765/  (admin=True)
