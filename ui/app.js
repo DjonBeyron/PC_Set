@@ -280,7 +280,9 @@ document.addEventListener("click", async ev => {
     if (a === "fixApply") { if (!confirm("Применить исправление? Будет создана точка восстановления и снимок системы (до минуты).")) return; t.disabled = true; toast("Применяю… подождите"); const r = await api.post("/api/fix/apply", { id: t.dataset.id }); toast(r.status === "applied" ? "✔ Применено" : "✖ Ошибка, см. лог"); return go("fixes"); }
     if (a === "fixUndo") { if (!confirm("Откатить исправление?")) return; t.disabled = true; const r = await api.post("/api/fix/undo", { id: t.dataset.id }); toast(r.status === "reverted" ? "✔ Откатено" : "✖ Ошибка"); return go("fixes"); }
     if (a === "repoCheck") { try { const r = await api.get("/api/sync/check"); $("#repoChk").innerHTML = `✔ доступ ${r.push ? "на запись есть" : "<b>только чтение</b>"}; репозиторий ${r.private ? "приватный" : "<b style='color:#ffb86b'>ПУБЛИЧНЫЙ — логи увидят все</b>"}`; } catch (e) { $("#repoChk").textContent = "✖ " + e.message; } return; }
-    if (a === "upload") { t.disabled = true; $("#upOut").textContent = "Загружаю…"; try { const r = await api.post("/api/sync/upload", { comment: $("#upComment").value, append: $("#upAppend").checked }); $("#upOut").innerHTML = `✔ ${r.mode === "append" ? "дополнено" : "заменено"} (${r.files.length} файлов${r.deleted ? ", удалено " + r.deleted : ""}) — <a href="${esc(r.url)}" target="_blank">открыть на GitHub</a>`; $("#upComment").value = ""; } catch (e) { $("#upOut").textContent = "✖ " + e.message; } t.disabled = false; return; }
+    if (a === "upload") return doUpload(t, "#upComment", "#upAppend", "#upOut");
+    if (a === "mUpload") return doUpload(t, "#mComment", "#mAppend", "#mOut");
+    if (a === "copyDiag") return copyDiag();
     if (a === "install") { await api.post("/api/component/install", { name: t.dataset.n }); toast("Загрузка запущена"); return; }
     if (a === "sensRestart") { await api.post("/api/sensors/restart"); return toast("Датчики перезапущены"); }
     if (a === "saveSettings") { await api.post("/api/settings", { repo: $("#sRepo").value.trim(), branch: $("#sBranch").value.trim(), updateBranch: $("#sUpd").value.trim(), token: $("#sToken").value, machineLabel: $("#sLabel").value, redact: $("#sRedact").checked, diskTestDir: $("#sDisk").value.trim(), diskTestMB: +$("#sDiskMB").value || 2048, sustainedSec: +$("#sSus").value || 20 }); toast("Сохранено"); return refreshState(); }
@@ -295,6 +297,22 @@ async function doUpdate() {
     const t0 = Date.now(); const w = setInterval(async () => { try { const s = await api.get("/api/state"); if (s.version !== r.current || Date.now() - t0 > 60000) { clearInterval(w); location.reload(); } } catch (e) { } }, 1500);
   } catch (e) { toast("Ошибка: " + e.message, 8000); }
 }
+async function doUpload(btn, cSel, aSel, oSel) {
+  btn.disabled = true; $(oSel).textContent = "Собираю диагностику и загружаю…";
+  try { const r = await api.post("/api/sync/upload", { comment: $(cSel).value, append: $(aSel).checked });
+    $(oSel).innerHTML = `✔ ${r.mode === "append" ? "дополнено" : "заменено"} (${r.files.length} файлов${r.deleted ? ", удалено " + r.deleted : ""}) — <a href="${esc(r.url)}" target="_blank">открыть на GitHub</a>. Напишите в чат «читай логи».`; $(cSel).value = "";
+  } catch (e) { $(oSel).textContent = "✖ " + e.message + (S.settings && !S.settings.tokenSet ? " — задайте токен в Настройки → GitHub" : ""); }
+  btn.disabled = false;
+}
+async function openUploadModal() {
+  await refreshState();
+  $("#modalBody").innerHTML = `<h2>Отправить логи в репозиторий</h2><p class="dim">${esc(S.settings.repo)} · ветка ${esc(S.settings.branch)} → <code>reports/${esc(S.slug)}/</code>. В отчёт войдут снимок системы, замеры, история действий и диагностика (доступность GitHub, статус компонентов, ошибки из app.log).</p>
+  ${!S.settings.tokenSet ? '<div class="sev warn"><div>⚠️</div><div><b>Нет токена GitHub</b> — Настройки → GitHub.</div></div>' : ""}
+  <textarea id="mComment" placeholder="Комментарий: что не работает, что делали (необязательно)"></textarea>
+  <div class="row"><label class="chk"><input type="checkbox" id="mAppend" checked> <b>Дополнить</b> — сохранить прежние логи и комментарии (выключено — заменить)</label></div>
+  <div class="row"><button data-act="mUpload">⬆ Отправить в репозиторий</button><button class="ghost" data-act="copyDiag">Копировать диагностику</button></div><div id="mOut" class="dim"></div>`;
+  $("#modal").classList.remove("hidden");
+}
 async function copyDiag() {
   toast("Собираю диагностику (до 15 с)…", 4000);
   try {
@@ -307,6 +325,6 @@ async function copyDiag() {
 let verTimer = null;
 $("#btnUpdate").onclick = doUpdate;
 $("#ver").onclick = () => { clearTimeout(verTimer); verTimer = setTimeout(doUpdate, 300); };           // 1 клик — проверить обновление
-$("#ver").ondblclick = () => { clearTimeout(verTimer); copyDiag(); };                                  // 2 клика — скопировать логи
-$("#ver").title = "1 клик — проверить обновление, 2 клика — скопировать логи"; $("#ver").style.cursor = "pointer";
+$("#ver").ondblclick = () => { clearTimeout(verTimer); openUploadModal(); };                            // 2 клика — окно отправки логов в git
+$("#ver").title = "1 клик — проверить обновление, 2 клика — отправить логи в репозиторий"; $("#ver").style.cursor = "pointer";
 (async () => { renderTabs(); await refreshState(); go("overview"); })();

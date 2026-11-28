@@ -1,6 +1,6 @@
 """Выгрузка логов в GitHub одним коммитом (Git Data API). Режимы: «дополнить» (ничего не удаляем) и «заменить»."""
 import base64, json, os, urllib.request, urllib.error, time
-from . import core, redact, bench, analyzer
+from . import core, redact, bench, analyzer, diag
 
 API = os.environ.get("PCSET_GH_API", "https://api.github.com")
 
@@ -52,8 +52,15 @@ def build_local_files():
     return files
 
 
+def with_diag(files):
+    """Диагностика (сеть, компоненты, хвост лога) — отдельным файлом с отметкой времени; в режиме «дополнить» старые остаются."""
+    files = dict(files)
+    files["diagnostics/%s.txt" % time.strftime("%Y%m%d-%H%M%S")] = diag.report()
+    return files
+
+
 def _dump(o):
-    return json.dumps(o, ensure_ascii=False, indent=1)
+    return o if isinstance(o, str) else json.dumps(o, ensure_ascii=False, indent=1)
 
 
 def upload(comment, append=True):
@@ -62,7 +69,7 @@ def upload(comment, append=True):
         raise GhError("Не задан токен GitHub (Настройки)")
     repo, branch, tok = s["repo"], s["branch"], s["token"]
     prefix = "reports/%s/" % core.machine_slug()
-    local = build_local_files()
+    local = with_diag(build_local_files())
     if s.get("redact", True):
         local = {k: redact.redact(v) for k, v in local.items()}
 
