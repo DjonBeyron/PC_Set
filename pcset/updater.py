@@ -1,20 +1,36 @@
 """Обновление самого приложения из репозитория (zip ветки). Данные в data/ не трогаются."""
-import io, json, os, shutil, urllib.request, zipfile, base64
+import io, json, os, time, shutil, urllib.request, zipfile, base64
 from . import core, sync
 
 SKIP = {"data", "runtime", ".git", "reports", "__pycache__"}
 
 
+def _get(url, token=None, timeout=60):
+    hdr = {"User-Agent": "pc-set", "Cache-Control": "no-cache"}
+    if token:
+        hdr["Authorization"] = "Bearer " + token
+    with urllib.request.urlopen(urllib.request.Request(url, headers=hdr), timeout=timeout) as r:
+        return r.read()
+
+
 def remote_version():
     s = core.settings()
     br = s.get("updateBranch") or s["branch"]
-    hdr = {"User-Agent": "pc-set", "Accept": "application/vnd.github+json"}
-    if s.get("token"):
-        hdr["Authorization"] = "Bearer " + s["token"]
-    req = urllib.request.Request("https://api.github.com/repos/%s/contents/version.json?ref=%s" % (s["repo"], br), headers=hdr)
-    with urllib.request.urlopen(req, timeout=30) as r:
-        j = json.loads(r.read().decode())
-    return json.loads(base64.b64decode(j["content"]).decode())["version"]
+    tok = s.get("token")
+    errs = []
+    # 1) raw.githubusercontent.com — не тратит лимит API (публичный репозиторий)
+    try:
+        return json.loads(_get("https://raw.githubusercontent.com/%s/%s/version.json?t=%d" % (s["repo"], br, int(time.time()))).decode())["version"]
+    except Exception as e:
+        errs.append("raw: %s" % e)
+    # 2) API с токеном (приватный репозиторий)
+    if tok:
+        try:
+            j = json.loads(_get("https://api.github.com/repos/%s/contents/version.json?ref=%s" % (s["repo"], br), tok).decode())
+            return json.loads(base64.b64decode(j["content"]).decode())["version"]
+        except Exception as e:
+            errs.append("api: %s" % e)
+    raise RuntimeError("; ".join(errs) + ("" if tok else " (для приватного репозитория задайте токен в Настройках)"))
 
 
 def check():
@@ -29,12 +45,16 @@ def check():
 def apply_update():
     s = core.settings()
     br = s.get("updateBranch") or s["branch"]
-    hdr = {"User-Agent": "pc-set"}
-    if s.get("token"):
-        hdr["Authorization"] = "Bearer " + s["token"]
-    req = urllib.request.Request("https://api.github.com/repos/%s/zipball/%s" % (s["repo"], br), headers=hdr)
-    with urllib.request.urlopen(req, timeout=120) as r:
-        buf = io.BytesIO(r.read())
+    tok = s.get("token")
+    data = None
+    try:  # codeload не тратит лимит API
+        data = _get("https://codeload.github.com/%s/zip/refs/heads/%s" % (s["repo"], br), None, 120)
+    except Exception:
+        if not tok:
+            raise
+    if data is None:
+        data = _get("https://api.github.com/repos/%s/zipball/%s" % (s["repo"], br), tok, 120)
+    buf = io.BytesIO(data)
     z = zipfile.ZipFile(buf)
     names = z.namelist()
     top = names[0].split("/")[0] + "/"

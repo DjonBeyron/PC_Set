@@ -12,7 +12,11 @@ def comp_dir(name):
 
 
 def http_json(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "pc-set", "Accept": "application/vnd.github+json"})
+    hdr = {"User-Agent": "pc-set", "Accept": "application/vnd.github+json"}
+    tok = core.settings().get("token")
+    if tok:
+        hdr["Authorization"] = "Bearer " + tok
+    req = urllib.request.Request(url, headers=hdr)
     with urllib.request.urlopen(req, timeout=30) as r:
         return json.loads(r.read().decode("utf-8"))
 
@@ -107,11 +111,16 @@ def install(name):
         try:
             PROGRESS[name] = {"got": 0, "total": 0, "msg": "запрос релиза…"}
             if name == "lhm":
-                rel = http_json(LHM_API)
-                assets = [a for a in rel["assets"] if a["name"].lower().endswith(".zip")]
-                pick = next((a for a in assets if a["name"] == "LibreHardwareMonitor.zip"), None) or next((a for a in assets if "net" not in a["name"].lower()), None) or assets[0]
-                dest = os.path.join(comp_dir("_dl"), pick["name"])
-                download(pick["browser_download_url"], dest, name)
+                try:
+                    rel = http_json(LHM_API)
+                    assets = [a for a in rel["assets"] if a["name"].lower().endswith(".zip")]
+                    pick = next((a for a in assets if a["name"] == "LibreHardwareMonitor.zip"), None) or next((a for a in assets if "net" not in a["name"].lower()), None) or assets[0]
+                    url, pname = pick["browser_download_url"], pick["name"]
+                except Exception:  # лимит API — прямая ссылка на последний релиз
+                    rel = {}
+                    url, pname = "https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases/latest/download/LibreHardwareMonitor.zip", "LibreHardwareMonitor.zip"
+                dest = os.path.join(comp_dir("_dl"), pname)
+                download(url, dest, name)
                 target = os.path.join(core.DATA, "components", "lhm")
                 shutil.rmtree(target, ignore_errors=True)
                 os.makedirs(target)
@@ -135,6 +144,9 @@ def install(name):
                                 cands.append((a_["name"], a_["browser_download_url"]))
                 except Exception:
                     pass
+                if not cands:  # лимит API — прямые ссылки на последние сборки BtbN
+                    for v in ("gpl", "lgpl"):
+                        cands.append(("ffmpeg-master-latest-win64-%s.zip" % v, "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-%s.zip" % v))
                 cands.append(("ffmpeg-release-essentials.zip (gyan.dev)", "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip"))
                 dest, err, used = os.path.join(comp_dir("_dl"), "ffmpeg.zip"), None, None
                 for nm, url in cands:
