@@ -207,9 +207,10 @@ def _evict_old(port):
 def serve():
     s = core.settings()
     if "--restart" in sys.argv:
-        time.sleep(2.5)  # дать старому процессу освободить порт
+        time.sleep(1.0)  # дать старому процессу начать выход
     port = int(s.get("port") or 8765)
     core.boot_version()
+    core.kill_other_copies()   # жёстко закрыть все остальные копии (в т.ч. из других папок)
     _evict_old(port)
     core.ensure("snapshots")
     sensors.HUB.start(components.lhm_dir())

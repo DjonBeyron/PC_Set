@@ -1,13 +1,18 @@
 @echo off
-rem PC SET manual updater. Data folder (data\) is not touched.
+rem PC SET manual updater + hard restart. Data folder (data\) is not touched.
 rem Usage: UPDATE.bat [branch]   (default: main, then claude/gifted-allen-enz9ef)
 cd /d "%~dp0"
+net session >nul 2>&1
+if %errorlevel% neq 0 (
+  powershell -NoProfile -WindowStyle Hidden -Command "Start-Process -FilePath '%~f0' -ArgumentList '%*' -Verb RunAs -WorkingDirectory '%~dp0'"
+  exit /b
+)
 echo Folder: %~dp0
 echo Version before:
 type version.json
 echo.
-echo Stopping running copies...
-powershell -NoProfile -Command "Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'python' -and $_.CommandLine -match 'pcset' -and $_.ProcessId -ne $PID } | ForEach-Object { Write-Host ('stop pid ' + $_.ProcessId); Stop-Process -Id $_.ProcessId -Force }"
+echo Killing all PC SET copies...
+if exist "%~dp0scripts\killall.ps1" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\killall.ps1"
 timeout /t 2 /nobreak >nul
 if not exist "%~dp0scripts\update.ps1" ( echo scripts\update.ps1 not found - download it from the repo first & pause & exit /b 1 )
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\update.ps1" %*
@@ -16,5 +21,6 @@ echo.
 echo Version after:
 type version.json
 echo.
-echo Now run START.bat
-pause
+echo Starting PC SET...
+call "%~dp0START.bat"
+timeout /t 5 >nul

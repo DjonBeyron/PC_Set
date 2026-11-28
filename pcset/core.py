@@ -171,6 +171,24 @@ def respawn(extra=()):
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
 
 
+def kill_other_copies():
+    """Одна копия на ПК: завершить все остальные экземпляры PC SET (из любых папок) вместе с их датчиками."""
+    me = os.getpid()
+    if IS_WIN:
+        script = os.path.join(ROOT, "scripts", "killall.ps1")
+        if os.path.exists(script):
+            rc, out, err = ps_file(script, args=["-ExcludePid", str(me)], timeout=30)
+            log("killall: %s %s" % (out.strip().replace("\n", "; ")[-300:], err.strip()[-200:]))
+        return
+    for pid in [p for p in os.listdir("/proc") if p.isdigit()]:
+        try:
+            args = open("/proc/%s/cmdline" % pid, "rb").read().split(b"\0")
+            if int(pid) != me and b"-m" in args and args[args.index(b"-m") + 1:args.index(b"-m") + 2] == [b"pcset"]:
+                os.kill(int(pid), 9)
+        except Exception:
+            pass
+
+
 def respawn_and_exit():
     """Запустить новую копию и завершиться; если новая не стартовала — остаёмся работать и пишем в лог."""
     try:

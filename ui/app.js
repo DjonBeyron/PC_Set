@@ -284,7 +284,7 @@ document.addEventListener("click", async ev => {
     if (a === "upload") return doUpload(t, "#upComment", "#upAppend", "#upOut");
     if (a === "mUpload") return doUpload(t, "#mComment", "#mAppend", "#mOut");
     if (a === "copyDiag") return copyDiag();
-    if (a === "restartApp") { await api.post("/api/restart"); toast("Перезапуск…", 10000); const t0 = Date.now(); const w = setInterval(async () => { try { const s = await api.get("/api/state"); if (s.bootVersion === s.version || Date.now() - t0 > 40000) { clearInterval(w); location.reload(); } } catch (e) { } }, 1500); return; }
+    if (a === "restartApp") return restartNow();
     if (a === "install") { await api.post("/api/component/install", { name: t.dataset.n }); toast("Загрузка запущена"); return; }
     if (a === "sensRestart") { await api.post("/api/sensors/restart"); return toast("Датчики перезапущены"); }
     if (a === "saveSettings") { await api.post("/api/settings", { repo: $("#sRepo").value.trim(), branch: $("#sBranch").value.trim(), updateBranch: $("#sUpd").value.trim(), token: $("#sToken").value, machineLabel: $("#sLabel").value, redact: $("#sRedact").checked, diskTestDir: $("#sDisk").value.trim(), diskTestMB: +$("#sDiskMB").value || 2048, sustainedSec: +$("#sSus").value || 20 }); toast("Сохранено"); return refreshState(); }
@@ -363,11 +363,13 @@ function showHowTo() {
    <li>Снова отправьте логи (с комментарием: что стало лучше/хуже субъективно) и напишите «читай логи».</li></ol>
   <h3>Если что-то не работает</h3><ul>
    <li>Двойной клик по версии → «Отправить» — диагностика (сеть, компоненты, ошибки) уйдёт вместе с логами.</li>
-   <li>Жёлтая плашка «работает старый код» → «Перезапустить приложение».</li>
+   <li>Что-то странное или «старая версия» после обновления → кнопка <b>⟲ Перезапуск</b> вверху или <code>RESTART.bat</code> (закрывает ВСЕ копии из любых папок и запускает заново).</li>
    <li>Замер можно остановить кнопкой «Стоп». Тестовый файл диска удаляется автоматически.</li></ul>`;
   $("#modal").classList.remove("hidden");
 }
 $("#btnHelp").onclick = showHowTo;
+$("#btnRestart").onclick = () => { if (confirm("Закрыть ВСЕ копии PC SET и запустить заново? Идущий замер прервётся.")) restartNow(); };
+async function restartNow() { await api.post("/api/restart"); toast("Перезапуск…", 10000); const t0 = Date.now(); const w = setInterval(async () => { try { const s = await api.get("/api/state"); if (s.pid && s.pid !== S.pid) { clearInterval(w); location.reload(); } } catch (e) { } if (Date.now() - t0 > 40000) { clearInterval(w); toast("Не перезапустилось — запустите RESTART.bat", 10000); } }, 1500); }
 let verTimer = null;
 $("#btnUpdate").onclick = doUpdate;
 $("#ver").onclick = () => { clearTimeout(verTimer); verTimer = setTimeout(doUpdate, 300); };           // 1 клик — проверить обновление
