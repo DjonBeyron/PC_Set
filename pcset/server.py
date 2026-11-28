@@ -11,10 +11,10 @@ RESTART = {"flag": False}
 def _snapshot_bg(note=""):
     if _snap_job.get("state") == "running":
         return
-    _snap_job.update({"state": "running", "error": None})
+    _snap_job.update({"state": "running", "error": None, "pct": 0, "label": "Запуск…"})
     def w():
         try:
-            collector.snapshot_and_save(note)
+            collector.snapshot_and_save(note, lambda p, l: _snap_job.update({"pct": p, "label": l}))
             _snap_job["state"] = "done"
         except Exception as e:
             _snap_job.update({"state": "error", "error": str(e)})
@@ -26,7 +26,7 @@ def api_get(path, q):
         return {"version": core.version(), "admin": core.is_admin(), "windows": core.IS_WIN, "machineId": core.machine_id(), "slug": core.machine_slug(),
                 "settings": core.public_settings(), "components": components.status(), "snapshotJob": _snap_job, "bench": bench.status(),
                 "hasSnapshot": bool(collector.latest()), "suites": {k: v["label"] for k, v in bench.SUITES.items()}, "defaultSuites": bench.DEFAULT_SUITES,
-                "csc": bool(bench.find_csc())}
+                "csc": bool(bench.find_csc()), "requirements": components.requirements(), "setupRunning": components.SETUP["running"]}
     if path == "/api/snapshot":
         return collector.latest() or {}
     if path == "/api/findings":
@@ -92,6 +92,9 @@ def api_post(path, body):
     if path == "/api/component/install":
         components.install(body["name"])
         return {"ok": True}
+    if path == "/api/setup/start":
+        components.install_missing()
+        return {"ok": True}
     if path == "/api/sensors/restart":
         sensors.HUB.restart(components.lhm_dir())
         return {"ok": True}
@@ -103,15 +106,15 @@ def api_post(path, body):
     if path == "/api/update/apply":
         r = updater.apply_update()
         RESTART["flag"] = True
-        threading.Timer(1.5, lambda: os._exit(77)).start()
+        def _restart():
+            core.respawn(); os._exit(0)
+        threading.Timer(1.5, _restart).start()
         return r
     if path == "/api/elevate":
         if not core.IS_WIN:
             return {"error": "только Windows"}
         import ctypes
-        exe = sys.executable
-        params = "-m pcset"
-        ctypes.windll.shell32.ShellExecuteW(None, "runas", exe, params, core.ROOT, 1)
+        ctypes.windll.shell32.ShellExecuteW(None, "runas", core.pyw(), "-m pcset --no-browser --restart", core.ROOT, 0)
         threading.Timer(1.0, lambda: os._exit(0)).start()
         return {"ok": True}
     if path == "/api/quit":
@@ -178,6 +181,8 @@ class H(BaseHTTPRequestHandler):
 
 def serve():
     s = core.settings()
+    if "--restart" in sys.argv:
+        time.sleep(2.5)  # дать старому процессу освободить порт
     port = int(s.get("port") or 8765)
     core.ensure("snapshots")
     sensors.HUB.start(components.lhm_dir())
@@ -198,6 +203,8 @@ def serve():
         threading.Timer(0.8, lambda: __import__("webbrowser").open(url)).start()
     if not collector.latest():
         _snapshot_bg("первичный")
+    if not s.get("setupDone") and any(r["auto"] and not r["ok"] for r in components.requirements()):
+        components.install_missing()  # первый запуск: сразу качаем всё недостающее
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:

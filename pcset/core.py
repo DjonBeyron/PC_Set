@@ -55,6 +55,7 @@ DEFAULT_SETTINGS = {
     "sustainedSec": 20,
     "redact": True,
     "updateBranch": "",
+    "setupDone": False,
 }
 
 
@@ -115,6 +116,19 @@ def is_admin():
         return bool(ctypes.windll.shell32.IsUserAnAdmin())
     except Exception:
         return False
+
+
+def pyw():
+    """Интерпретатор без консольного окна (pythonw.exe), если есть."""
+    d, n = os.path.split(sys.executable)
+    w = os.path.join(d, "pythonw.exe")
+    return w if IS_WIN and os.path.exists(w) else sys.executable
+
+
+def respawn(extra=()):
+    """Запустить новый экземпляр приложения скрыто (для обновления/перезапуска)."""
+    subprocess.Popen([pyw(), "-m", "pcset", "--no-browser", "--restart"] + list(extra), cwd=ROOT, creationflags=(0x08000000 | 0x00000008) if IS_WIN else 0,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
 
 
 def popen_flags():

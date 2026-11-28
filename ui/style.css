@@ -32,6 +32,8 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 input[type=text],input[type=password],input[type=number],select,textarea{background:#1f1f1f;color:var(--text);border:1px solid #444;border-radius:4px;padding:6px 8px;font:inherit}
 textarea{width:100%;min-height:90px}label.chk{display:flex;gap:6px;align-items:center;cursor:pointer}
 .progress{height:8px;background:#1f1f1f;border-radius:4px;overflow:hidden;margin:8px 0}.progress i{display:block;height:100%;background:var(--accent2);width:0;transition:width .4s}
+.progress.ind i{background:repeating-linear-gradient(45deg,var(--accent) 0 12px,var(--accent2) 12px 24px);background-size:34px 34px;animation:ind 1s linear infinite}@keyframes ind{to{background-position:34px 0}}
+#ver:hover{color:#fff;text-decoration:underline}
 .log{background:#1a1a1a;border-radius:4px;padding:8px;max-height:220px;overflow:auto;font-family:Consolas,monospace;font-size:12px;white-space:pre-wrap}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:20;display:flex;align-items:center;justify-content:center;padding:20px}.modal.hidden{display:none}
 .modal-box{background:var(--panel);border-radius:8px;padding:18px;max-width:900px;width:100%;max-height:90vh;overflow:auto;position:relative}.modal-box.wide{max-width:720px}

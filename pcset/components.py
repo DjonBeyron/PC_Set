@@ -124,3 +124,53 @@ def install(name):
         except Exception as e:
             PROGRESS[name] = {"error": str(e)}
     threading.Thread(target=work, daemon=True).start()
+
+
+def requirements():
+    """Что нужно приложению. Для каждого пункта: ok, можно ли поставить автоматически, прогресс."""
+    from . import bench
+    st = status()
+    items = []
+    if core.IS_WIN:
+        items.append({"id": "csc", "title": ".NET csc.exe (компилятор нативного бенчмарка)", "ok": bool(bench.find_csc()), "auto": False,
+                      "hint": "входит в Windows; если нет — включите компонент .NET Framework 4.x"})
+        items.append({"id": "lhm", "title": "LibreHardwareMonitor (датчики)", "ok": st["lhm"]["installed"], "auto": True})
+        items.append({"id": "pawnio", "title": "PawnIO (драйвер: температура и мощность CPU)", "ok": st["pawnio"], "auto": True, "needAdmin": True})
+    items.append({"id": "ffmpeg", "title": "ffmpeg (монтажные тесты)", "ok": st["ffmpeg"]["installed"], "auto": True})
+    for it in items:
+        it["progress"] = PROGRESS.get(it["id"])
+    return items
+
+
+SETUP = {"running": False}
+
+
+def install_missing():
+    """Скачать и поставить всё недостающее последовательно (в фоне)."""
+    if SETUP["running"]:
+        return
+    SETUP["running"] = True
+
+    def work():
+        try:
+            for it in requirements():
+                if it["ok"] or not it["auto"]:
+                    continue
+                if it.get("needAdmin") and not core.is_admin():
+                    PROGRESS[it["id"]] = {"error": "нужны права администратора"}
+                    continue
+                PROGRESS[it["id"]] = {"got": 0, "total": 0, "msg": "старт"}
+                install(it["id"])
+                time.sleep(0.5)
+                while True:  # install() работает в своём потоке — ждём done/error
+                    p = PROGRESS.get(it["id"]) or {}
+                    if p.get("done") or p.get("error"):
+                        break
+                    time.sleep(0.5)
+            from . import sensors
+            sensors.HUB.restart(lhm_dir())
+            s = core.settings()
+            core.save_settings({"setupDone": True})
+        finally:
+            SETUP["running"] = False
+    threading.Thread(target=work, daemon=True).start()

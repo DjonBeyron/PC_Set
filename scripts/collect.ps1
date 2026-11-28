@@ -3,6 +3,8 @@ $ErrorActionPreference = 'SilentlyContinue'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 function Try-Run($sb) { try { & $sb } catch { $null } }
 function Reg($path, $name) { try { (Get-ItemProperty -Path $path -Name $name -ErrorAction Stop).$name } catch { $null } }
+$script:total = 11; $script:i = 0
+function Step($t) { $script:i++; Write-Output ("##P|{0}|{1}" -f [int](100 * ($script:i - 1) / $script:total), $t); [Console]::Out.Flush() }
 function Arr($x) { if ($null -eq $x) { ,@() } else { ,@($x) } }
 
 $r = [ordered]@{}
@@ -13,6 +15,7 @@ $bios= Get-CimInstance Win32_BIOS
 $bb  = Get-CimInstance Win32_BaseBoard
 $cpu = @(Get-CimInstance Win32_Processor)
 
+Step 'Windows и система'
 $r.os = [ordered]@{
   caption=$os.Caption; version=$os.Version; build=$os.BuildNumber; arch=$os.OSArchitecture
   displayVersion=(Reg 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' 'DisplayVersion')
@@ -28,11 +31,13 @@ $r.system = [ordered]@{
   boardVendor=$bb.Manufacturer; boardModel=$bb.Product
   isLaptop=[bool](Get-CimInstance Win32_Battery)
 }
+Step 'Процессор'
 $r.cpu = @($cpu | ForEach-Object { [ordered]@{
   name=$_.Name.Trim(); manufacturer=$_.Manufacturer; cores=$_.NumberOfCores; threads=$_.NumberOfLogicalProcessors
   maxClockMHz=$_.MaxClockSpeed; currentClockMHz=$_.CurrentClockSpeed; l2KB=$_.L2CacheSize; l3KB=$_.L3CacheSize
   socket=$_.SocketDesignation; virtualization=$_.VirtualizationFirmwareEnabled; arch=$_.Architecture; loadPct=$_.LoadPercentage } })
 
+Step 'Оперативная память'
 # --- RAM
 $mem = @(Get-CimInstance Win32_PhysicalMemory)
 $r.ram = [ordered]@{
@@ -44,6 +49,7 @@ $r.ram = [ordered]@{
     smbiosType=$_.SMBIOSMemoryType; formFactor=$_.FormFactor; voltageMV=$_.ConfiguredVoltage } })
 }
 
+Step 'Видеокарта'
 # --- GPU
 $gpus = @(Get-CimInstance Win32_VideoController)
 $vramMap = @{}
@@ -61,6 +67,7 @@ if ($nv) {
   $r.nvidiaSmi = @($q)
 }
 
+Step 'Накопители и SMART'
 # --- Диски
 $pd = @(Get-PhysicalDisk)
 $r.disks = @($pd | ForEach-Object {
@@ -74,6 +81,7 @@ $r.volumes = @(Get-Volume | Where-Object { $_.DriveLetter } | ForEach-Object { [
   letter=[string]$_.DriveLetter; label=$_.FileSystemLabel; fs=$_.FileSystem; sizeGB=[math]::Round($_.Size/1GB,1); freeGB=[math]::Round($_.SizeRemaining/1GB,1) } })
 $r.systemDrive = $env:SystemDrive
 
+Step 'Мониторы, сеть, батарея'
 # --- Экран / сеть / батарея
 $r.monitors = @(Get-CimInstance -Namespace root\wmi WmiMonitorID | ForEach-Object {
   [ordered]@{ name=(($_.UserFriendlyName | Where-Object {$_ -ne 0} | ForEach-Object {[char]$_}) -join ''); manufacturer=(($_.ManufacturerName | Where-Object {$_ -ne 0} | ForEach-Object {[char]$_}) -join ''); year=$_.YearOfManufacture } })
@@ -88,12 +96,14 @@ if ($bat) {
 }
 $r.onAC = ([System.Windows.Forms.SystemInformation]::PowerStatus.PowerLineStatus -eq 'Online')
 
+Step 'Драйверы и проблемные устройства'
 # --- Драйверы / проблемные устройства
 $r.problemDevices = @(Get-PnpDevice -PresentOnly | Where-Object { $_.Status -in 'Error','Degraded' } | Select-Object -First 40 | ForEach-Object {
   [ordered]@{ name=$_.FriendlyName; class=$_.Class; status=[string]$_.Status; problem=$_.Problem; instance=$_.InstanceId.Split('\')[0] } })
 $r.keyDrivers = @(Get-CimInstance Win32_PnPSignedDriver | Where-Object { $_.DeviceClass -in 'DISPLAY','NET','SYSTEM','MEDIA','BLUETOOTH','HDC','SCSIADAPTER' -and $_.DeviceName } |
   Select-Object -First 80 | ForEach-Object { [ordered]@{ device=$_.DeviceName; cls=$_.DeviceClass; vendor=$_.Manufacturer; version=$_.DriverVersion; date=$(if($_.DriverDate){$_.DriverDate.ToString('yyyy-MM-dd')}) } })
 
+Step 'Настройки Windows (питание, игры, защита)'
 # --- Настройки Windows, влияющие на скорость
 $pp = (powercfg /getactivescheme) 2>$null
 $plans = @((powercfg /list) 2>$null | Where-Object { $_ -match 'GUID' })
@@ -125,10 +135,12 @@ $r.settings = [ordered]@{
   secureBoot = $(try { Confirm-SecureBootUEFI } catch { $null })
   activation = $(try { (Get-CimInstance SoftwareLicensingProduct -Filter "PartialProductKey IS NOT NULL AND Name LIKE 'Windows%'" | Select-Object -First 1).LicenseStatus } catch { $null })
 }
+Step 'Службы'
 $svcNames = 'SysMain','WSearch','DiagTrack','WerSvc','wuauserv','BITS','TrustedInstaller','MpsSvc','Spooler'
 $r.services = @(Get-CimInstance Win32_Service | Where-Object { $svcNames -contains $_.Name } | ForEach-Object { [ordered]@{ name=$_.Name; state=$_.State; startMode=$_.StartMode } })
 $r.autoServicesNonMs = @(Get-CimInstance Win32_Service | Where-Object { $_.StartMode -eq 'Auto' -and $_.PathName -notmatch 'Windows\\|system32|SysWOW64|Microsoft' } | Select-Object -First 60 | ForEach-Object { $_.DisplayName }).Count
 
+Step 'Автозагрузка и процессы'
 # --- Автозагрузка и процессы
 $r.startup = @(Get-CimInstance Win32_StartupCommand | Select-Object -First 80 | ForEach-Object { [ordered]@{ name=$_.Name; command=$_.Command; location=$_.Location } })
 $procs = Get-Process | Where-Object { $_.ProcessName -ne 'Idle' }
@@ -138,6 +150,7 @@ $r.topProcesses = [ordered]@{
   count = @($procs).Count
 }
 # мгновенная загрузка по процессам (1 сек)
+Step 'Нагрузка по процессам (замер 1 с)'
 # счётчики через CIM (не зависят от языка Windows)
 try {
   $null = Get-CimInstance Win32_PerfFormattedData_PerfProc_Process; Start-Sleep -Seconds 1
@@ -149,4 +162,4 @@ try {
   $r.cpuPerf = [ordered]@{ performancePct=$pi.PercentProcessorPerformance; utilityPct=$pi.PercentProcessorUtility; timePct=$pi.PercentProcessorTime }
 } catch {}
 $r.collectedAt = (Get-Date).ToString('s')
-$r | ConvertTo-Json -Depth 6 -Compress
+"##JSON|" + ($r | ConvertTo-Json -Depth 6 -Compress)

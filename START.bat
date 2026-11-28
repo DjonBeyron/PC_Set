@@ -8,7 +8,7 @@ rem --- права администратора (нужны для датчик�
 net session >nul 2>&1
 if %errorlevel% neq 0 (
   echo Запрашиваю права администратора...
-  powershell -NoProfile -Command "Start-Process -FilePath '%~f0' -Verb RunAs -WorkingDirectory '%~dp0'"
+  powershell -NoProfile -WindowStyle Hidden -Command "Start-Process -FilePath '%~f0' -Verb RunAs -WorkingDirectory '%~dp0'"
   exit /b
 )
 
@@ -40,6 +40,9 @@ for %%F in ("%~dp0runtime\python\python*._pth") do (
 )
 
 :run
-"%PY%" -m pcset
-if %errorlevel%==77 goto :run
+rem запуск без окна консоли (pythonw), всё остальное — только в окне приложения
+set "PYW=%PY:python.exe=pythonw.exe%"
+if not exist "%PYW%" set "PYW=%PY%"
+start "" "%PYW%" -m pcset
 endlocal
+exit /b

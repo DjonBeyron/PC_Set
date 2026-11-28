@@ -26,22 +26,38 @@ def _linux_snapshot():
     }
 
 
-def collect():
+def collect(progress=None):
+    """progress(pct, label) — честный прогресс: этапы сообщает сам collect.ps1."""
+    import subprocess, threading, time
+    cb = progress or (lambda p, l: None)
     if not core.IS_WIN:
+        for i, l in enumerate(["Система", "Процессор", "Память", "Диски"]):
+            cb(i * 25, l); time.sleep(0.2)
         return _linux_snapshot()
     script = os.path.join(core.ROOT, "scripts", "collect.ps1")
-    rc, out, err = core.ps_file(script, timeout=240)
-    out = out.strip()
-    i = out.find("{")
-    if i < 0:
-        raise RuntimeError("collect.ps1 не вернул JSON (rc=%s): %s" % (rc, (err or out)[:500]))
-    data = json.loads(out[i:])
+    p = subprocess.Popen([core.powershell_exe(), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", script],
+                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=core.popen_flags())
+    errbuf = []
+    threading.Thread(target=lambda: errbuf.append(p.stderr.read().decode("utf-8", "replace")), daemon=True).start()
+    threading.Timer(300, lambda: p.poll() is None and p.kill()).start()
+    data = None
+    for raw in p.stdout:
+        line = raw.decode("utf-8", "replace").strip()
+        if line.startswith("##P|"):
+            _, pct, label = line.split("|", 2)
+            cb(int(pct), label)
+        elif line.startswith("##JSON|"):
+            data = json.loads(line[7:])
+    p.wait()
+    if data is None:
+        raise RuntimeError("collect.ps1 не вернул данные (код %s): %s" % (p.returncode, (errbuf[0] if errbuf else "")[:500]))
+    cb(100, "Готово")
     data["isAdmin"] = core.is_admin()
     return data
 
 
-def snapshot_and_save(note=""):
-    snap = collect()
+def snapshot_and_save(note="", progress=None):
+    snap = collect(progress)
     snap.setdefault("isAdmin", core.is_admin())
     sid = core.new_id("snap-")
     snap["id"] = sid

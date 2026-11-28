@@ -44,18 +44,38 @@ async function refreshState() {
 
 // ───────── Обзор ─────────
 const VIEWS = {};
+function bar(pct, label, ind) { return `<div class="progress ${ind ? "ind" : ""}"><i style="width:${ind ? 100 : pct}%"></i></div><div class="dim">${esc(label || "")}${ind ? "" : " — " + pct + "%"}</div>`; }
+function snapBar() { const j = S.snapshotJob || {}; if (j.state === "running") return `<div class="card"><b>Сбор данных о системе</b>${bar(j.pct || 0, j.label)}</div>`; if (j.state === "error") return `<div class="sev crit"><div>⛔</div><div><b>Сбор данных не удался</b><div class="d">${esc(j.error)}</div></div></div>`; return ""; }
+function reqCard() {
+  const rq = S.requirements || []; if (!rq.some(r => !r.ok)) return "";
+  const row = r => { const p = r.progress || {}; let st;
+    if (r.ok) st = '<span class="pill applied">установлено</span>';
+    else if (p.error) st = `<span class="pill failed">ошибка</span> <span class="dim">${esc(p.error)}</span>`;
+    else if (p.total) st = bar(Math.round(100 * p.got / p.total), "скачивание " + (p.got / 1048576).toFixed(1) + " / " + (p.total / 1048576).toFixed(1) + " МБ");
+    else if (p.msg !== undefined && !p.done) st = bar(0, "выполняется… (" + (p.msg || "прогресс недоступен") + ")", true);
+    else st = `<span class="pill">не установлено</span> <span class="dim">${esc(r.hint || (r.needAdmin && !S.admin ? "нужны права администратора" : ""))}</span>`;
+    return `<tr><td>${r.ok ? "✅" : "⬜"} <b>${esc(r.title)}</b></td><td style="width:55%">${st}</td></tr>`; };
+  return `<div class="card"><h3 style="margin-top:0">Для полной работы не хватает</h3><table>${rq.map(row).join("")}</table>
+    <div class="row" style="margin-top:10px"><button data-act="setupStart" ${S.setupRunning ? "disabled" : ""}>${S.setupRunning ? "Идёт установка…" : "⬇ Скачать и установить недостающее"}</button><span class="dim">Всё бесплатное, с GitHub. Окон не будет — прогресс виден здесь.</span></div></div>`;
+}
+async function tickOverview() {
+  if (tab !== "overview") return; const had = S.hasSnapshot; await refreshState();
+  const a = $("#snapHolder"), b = $("#reqHolder"); if (a) a.innerHTML = snapBar(); if (b) b.innerHTML = reqCard();
+  if (S.hasSnapshot !== had || (!had && S.snapshotJob.state === "done")) go("overview");
+}
 VIEWS.overview = async () => {
   await refreshState();
   const snap = await api.get("/api/snapshot"); const fnd = await api.get("/api/findings");
   const v = $("#view");
+  pollTimer = setInterval(tickOverview, 1000);
   if (!snap.os) {
-    v.innerHTML = `<div class="card"><h2>Первичный сбор данных…</h2><p class="dim">Идёт анализ системы (15–40 с).</p></div>`;
-    pollTimer = setInterval(async () => { await refreshState(); if (S.hasSnapshot) go("overview"); }, 3000); return;
+    v.innerHTML = `<h2>Первичный сбор данных</h2><div id="snapHolder">${snapBar() || '<div class="card dim">Запуск…</div>'}</div><div id="reqHolder">${reqCard()}</div>`; return;
   }
   const cpu = (snap.cpu || [])[0] || {}, gpus = snap.gpu || [];
   v.innerHTML = `
   <div class="row"><h2 style="margin:0;flex:1">${esc(snap.system.manufacturer)} ${esc(snap.system.model)}</h2>
     <button data-act="snapshot">⟳ Обновить снимок системы</button></div>
+  <div id="snapHolder">${snapBar()}</div><div id="reqHolder">${reqCard()}</div>
   <div class="tiles">
     <div class="tile"><div class="l">Процессор</div><div class="v" style="font-size:15px">${esc(cpu.name)}</div><div class="l">${cpu.cores} ядер / ${cpu.threads} потоков</div></div>
     <div class="tile"><div class="l">Память</div><div class="v">${fmt(snap.system.totalRamGB)} ГБ</div><div class="l">${(snap.ram.modules || []).length} планок, ${esc(((snap.ram.modules || [])[0] || {}).configuredMHz || "?")} МГц</div></div>
@@ -247,7 +267,8 @@ document.addEventListener("click", async ev => {
     if (a === "closeModal") return $("#modal").classList.add("hidden");
     if (a === "hw") return hwDetail(t.dataset.k);
     if (a === "elevate") { if (!confirm("Приложение перезапустится с правами администратора (запрос UAC).")) return; await api.post("/api/elevate"); toast("Перезапуск… откройте http://127.0.0.1:8765/ через несколько секунд", 15000); setTimeout(() => location.reload(), 6000); return; }
-    if (a === "snapshot") { await api.post("/api/snapshot", {}); toast("Сбор данных запущен…"); const w = setInterval(async () => { await refreshState(); if (S.snapshotJob.state !== "running") { clearInterval(w); if (tab === "overview") go("overview"); } }, 3000); return; }
+    if (a === "snapshot") { await api.post("/api/snapshot", {}); await refreshState(); const h = $("#snapHolder"); if (h) h.innerHTML = snapBar(); const w = setInterval(async () => { await refreshState(); if (S.snapshotJob.state !== "running") { clearInterval(w); if (tab === "overview") go("overview"); } }, 1000); return; }
+    if (a === "setupStart") { await api.post("/api/setup/start"); await refreshState(); const b = $("#reqHolder"); if (b) b.innerHTML = reqCard(); return; }
     if (a === "benchStart") { const suites = [...document.querySelectorAll(".suite:checked")].map(x => x.value); if (!suites.length) return toast("Выберите хотя бы один набор"); window._shown = null; await api.post("/api/bench/start", { suites, phase: $("#bPhase").value, label: $("#bLabel").value }); toast("Замер запущен. Не трогайте ПК и держите вкладку открытой."); return; }
     if (a === "benchCancel") return api.post("/api/bench/cancel");
     if (a === "showRun") { go("bench").then(() => showRun(t.dataset.id, "#bLast")); return; }
@@ -264,9 +285,13 @@ document.addEventListener("click", async ev => {
     if (a === "quit") { await api.post("/api/quit"); document.body.innerHTML = "<p style='padding:30px'>Приложение остановлено. Можно закрыть вкладку.</p>"; return; }
   } catch (e) { toast("Ошибка: " + e.message, 9000); }
 });
-$("#btnUpdate").onclick = async () => {
-  try { const r = await api.get("/api/update/check"); if (r.error) return toast("Проверка обновления: " + r.error, 8000);
+async function doUpdate() {
+  try { toast("Проверяю обновление…", 2500); const r = await api.get("/api/update/check"); if (r.error) return toast("Проверка обновления: " + r.error, 8000);
     if (!r.available) return toast(`Установлена актуальная версия ${r.current}`);
-    if (confirm(`Доступна версия ${r.remote} (у вас ${r.current}). Обновить и перезапустить? Ваши данные (data/) сохранятся.`)) { await api.post("/api/update/apply"); toast("Обновлено, перезапуск…", 15000); setTimeout(() => location.reload(), 7000); } } catch (e) { toast("Ошибка: " + e.message, 8000); }
-};
+    if (!confirm(`Доступна версия ${r.remote} (у вас ${r.current}). Обновить и перезапустить? Ваши данные (data/) сохранятся.`)) return;
+    await api.post("/api/update/apply"); document.body.insertAdjacentHTML("beforeend", '<div class="modal" id="updOv"><div class="modal-box wide"><h3>Обновление…</h3><div class="progress ind"><i style="width:100%"></i></div><div class="dim">Файлы загружены, приложение перезапускается.</div></div></div>');
+    const t0 = Date.now(); const w = setInterval(async () => { try { const s = await api.get("/api/state"); if (s.version !== r.current || Date.now() - t0 > 60000) { clearInterval(w); location.reload(); } } catch (e) { } }, 1500);
+  } catch (e) { toast("Ошибка: " + e.message, 8000); }
+}
+$("#btnUpdate").onclick = doUpdate; $("#ver").onclick = doUpdate; $("#ver").title = "Нажмите, чтобы проверить и установить обновление"; $("#ver").style.cursor = "pointer";
 (async () => { renderTabs(); await refreshState(); go("overview"); })();
