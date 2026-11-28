@@ -127,9 +127,9 @@
       const runs = await api.get("/api/runs"); const last = ph => (runs.filter(r => r.phase === ph).pop() || {}).id;
       const a = W.st.beforeRun || last("before"), b = W.st.afterRun || last("after");
       if (!a || !b) { $w("#wCmp").innerHTML = '<div class="sev warn"><div>⚠️</div><div>Нужны оба замера: «ДО» и «ПОСЛЕ». Вернитесь на нужный слайд.</div></div>'; return; }
-      const c = await api.get(`/api/compare?a=${a}&b=${b}`); const arrow = { better: "▲ лучше", worse: "▼ хуже", same: "≈" };
+      const c = await api.get(`/api/compare?a=${a}&b=${b}`); const warnP = c.protocolMismatch ? '<div class="sev warn"><div>⚠️</div><div><b>Замеры по разной методике</b> — монтажные/дисковые цифры несопоставимы; повторите замер «ДО».</div></div>' : ""; const arrow = { better: "▲ лучше", worse: "▼ хуже", same: "≈" };
       const rows = c.rows.filter(r => r.deltaPct != null).sort((x, y) => Math.abs(y.deltaPct) - Math.abs(x.deltaPct));
-      $w("#wCmp").innerHTML = `<div class="scorebox">${Object.entries(c.summary).map(([g, s]) => `<div class="tile"><div class="l">${esc(g)}</div><div class="v ${s.verdict}">${s.pct > 0 ? "+" : ""}${s.pct}%</div></div>`).join("")}</div>
+      $w("#wCmp").innerHTML = warnP + `<div class="scorebox">${Object.entries(c.summary).map(([g, s]) => `<div class="tile"><div class="l">${esc(g)}</div><div class="v ${s.verdict}">${s.pct > 0 ? "+" : ""}${s.pct}%</div></div>`).join("")}</div>
         <h3>Что изменилось сильнее всего</h3><table>${rows.slice(0, 12).map(r => `<tr><td>${esc(r.label)}</td><td class="n">${fmt(r.before)} → ${fmt(r.after)} ${esc(r.unit)}</td><td class="n ${r.verdict}">${r.deltaPct > 0 ? "+" : ""}${r.deltaPct}%</td><td class="${r.verdict}">${arrow[r.verdict]}</td></tr>`).join("")}</table>
         ${c.events.length ? `<h3>Между замерами</h3>${c.events.map(e => `<div class="sev info"><div>🛠</div><div><b>${esc(e.title)}</b></div></div>`).join("")}` : ""}
         <p class="dim">Разница меньше ±3% — шум измерения. Полная таблица — вкладка «История и сравнение».</p>`;

@@ -1,6 +1,6 @@
 """Выгрузка логов в GitHub одним коммитом (Git Data API). Режимы: «дополнить» (ничего не удаляем) и «заменить»."""
 import base64, json, os, urllib.request, urllib.error, time
-from . import core, redact, bench, analyzer, diag
+from . import core, redact, bench, analyzer, diag, sensors
 
 API = os.environ.get("PCSET_GH_API", "https://api.github.com")
 
@@ -56,6 +56,7 @@ def build_local_files():
         "system.json": snap,
         "findings.json": {"generatedAt": core.now_iso(), "findings": analyzer.analyze(dict(snap, onAC=core.power_status()["onAC"]), last) if snap else []},
         "history.json": core.load_history(),
+        "sensors_live.json": {"t": core.now_iso(), "summary": sensors.HUB.snapshot().get("summary"), "sensors": [[x["hw"], x["hwType"], x["type"], x["name"], x["value"], x.get("min"), x.get("max")] for x in ((sensors.HUB.snapshot().get("raw") or {}).get("sensors") or [])]},
         "meta.json": {"machineId": core.machine_id(), "label": s.get("machineLabel"), "appVersion": core.version(), "uploadedAt": core.now_iso(), "runs": len(runs)},
     }
     for r in runs:

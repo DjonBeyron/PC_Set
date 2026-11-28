@@ -10,6 +10,7 @@ SUITES = {
     "edit":    {"label": "Монтаж: ffmpeg (декод/эффекты/экспорт/HW-энкодеры)", "stages": ["ff-decode", "ff-effects", "ff-x264", "ff-x264-4k", "ff-hw"]},
     "game":    {"label": "Игры: симуляция кадра CPU + 3D-сцена GPU (WebGL)", "stages": ["game", "gpu"]},
 }
+PROTOCOL = 2   # версия методики замера: 2 = ffmpeg с высоким приоритетом, диск с очередью 8, остывание между этапами
 DEFAULT_SUITES = ["cpu", "mem", "disk", "latency", "edit", "game"]
 
 JOB = {"state": "idle"}  # idle|running|done|error|cancelled
@@ -200,11 +201,12 @@ def _log(msg):
 def _run(suites, label, phase, note):
     s = core.settings()
     run = {"id": core.new_id("run-"), "ts": core.now_iso(), "label": label, "phase": phase, "note": note, "machineId": core.machine_id(),
-           "appVersion": core.version(), "suites": suites, "results": {}, "stages": {}, "errors": {}}
+           "appVersion": core.version(), "protocol": PROTOCOL, "suites": suites, "results": {}, "stages": {}, "errors": {}, "sensorDump": {}}
     stages = [st for su in suites for st in SUITES[su]["stages"]]
     try:
         exe, h = build_exe()
         run["pcbenchBuild"] = h
+        _fresh_snapshot()
         env = {"isAdmin": core.is_admin(), "onAC": core.power_status()["onAC"]}
         snap = core.read_json(os.path.join(core.DATA, "latest_snapshot.json")) or {}
         env["powerPlan"] = (snap.get("settings") or {}).get("activePowerPlan")
@@ -242,6 +244,8 @@ def _run(suites, label, phase, note):
                 run["errors"][st] = str(e)
                 _log("✖ %s: %s" % (st, e))
             finally:
+                if st in ("cpu-mt", "gpu", "ff-x264"):  # полный срез датчиков в «горячем» состоянии — для разбора железа
+                    run["sensorDump"][st] = [[x["hw"], x["type"], x["name"], x["value"]] for x in ((sensors.HUB.latest_raw or {}).get("sensors") or [])]
                 samples = sensors.HUB.record_stop()
                 run["stages"][st] = {"seconds": round(time.time() - t0, 1), "sensors": sensors.stage_summary(samples)}
         JOB.update({"progress": 100, "stage": "done"})
@@ -259,6 +263,20 @@ def _run(suites, label, phase, note):
             JOB.update({"state": "error", "error": str(e)}); _log("Ошибка: " + str(e))
     except Exception as e:
         JOB.update({"state": "error", "error": "%s: %s" % (type(e).__name__, e)}); _log("Ошибка: %s" % e)
+
+
+def _fresh_snapshot(max_age=600):
+    """Перед замером снимок системы не старше 10 минут (питание, процессы, настройки должны соответствовать замеру)."""
+    from . import collector
+    snap = core.read_json(os.path.join(core.DATA, "latest_snapshot.json")) or {}
+    try:
+        age = time.time() - time.mktime(time.strptime(snap.get("collectedAt", ""), "%Y-%m-%dT%H:%M:%S"))
+    except Exception:
+        age = 1e9
+    if age > max_age:
+        JOB["stage"] = "снимок системы"
+        _log("Обновляю снимок системы (был устаревшим)…")
+        collector.snapshot_and_save("перед замером")
 
 
 def _cooldown(limit=45, target=72):

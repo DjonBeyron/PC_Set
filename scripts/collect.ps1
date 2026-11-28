@@ -3,7 +3,7 @@ $ErrorActionPreference = 'SilentlyContinue'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 function Try-Run($sb) { try { & $sb } catch { $null } }
 function Reg($path, $name) { try { (Get-ItemProperty -Path $path -Name $name -ErrorAction Stop).$name } catch { $null } }
-$script:total = 11; $script:i = 0
+$script:total = 12; $script:i = 0
 function Step($t) { $script:i++; Write-Output ("##P|{0}|{1}" -f [int](100 * ($script:i - 1) / $script:total), $t); [Console]::Out.Flush() }
 function Arr($x) { if ($null -eq $x) { ,@() } else { ,@($x) } }
 
@@ -161,5 +161,19 @@ try {
   $pi = Get-CimInstance Win32_PerfFormattedData_Counters_ProcessorInformation -Filter "Name='_Total'"
   $r.cpuPerf = [ordered]@{ performancePct=$pi.PercentProcessorPerformance; utilityPct=$pi.PercentProcessorUtility; timePct=$pi.PercentProcessorTime }
 } catch {}
+Step 'Питание, установленное ПО, экран, термозоны'
+function PQ($sub, $set) { try { $q = powercfg /query SCHEME_CURRENT $sub $set | Out-String; $h = @([regex]::Matches($q, '0x[0-9a-fA-F]{8}') | ForEach-Object { [Convert]::ToInt32($_.Value, 16) }); if ($h.Count -ge 2) { [ordered]@{ ac = $h[$h.Count - 2]; dc = $h[$h.Count - 1] } } } catch { $null } }
+$r.powerSettings = [ordered]@{
+  overlayAc = (Reg 'HKLM:\SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes' 'ActiveOverlayAcPowerScheme')
+  overlayDc = (Reg 'HKLM:\SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes' 'ActiveOverlayDcPowerScheme')
+  boostMode = (PQ 'SUB_PROCESSOR' 'PERFBOOSTMODE'); epp = (PQ 'SUB_PROCESSOR' 'PERFEPP'); maxState = (PQ 'SUB_PROCESSOR' 'PROCTHROTTLEMAX')
+  minState = (PQ 'SUB_PROCESSOR' 'PROCTHROTTLEMIN'); coolingPolicy = (PQ 'SUB_PROCESSOR' 'SYSCOOLPOL'); aspm = (PQ 'SUB_PCIEXPRESS' 'ASPM')
+}
+$r.installedApps = @(Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*','HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
+  Where-Object { $_.DisplayName } | ForEach-Object { ("$($_.DisplayName) $($_.DisplayVersion)").Trim() } | Sort-Object -Unique)
+$r.defenderExclusionPaths = @((Get-MpPreference).ExclusionPath | Where-Object { $_ })
+$r.screens = @([System.Windows.Forms.Screen]::AllScreens | ForEach-Object { [ordered]@{ primary = $_.Primary; width = $_.Bounds.Width; height = $_.Bounds.Height; bpp = $_.BitsPerPixel } })
+$r.thermalZones = @(Get-CimInstance Win32_PerfFormattedData_Counters_ThermalZoneInformation | ForEach-Object { [ordered]@{ name = $_.Name; tempC = [math]::Round($_.Temperature - 273.15, 1); passiveLimitPct = $_.PercentPassiveLimit; throttleReasons = $_.ThrottleReasons } })
+try { $pi2 = Get-CimInstance Win32_PerfFormattedData_Counters_ProcessorInformation -Filter "Name='_Total'"; $r.cpuPerf.performanceLimitPct = $pi2.PercentPerformanceLimit; $r.cpuPerf.frequencyMHz = $pi2.ProcessorFrequency } catch {}
 $r.collectedAt = (Get-Date).ToString('s')
 "##JSON|" + ($r | ConvertTo-Json -Depth 6 -Compress)

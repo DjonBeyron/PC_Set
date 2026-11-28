@@ -22,7 +22,7 @@ def summarize(sample):
                 cpu_temps.append(v)
             elif t == "Temperature" and not cpu_temps:
                 m.setdefault("_cpuTempAny", []).append(v)
-            if t == "Clock" and n.startswith("Core") and "Effective" not in n:
+            if t == "Clock" and "Core" in n and "Effective" not in n and "Bus" not in n:
                 cpu_clocks.append(v)
             if t == "Power" and "Package" in n:
                 m["cpuPowerW"] = v
@@ -46,7 +46,17 @@ def summarize(sample):
         m["cpuClockMHz"] = round(sum(cpu_clocks) / len(cpu_clocks))
         m["cpuClockMaxMHz"] = round(max(cpu_clocks))
     m.update(gpu)
+    fans = [s["value"] for s in sens if s["type"] == "Fan"]
+    if fans:
+        m["fanRpm"] = max(fans)
+    thermal = sample.get("thermal") or []
+    if thermal:
+        m["thermalPassiveLimit"] = max((z.get("passiveLimit") or 0) for z in thermal)
     perf = sample.get("perf") or {}
+    if perf.get("freqMHz"):
+        m["cpuFreqMHz"] = perf["freqMHz"]
+    if perf.get("limitPct") is not None:
+        m["cpuPerfLimitPct"] = perf["limitPct"]
     if perf:
         m["cpuPerfPct"] = perf.get("performancePct")
         if "cpuLoad" not in m:
@@ -164,7 +174,7 @@ def stage_summary(samples):
     """Агрегаты по стадии бенчмарка + прореженный таймлайн (<=120 точек)."""
     if not samples:
         return {"samples": 0}
-    keys = ["cpuTempC", "cpuClockMHz", "cpuPowerW", "cpuLoad", "cpuPerfPct", "gpuTempC", "gpuClockMHz", "gpuPowerW", "gpuLoad"]
+    keys = ["cpuTempC", "cpuClockMHz", "cpuFreqMHz", "cpuPowerW", "cpuLoad", "cpuPerfPct", "cpuPerfLimitPct", "fanRpm", "thermalPassiveLimit", "gpuTempC", "gpuClockMHz", "gpuPowerW", "gpuLoad"]
     agg = {}
     for k in keys:
         vals = [s[k] for s in samples if isinstance(s.get(k), (int, float))]

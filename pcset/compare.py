@@ -99,10 +99,11 @@ def compare(a, b):
                 grp_ratios.setdefault(grp, []).append(math.log(ratio))
         rows.append(row)
     summary = {}
+    proto_mismatch = (a.get("protocol") or 1) != (b.get("protocol") or 1)
     for g, l in grp_ratios.items():
         pct = (math.exp(sum(l) / len(l)) - 1) * 100
         summary[g] = {"pct": round(pct, 1), "verdict": "same" if abs(pct) < NEUTRAL_PCT else ("better" if pct > 0 else "worse")}
-    return {"rows": rows, "summary": summary}
+    return {"rows": rows, "summary": summary, "protocolMismatch": proto_mismatch}
 
 
 def snapshot_diff(a, b):
