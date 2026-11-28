@@ -1,0 +1,11 @@
+{
+ "id": "eng-overlay-better",
+ "title": "Режим питания Windows «Better performance»",
+ "risk": "low",
+ "requiresAdmin": true,
+ "reboot": false,
+ "description": "Включает режим питания Windows «Better performance» (промежуточный между «Сбалансированным» и «Best performance»). Прежний режим сохраняется и возвращается откатом.",
+ "apply": "apply.ps1",
+ "undo": "undo.ps1",
+ "verify": "verify.ps1"
+}

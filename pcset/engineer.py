@@ -147,7 +147,9 @@ def tweak_undo(fid, scenario, slog, snapshots=False):
         return False
     after, det = _state_of(fid)
     ok = e.get("status") == "reverted" and e.get("verified") is not False and after == "ВЫКЛ"
-    slog.append({"scenario": scenario, "tweak": fid, "title": title, "action": "undo", "before": before, "after": after, "scriptOk": e.get("status") == "reverted", "verified": ok, "detail": (det or "").replace("\n", " | ")[:300]})
+    vstep = next((s_["detail"] for s_ in (e.get("steps") or []) if "проверка" in s_["name"]), None)   # результат проверки именно ОТКАТА
+    slog.append({"scenario": scenario, "tweak": fid, "title": title, "action": "undo", "before": before, "after": after, "scriptOk": e.get("status") == "reverted", "verified": ok,
+                 "detail": (vstep or det or "").replace("\n", " | ")[:300]})
     if ok:
         _active_set([a for a in active_list() if a["id"] != fid])
     log("%s откат %s: состояние после — %s" % ("✔" if ok else "✖", title, after))

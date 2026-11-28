@@ -1,14 +1,22 @@
-﻿$ErrorActionPreference = 'Stop'
-$bk  = $env:PCSET_BACKUP_DIR
-$key = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes'
-$ac = (Get-ItemProperty $key -Name ActiveOverlayAcPowerScheme -ErrorAction SilentlyContinue).ActiveOverlayAcPowerScheme
-$dc = (Get-ItemProperty $key -Name ActiveOverlayDcPowerScheme -ErrorAction SilentlyContinue).ActiveOverlayDcPowerScheme
-[pscustomobject]@{ ac = $ac; dc = $dc } | ConvertTo-Json | Set-Content -Path (Join-Path $bk 'overlay.json') -Encoding UTF8
-Write-Output "Прежний режим питания: AC=[$ac] DC=[$dc]"
-$best = 'ded574b5-45a0-4f42-8737-46345c09c238'
-powercfg /overlaysetscheme $best
-Start-Sleep -Seconds 1
-$now = (Get-ItemProperty $key -Name ActiveOverlayAcPowerScheme -ErrorAction SilentlyContinue).ActiveOverlayAcPowerScheme
-Write-Output "Режим питания сейчас: AC=[$now]"
-if ($now -ne $best) { Write-Output 'Windows не принял режим (на этом ноутбуке он может быть недоступен).'; exit 1 }
-Write-Output 'OK: Best performance'
+﻿[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+Add-Type -TypeDefinition @'
+using System; using System.Runtime.InteropServices;
+public static class PcsetPower {
+  [DllImport("powrprof.dll")] public static extern uint PowerSetActiveOverlayScheme(Guid g);
+  [DllImport("powrprof.dll")] public static extern uint PowerGetActualOverlayScheme(out Guid g);
+}
+'@
+function Get-Overlay { $g = [Guid]::Empty; $r = [PcsetPower]::PowerGetActualOverlayScheme([ref]$g); if ($r -eq 0) { return $g.ToString() } else { return $null } }
+function Set-Overlay([string]$id) { $r = [PcsetPower]::PowerSetActiveOverlayScheme([Guid]$id); Start-Sleep -Milliseconds 600; return $r }
+function Get-Scheme { $o = (powercfg /getactivescheme) | Out-String; if ($o -match '([0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12})') { return $Matches[1].ToLower() } else { return $null } }
+$zero = '00000000-0000-0000-0000-000000000000'
+$balanced = '381b4222-f694-41f0-9685-ff5bb260df2e'
+$before = Get-Overlay
+$scheme = Get-Scheme
+[pscustomobject]@{ overlay = $before; scheme = $scheme } | ConvertTo-Json | Set-Content -Path (Join-Path $env:PCSET_BACKUP_DIR 'saved.json') -Encoding UTF8
+Write-Output "Было: режим питания [$before], схема [$scheme]"
+$r = Set-Overlay 'ded574b5-45a0-4f42-8737-46345c09c238'
+Write-Output "Установка режима Best performance: код возврата $r"
+$now = Get-Overlay
+Write-Output "Стало: режим питания [$now]"
+if ($r -ne 0) { exit 1 }
