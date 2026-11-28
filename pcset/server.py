@@ -25,7 +25,7 @@ def api_get(path, q):
     if path == "/api/state":
         return {"version": core.version(), "admin": core.is_admin(), "windows": core.IS_WIN, "machineId": core.machine_id(), "slug": core.machine_slug(),
                 "settings": core.public_settings(), "components": components.status(), "snapshotJob": _snap_job, "bench": bench.status(),
-                "hasSnapshot": bool(collector.latest()), "suites": {k: v["label"] for k, v in bench.SUITES.items()}, "defaultSuites": bench.DEFAULT_SUITES,
+                "hasSnapshot": bool(collector.latest()), "power": core.power_status(), "suites": {k: v["label"] for k, v in bench.SUITES.items()}, "defaultSuites": bench.DEFAULT_SUITES,
                 "csc": bool(bench.find_csc()), "requirements": components.requirements(), "setupRunning": components.SETUP["running"]}
     if path == "/api/snapshot":
         return collector.latest() or {}
@@ -33,6 +33,8 @@ def api_get(path, q):
         snap = collector.latest() or {}
         runs = bench.list_runs()
         last = bench.get_run(runs[-1]["id"]) if runs else None
+        if snap:
+            snap = dict(snap, onAC=core.power_status()["onAC"])  # живое питание, а не из старого снимка
         return analyzer.analyze(snap, last) if snap else []
     if path == "/api/sensors":
         return sensors.HUB.snapshot()

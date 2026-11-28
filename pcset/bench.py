@@ -204,10 +204,9 @@ def _run(suites, label, phase, note):
     try:
         exe, h = build_exe()
         run["pcbenchBuild"] = h
-        env = {"isAdmin": core.is_admin(), "onAC": (sensors.HUB.latest_raw or {}).get("onAC")}
+        env = {"isAdmin": core.is_admin(), "onAC": core.power_status()["onAC"]}
         snap = core.read_json(os.path.join(core.DATA, "latest_snapshot.json")) or {}
         env["powerPlan"] = (snap.get("settings") or {}).get("activePowerPlan")
-        env["onAC"] = snap.get("onAC", env["onAC"])
         env["snapshotId"] = snap.get("id")
         run["env"] = env
         ffmpeg, src = None, None

@@ -43,7 +43,7 @@ def build_local_files():
     last = runs[-1] if runs else None
     files = {
         "system.json": snap,
-        "findings.json": {"generatedAt": core.now_iso(), "findings": analyzer.analyze(snap, last) if snap else []},
+        "findings.json": {"generatedAt": core.now_iso(), "findings": analyzer.analyze(dict(snap, onAC=core.power_status()["onAC"]), last) if snap else []},
         "history.json": core.load_history(),
         "meta.json": {"machineId": core.machine_id(), "label": s.get("machineLabel"), "appVersion": core.version(), "uploadedAt": core.now_iso(), "runs": len(runs)},
     }

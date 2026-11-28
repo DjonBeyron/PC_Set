@@ -61,7 +61,8 @@ function reqCard() {
 async function tickOverview() {
   if (tab !== "overview") return; const had = S.hasSnapshot; await refreshState();
   const a = $("#snapHolder"), b = $("#reqHolder"); if (a) a.innerHTML = snapBar(); if (b) b.innerHTML = reqCard();
-  if (S.hasSnapshot !== had || (!had && S.snapshotJob.state === "done")) go("overview");
+  if (S.hasSnapshot !== had || (!had && S.snapshotJob.state === "done")) return go("overview");
+  const f = $("#findHolder"); if (f && (tickOverview.n = (tickOverview.n || 0) + 1) % 3 === 0) { const fnd = await api.get("/api/findings"); f.innerHTML = findHtml(fnd); }
 }
 VIEWS.overview = async () => {
   await refreshState();
@@ -84,9 +85,10 @@ VIEWS.overview = async () => {
     <div class="tile"><div class="l">Схема питания</div><div class="v" style="font-size:14px">${esc(((snap.settings || {}).activePowerPlan || "").replace(/.*\(|\).*/g, "") || "?")}</div></div>
   </div>
   <h3>Найденные проблемы и замечания (${fnd.length})</h3>
-  ${fnd.length ? fnd.map(f => `<div class="sev ${f.severity}"><div>${sevIcon[f.severity] || ""}</div><div><b>${esc(f.title)}</b><div class="d">${esc(f.detail)}</div>${f.fix ? `<div class="d">Есть готовое исправление: <a href="#" data-act="tab" data-k="fixes">${esc(f.fix)}</a></div>` : ""}</div></div>`).join("") : '<div class="card dim">Явных проблем по снимку не найдено. Запустите бенчмарк — он выявляет троттлинг и просадки.</div>'}
-  <p class="dim">Снимок: ${esc(snap.collectedAt)}. Выводы строятся автоматически по правилам; полный разбор — после загрузки логов в репозиторий.</p>`;
+  <div id="findHolder">${findHtml(fnd)}</div>
+  <p class="dim">Снимок: ${esc(snap.collectedAt)}. Выводы пересчитываются автоматически (питание — в реальном времени); полный разбор — после загрузки логов в репозиторий.</p>`;
 };
+function findHtml(fnd) { return `${fnd.length ? fnd.map(f => `<div class="sev ${f.severity}"><div>${sevIcon[f.severity] || ""}</div><div><b>${esc(f.title)}</b><div class="d">${esc(f.detail)}</div>${f.fix ? `<div class="d">Есть готовое исправление: <a href="#" data-act="tab" data-k="fixes">${esc(f.fix)}</a></div>` : ""}</div></div>`).join("") : '<div class="card dim">Явных проблем по снимку не найдено. Запустите бенчмарк — он выявляет троттлинг и просадки.</div>'}`; }
 
 // ───────── Железо ─────────
 function kv(obj, depth = 0) {

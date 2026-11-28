@@ -118,6 +118,26 @@ def is_admin():
         return False
 
 
+def power_status():
+    """Живое состояние питания: {'onAC': True/False/None, 'batteryPct': int|None}. Windows API, без PowerShell."""
+    if not IS_WIN:
+        return {"onAC": None, "batteryPct": None}
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        class SPS(ctypes.Structure):
+            _fields_ = [("ACLineStatus", ctypes.c_ubyte), ("BatteryFlag", ctypes.c_ubyte), ("BatteryLifePercent", ctypes.c_ubyte), ("SystemStatusFlag", ctypes.c_ubyte),
+                        ("BatteryLifeTime", wintypes.DWORD), ("BatteryFullLifeTime", wintypes.DWORD)]
+        s = SPS()
+        ctypes.windll.kernel32.GetSystemPowerStatus(ctypes.byref(s))
+        ac = {0: False, 1: True}.get(s.ACLineStatus)
+        pct = s.BatteryLifePercent if s.BatteryLifePercent <= 100 else None
+        return {"onAC": ac, "batteryPct": pct, "noBattery": bool(s.BatteryFlag & 128)}
+    except Exception:
+        return {"onAC": None, "batteryPct": None}
+
+
 def pyw():
     """Интерпретатор без консольного окна (pythonw.exe), если есть."""
     d, n = os.path.split(sys.executable)
