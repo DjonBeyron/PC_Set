@@ -25,7 +25,7 @@ def api_get(path, q):
     if path == "/api/state":
         return {"version": core.version(), "bootVersion": core.boot_version(), "root": core.ROOT, "pid": os.getpid(), "admin": core.is_admin(), "windows": core.IS_WIN, "machineId": core.machine_id(), "slug": core.machine_slug(),
                 "settings": core.public_settings(), "components": components.status(), "snapshotJob": _snap_job, "bench": bench.status(),
-                "hasSnapshot": bool(collector.latest()), "power": core.power_status(), "suites": {k: v["label"] for k, v in bench.SUITES.items()}, "defaultSuites": bench.DEFAULT_SUITES,
+                "hasSnapshot": bool(collector.latest()), "baselineId": (compare.load_baseline() or {}).get("first"), "power": core.power_status(), "suites": {k: v["label"] for k, v in bench.SUITES.items()}, "defaultSuites": bench.DEFAULT_SUITES,
                 "csc": bool(bench.find_csc()), "requirements": components.requirements(), "setupRunning": components.SETUP["running"]}
     if path == "/api/snapshot":
         return collector.latest() or {}
@@ -56,6 +56,14 @@ def api_get(path, q):
         res["b"] = {k: b.get(k) for k in ("id", "ts", "label", "phase")}
         res["events"] = [e for e in core.load_history()["events"] if a["ts"] <= e["ts"] <= b["ts"] and e["type"] in ("fix_applied", "fix_undone", "comment")]
         return res
+    if path == "/api/report3":
+        runs = [bench.get_run(r["id"]) for r in bench.list_runs()]
+        rep = compare.report3([r for r in runs if r])
+        if rep.get("latest") and not rep.get("diagnosis"):   # старые замеры без вывода — считаем на лету
+            lr = next(r for r in runs if r and r["id"] == rep["latest"]["id"])
+            rep["diagnosis"] = analyzer.diagnose(collector.latest() or {}, lr)
+        rep["baseline"] = compare.load_baseline()
+        return rep
     if path == "/api/history":
         return core.load_history()
     if path == "/api/fixes":
@@ -83,6 +91,8 @@ def api_post(path, body):
     if path == "/api/bench/start":
         bench.start(body.get("suites") or bench.DEFAULT_SUITES, body.get("label", ""), body.get("phase", "other"), body.get("note", ""))
         return {"ok": True}
+    if path == "/api/baseline/set":
+        return compare.set_baseline(body["id"])
     if path == "/api/bench/cancel":
         bench.cancel()
         return {"ok": True}

@@ -3,6 +3,7 @@ import io, json, os, time, shutil, urllib.request, zipfile, base64
 from . import core, sync
 
 FALLBACK_BRANCH = "claude/gifted-allen-enz9ef"  # пока main не создан/не влит
+MIRROR = ("pcset", "ui", "scripts", "bench")   # fixes/ не зеркалим: старые паки нужны для отката уже применённого
 SKIP = {"data", "runtime", ".git", "reports", "__pycache__"}
 
 
@@ -96,6 +97,20 @@ def apply_update():
         with open(dest, "wb") as f:
             f.write(z.read(name))
         n += 1
+    mirrored = 0
+    keep = {n[len(top):] for n in names if not n.endswith("/")}
+    for d in MIRROR:
+        base = os.path.join(core.ROOT, d)
+        for root, dirs, files in os.walk(base):
+            dirs[:] = [x for x in dirs if x != "__pycache__"]
+            for fn in files:
+                rel = os.path.relpath(os.path.join(root, fn), core.ROOT).replace(os.sep, "/")
+                if rel not in keep:
+                    try:
+                        os.remove(os.path.join(root, fn)); mirrored += 1
+                        core.log("обновление: удалён устаревший файл " + rel)
+                    except Exception:
+                        pass
     new = core.version()
     try:
         vz = json.loads(z.read(top + "version.json").decode("utf-8-sig"))["version"]

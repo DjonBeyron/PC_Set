@@ -56,12 +56,23 @@ def read_json(path, default=None):
         return default
 
 
+_WLOCK = threading.Lock()
+
+
 def write_json(path, obj):
+    """Атомарная запись: уникальный временный файл + блокировка (параллельные записи одного файла не конфликтуют)."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(obj, f, ensure_ascii=False, indent=1)
-    os.replace(tmp, path)
+    with _WLOCK:
+        tmp = "%s.%s.tmp" % (path, uuid.uuid4().hex[:6])
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(obj, f, ensure_ascii=False, indent=1)
+        for i in range(8):
+            try:
+                os.replace(tmp, path)
+                return
+            except PermissionError:
+                time.sleep(0.15)
+        os.replace(tmp, path)
 
 
 DEFAULT_SETTINGS = {
@@ -232,6 +243,23 @@ def popen_flags():
     return 0x08000000 if IS_WIN else 0  # CREATE_NO_WINDOW
 
 
+def _dec(b):
+    """Вывод процесса: UTF-8, иначе кодовая страница консоли (OEM) — иначе русский текст превращается в «????»."""
+    if not b:
+        return ""
+    try:
+        return b.decode("utf-8")
+    except UnicodeDecodeError:
+        pass
+    if IS_WIN:
+        try:
+            import ctypes
+            return b.decode("cp%d" % ctypes.windll.kernel32.GetOEMCP(), "replace")
+        except Exception:
+            pass
+    return b.decode("utf-8", "replace")
+
+
 def run(cmd, timeout=120, cwd=None, env=None):
     """Запуск процесса -> (returncode, stdout, stderr). Текст в UTF-8."""
     e = dict(os.environ)
@@ -239,8 +267,7 @@ def run(cmd, timeout=120, cwd=None, env=None):
         e.update(env)
     try:
         p = subprocess.run(cmd, capture_output=True, timeout=timeout, cwd=cwd, env=e, creationflags=popen_flags())
-        dec = lambda b: b.decode("utf-8", "replace") if b else ""
-        return p.returncode, dec(p.stdout), dec(p.stderr)
+        return p.returncode, _dec(p.stdout), _dec(p.stderr)
     except subprocess.TimeoutExpired as ex:
         return -9, (ex.stdout or b"").decode("utf-8", "replace"), "timeout"
     except Exception as ex:

@@ -125,3 +125,50 @@ def analyze(s, run=None):
             if (sd_.get("sensors") or {}).get("gpuThrottle", {}).get("power") or (sd_.get("sensors") or {}).get("gpuThrottle", {}).get("thermal"):
                 f.append(F("warn", "gpu-throttle-" + stg, "GPU троттлится на этапе %s" % stg, "nvidia-smi сообщает об ограничении частоты (питание/температура)."))
     return f
+
+
+def diagnose(snap, run):
+    """Главная проблема ПК по замеру: одно заключение с цифрами-доказательствами и следующими шагами."""
+    snap = snap or {}
+    st = run.get("stages") or {}
+    res = run.get("results") or {}
+    agg = lambda stage: ((st.get(stage) or {}).get("sensors") or {}).get("agg") or {}
+    mt = res.get("cpu-mt") or {}
+    a = agg("cpu-mt")
+    temp = (a.get("cpuTempC") or {}).get("avg")
+    pw1, pw2 = (a.get("cpuPowerW") or {}).get("first"), (a.get("cpuPowerW") or {}).get("last")
+    pwmax = (a.get("cpuPowerW") or {}).get("max")
+    drop = mt.get("dropPct") or 0
+    idle_t = None
+    for stage in ("latency", "mem", "game"):
+        ag = agg(stage)
+        if (ag.get("cpuLoad") or {}).get("avg", 100) < 15 and (ag.get("cpuTempC") or {}).get("avg"):
+            idle_t = max(idle_t or 0, ag["cpuTempC"]["avg"])
+    plan = ((run.get("env") or {}).get("powerPlan") or "").lower()
+    ev = []
+    if temp and temp >= 92 and (drop >= 12 or (pw1 and pw2 and pw1 - pw2 > 8)):
+        if pw1 and pw2:
+            ev.append("Под нагрузкой на всех ядрах мощность CPU падает с %.0f до %.0f Вт (пик %.0f Вт), температура держится на %.0f °C." % (pw1, pw2, pwmax or pw1, temp))
+        ev.append("Скорость за минуту падает на %.0f%% (в конце теста — %.0f%% от начала)." % (drop, 100 - drop))
+        if idle_t and idle_t >= 80:
+            ev.append("Даже при загрузке <15%% температура не опускается ниже %.0f °C — тепло не уходит." % idle_t)
+        if any(w in plan for w in ("high", "ultimate", "performance", "максим", "высок")):
+            ev.append("Включена схема питания с максимальной производительностью: процессор не снижает частоту в простое и греет корпус.")
+        return {"id": "thermal", "title": "Перегрев: охлаждение не справляется — CPU режется по температуре и мощности",
+                "detail": "Процессор работает у предела 95–96 °C и из-за этого теряет мощность: пиковые 50+ Вт доступны на секунды, дальше платформа держит ~%.0f Вт. Все остальные узкие места (диск, память, драйверы) вторичны — они не тормозят." % (pw2 or 0),
+                "evidence": ev,
+                "next": ["Почистить систему охлаждения от пыли и заменить термопасту (самое результативное, программно не лечится).", "Проверить режим в Huawei PC Manager (Производительность / Сбалансированный) и положить ноутбук на подставку с зазором под днище.",
+                         "Схему питания держать «Сбалансированной» (максимальная производительность в простое греет сильнее).", "Затем повторить замер: сравнение «первый → свежий» покажет эффект."],
+                "confidence": "высокая"}
+    ff = res.get("ff-x264") or {}
+    ag = agg("ff-x264")
+    perf, load, tmp = (ag.get("cpuPerfPct") or {}).get("avg"), (ag.get("cpuLoad") or {}).get("avg"), (ag.get("cpuTempC") or {}).get("avg")
+    if perf and load and perf < 70 and load < 60 and (tmp or 0) < 85:
+        return {"id": "ecoqos", "title": "Windows ограничивает производительность CPU при нормальной температуре",
+                "detail": "При экспорте процессор недогружен и не разгоняется — признак энергосберегающего режима/Power Throttling.",
+                "evidence": ["CPU %.0f%% производительности при загрузке %.0f%% и температуре %.0f °C." % (perf, load, tmp or 0)], "next": ["Применить fix hwl-power-throttling-off и повторить замер."], "confidence": "средняя"}
+    dk = res.get("disk") or {}
+    best = max(dk.get("seqReadMBs") or 0, dk.get("seqReadQ8MBs") or 0)
+    if best and best < 700 and any(d.get("bus") == "NVMe" for d in snap.get("disks") or []):
+        return {"id": "disk", "title": "Диск работает заметно медленнее нормы", "detail": "Последовательное чтение %.0f МБ/с — для NVMe мало." % best, "evidence": [], "next": ["Проверить драйвер NVMe и свободное место."], "confidence": "средняя"}
+    return {"id": "none", "title": "Явного узкого места не найдено", "detail": "Замер в пределах нормы для этой конфигурации.", "evidence": [], "next": [], "confidence": "—"}

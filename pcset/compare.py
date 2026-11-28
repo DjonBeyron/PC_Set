@@ -52,6 +52,7 @@ METRICS = [
     ("gpu_temp_max", "Нагрев", "GPU макс. температура", "°C", False, lambda r: _g(r, "stages", "gpu", "sensors", "agg", "gpuTempC", "max")),
 ]
 META = {m[0]: m for m in METRICS}
+NO_GROUP = {"cpu_mt_drop", "lat_max", "lat_1ms", "gm_stut", "disk_4k_w"}  # шумные/счётные метрики не входят в групповой итог (в таблице остаются)
 NEUTRAL_PCT = 3.0  # разброс замера от запуска к запуску
 
 
@@ -72,7 +73,7 @@ def group_scores(flat):
     groups = {}
     for key, v in flat.items():
         _, grp, _, _, hib, _ = META[key]
-        if hib and v > 0:
+        if hib and v > 0 and key not in NO_GROUP:
             groups.setdefault(grp, []).append(math.log(v))
     return {g: round(math.exp(sum(l) / len(l)), 1) for g, l in groups.items() if g not in ("Нагрев",)}
 
@@ -94,7 +95,7 @@ def compare(a, b):
             better = pct if hib else -pct
             row["deltaPct"] = round(pct, 1)
             row["verdict"] = "same" if abs(pct) < NEUTRAL_PCT else ("better" if better > 0 else "worse")
-            if va > 0 and vb > 0 and grp != "Нагрев":
+            if va > 0 and vb > 0 and grp != "Нагрев" and key not in NO_GROUP:
                 ratio = (vb / va) if hib else (va / vb)
                 grp_ratios.setdefault(grp, []).append(math.log(ratio))
         rows.append(row)
@@ -119,3 +120,114 @@ def snapshot_diff(a, b):
             out.append({"path": ".".join(path), "before": x, "after": y})
     walk(a or {}, b or {}, [])
     return out[:200]
+
+
+# ───────────── Итоговое сравнение: первый (эталон) · предыдущий · свежий ─────────────
+import os
+from . import core
+
+PROTO_SENSITIVE = {"ff_decode", "ff_effects", "ff_x264", "ff_x264_4k", "ff_nvenc", "ff_qsv", "ff_amf", "disk_seq_r8", "disk_seq_w8"}  # зависят от версии методики
+
+
+def proto(run):
+    p = run.get("protocol")
+    if p:
+        return p
+    try:
+        v = tuple(int(x) for x in str(run.get("appVersion", "1.0")).split("."))
+    except Exception:
+        v = (1, 0)
+    return 2 if v >= (1, 15) else 1
+
+
+def is_success(run):
+    r = run.get("results") or {}
+    return bool(r.get("cpu-mt") and r.get("mem")) and not run.get("errors")
+
+
+def baseline_path():
+    return os.path.join(core.DATA, "baseline.json")
+
+
+def load_baseline():
+    return core.read_json(baseline_path(), {"first": None, "byProtocol": {}}) or {"first": None, "byProtocol": {}}
+
+
+def ensure_baseline(runs):
+    """Эталон = самый первый успешный замер (и первый успешный на каждую версию методики). Уже записанный эталон НИКОГДА не перезаписывается."""
+    b = load_baseline()
+    changed = False
+    for r in sorted(runs, key=lambda x: x.get("ts", "")):
+        if not is_success(r):
+            continue
+        if not b.get("first"):
+            b["first"] = r["id"]; changed = True
+        k = str(proto(r))
+        if k not in b["byProtocol"]:
+            b["byProtocol"][k] = r["id"]; changed = True
+    if changed:
+        core.write_json(baseline_path(), b)
+    return b
+
+
+def set_baseline(run_id):
+    """Только явное действие пользователя (кнопка с подтверждением)."""
+    b = load_baseline()
+    b["first"] = run_id
+    b["manual"] = core.now_iso()
+    core.write_json(baseline_path(), b)
+    return b
+
+
+def report3(runs):
+    """runs — полные объекты замеров. Возвращает таблицу: первый · предыдущий · свежий + изменения к первому и к предыдущему."""
+    runs = sorted(runs, key=lambda x: x.get("ts", ""))
+    if not runs:
+        return {"error": "Замеров нет"}
+    base = ensure_baseline(runs)
+    by_id = {r["id"]: r for r in runs}
+    latest = runs[-1]
+    ok_runs = [r for r in runs if is_success(r)]
+    first = by_id.get(base.get("first")) or (ok_runs[0] if ok_runs else runs[0])
+    prev_pool = [r for r in runs if r["id"] != latest["id"] and (is_success(r) or r is runs[-2])]
+    prev = prev_pool[-1] if prev_pool else None
+    lp = proto(latest)
+    first_same = by_id.get(base.get("byProtocol", {}).get(str(lp))) or first
+    fl, fp, ff = flatten(latest), flatten(prev) if prev else {}, {}
+    fa, fs = flatten(first), flatten(first_same)
+    rows, grp = [], {}
+    for key, g, label, unit, hib, _ in METRICS:
+        lv = fl.get(key)
+        if lv is None and key not in fa and key not in fp:
+            continue
+        sens = key in PROTO_SENSITIVE
+        fv, note = (fs.get(key), None) if sens else (fa.get(key), None)
+        if sens and first_same is not first and fv is not None:
+            note = "эталон этой методики: %s" % first_same["ts"][:16].replace("T", " ")
+        if sens and prev is not None and proto(prev) != lp:
+            pv = None
+        else:
+            pv = fp.get(key)
+        row = {"key": key, "group": g, "label": label, "unit": unit, "hib": hib, "first": fv, "prev": pv, "latest": lv, "note": note}
+
+        def d(a, b):
+            if a is None or b is None or (a == 0 and b == 0):
+                return None, None
+            pct = 100.0 if a == 0 else (b - a) / abs(a) * 100.0
+            better = pct if hib else -pct
+            return round(pct, 1), ("same" if abs(pct) < NEUTRAL_PCT else ("better" if better > 0 else "worse"))
+        row["vsFirst"], row["vFirst"] = d(fv, lv)
+        row["vsPrev"], row["vPrev"] = d(pv, lv)
+        for tag, a in (("first", fv), ("prev", pv)):
+            if a and lv and a > 0 and lv > 0 and g != "Нагрев" and key not in NO_GROUP:
+                grp.setdefault(g, {}).setdefault(tag, []).append(math.log((lv / a) if hib else (a / lv)))
+        rows.append(row)
+    groups = {}
+    for g, dd in grp.items():
+        groups[g] = {}
+        for tag, l in dd.items():
+            pct = (math.exp(sum(l) / len(l)) - 1) * 100
+            groups[g][tag] = {"pct": round(pct, 1), "verdict": "same" if abs(pct) < NEUTRAL_PCT else ("better" if pct > 0 else "worse")}
+    meta = lambda r: None if not r else {"id": r["id"], "ts": r["ts"], "label": r.get("label"), "phase": r.get("phase"), "appVersion": r.get("appVersion"), "protocol": proto(r), "powerPlan": (r.get("env") or {}).get("powerPlan")}
+    return {"first": meta(first), "prev": meta(prev), "latest": meta(latest), "firstSameProtocol": meta(first_same), "rows": rows, "groups": groups,
+            "protocolNote": (proto(first) != lp), "diagnosis": latest.get("diagnosis"), "count": len(runs), "baselineManual": base.get("manual")}

@@ -114,26 +114,18 @@
     const fx = await api.get("/api/fixes"); const h = JSON.stringify(fx.map(f => [f.id, (f.state || {}).status, (f.state || {}).ts]));
     if (h === W.ctx.fxHash || !$w("#wFx")) return; W.ctx.fxHash = h;
     $w("#wFx").innerHTML = (!S.admin ? `<div class="sev warn"><div>⚠️</div><div><b>Нет прав администратора</b> — <button class="small" data-w="elevate">Запустить от администратора</button></div></div>` : "") +
-      (fx.map(f => { const st = f.state || {}; return `<div class="card"><b>${esc(f.title)}</b> <span class="pill ${f.risk}">риск: ${esc(f.risk)}</span>${st.status && st.status !== "new" ? `<span class="pill ${st.status}">${esc(st.status)}</span>` : ""}${f.reboot ? '<span class="pill">нужна перезагрузка</span>' : ""}
-        <div class="dim" style="margin:6px 0">${esc(f.description)}</div><div class="row"><button class="small" data-w="fxApply" data-id="${f.id}">▶ Применить</button>${f.scripts.undo ? `<button class="small ghost" data-w="fxUndo" data-id="${f.id}" ${st.status === "applied" ? "" : "disabled"}>↶ Откатить</button>` : ""}</div>
+      (fx.map(f => { const st = f.state || {}; return `<div class="card"><b>${esc(f.title)}</b> <span class="pill ${f.risk}">риск: ${esc(f.risk)}</span>${st.status && st.status !== "new" ? `<span class="pill ${st.status}">${st.status === "unconfirmed" ? "применён? (по бэкапу)" : esc(st.status)}</span>` : ""}${f.deprecated ? '<span class="pill failed">не рекомендуется</span>' : ""}${f.reboot ? '<span class="pill">нужна перезагрузка</span>' : ""}
+        <div class="dim" style="margin:6px 0">${esc(f.description)}</div><div class="row"><button class="small" data-w="fxApply" data-id="${f.id}">▶ Применить</button>${f.scripts.undo ? `<button class="small ghost" data-w="fxUndo" data-id="${f.id}" ${["applied", "unconfirmed"].includes(st.status) ? "" : "disabled"}>↶ Откатить</button>` : ""}</div>
         ${(st.steps || []).length ? `<div class="dim">${st.steps.map(x => (x.ok ? "✔ " : "✖ ") + esc(x.name) + (x.ok ? "" : " — " + esc(x.detail))).join("<br>")}</div>` : ""}
         ${st.status === "failed" ? `<div class="log">${esc((st.stdout || "") + (st.stderr || ""))}</div><div class="dim">Отправьте логи (двойной клик по версии) — причина будет в отчёте.</div>` : ""}</div>`; }).join("") || '<div class="card dim">Исправлений пока нет. Вернитесь после того, как я отвечу на «читай логи», и обновите приложение на предыдущем слайде.</div>');
   }, canNext: () => true });
 
   STEPS.push(benchStep("after"));
 
-  STEPS.push({ id: "compare", title: "Сравнение «до» и «после»", render(el) { el.innerHTML = `<div id="wCmp" class="dim">Считаю…</div>`; W.ctx.cmpDone = false; },
+  STEPS.push({ id: "compare", title: "Сравнение: первый · предыдущий · свежий", render(el) { el.innerHTML = `<div id="wCmp" class="dim">Считаю…</div>`; W.ctx.cmpDone = false; },
     async tick() {
       if (W.ctx.cmpDone || !$w("#wCmp")) return; W.ctx.cmpDone = true;
-      const runs = await api.get("/api/runs"); const last = ph => (runs.filter(r => r.phase === ph).pop() || {}).id;
-      const a = W.st.beforeRun || last("before"), b = W.st.afterRun || last("after");
-      if (!a || !b) { $w("#wCmp").innerHTML = '<div class="sev warn"><div>⚠️</div><div>Нужны оба замера: «ДО» и «ПОСЛЕ». Вернитесь на нужный слайд.</div></div>'; return; }
-      const c = await api.get(`/api/compare?a=${a}&b=${b}`); const warnP = c.protocolMismatch ? '<div class="sev warn"><div>⚠️</div><div><b>Замеры по разной методике</b> — монтажные/дисковые цифры несопоставимы; повторите замер «ДО».</div></div>' : ""; const arrow = { better: "▲ лучше", worse: "▼ хуже", same: "≈" };
-      const rows = c.rows.filter(r => r.deltaPct != null).sort((x, y) => Math.abs(y.deltaPct) - Math.abs(x.deltaPct));
-      $w("#wCmp").innerHTML = warnP + `<div class="scorebox">${Object.entries(c.summary).map(([g, s]) => `<div class="tile"><div class="l">${esc(g)}</div><div class="v ${s.verdict}">${s.pct > 0 ? "+" : ""}${s.pct}%</div></div>`).join("")}</div>
-        <h3>Что изменилось сильнее всего</h3><table>${rows.slice(0, 12).map(r => `<tr><td>${esc(r.label)}</td><td class="n">${fmt(r.before)} → ${fmt(r.after)} ${esc(r.unit)}</td><td class="n ${r.verdict}">${r.deltaPct > 0 ? "+" : ""}${r.deltaPct}%</td><td class="${r.verdict}">${arrow[r.verdict]}</td></tr>`).join("")}</table>
-        ${c.events.length ? `<h3>Между замерами</h3>${c.events.map(e => `<div class="sev info"><div>🛠</div><div><b>${esc(e.title)}</b></div></div>`).join("")}` : ""}
-        <p class="dim">Разница меньше ±3% — шум измерения. Полная таблица — вкладка «История и сравнение».</p>`;
+      try { const rep = await api.get("/api/report3"); $w("#wCmp").innerHTML = renderReport3(rep); } catch (e) { $w("#wCmp").textContent = "Ошибка: " + e.message; }
     }, canNext: () => true });
 
   STEPS.push(uploadStep(2));
@@ -184,7 +176,7 @@
       if (a === "chkUpd") { $w("#wUpd").textContent = "Проверяю…"; const r = await api.get("/api/update/check"); if (r.error) return void ($w("#wUpd").innerHTML = `<span class="worse">✖ ${esc(r.error)}</span>`); if (!r.available) return void ($w("#wUpd").innerHTML = `<span class="better">✔ Установлена актуальная версия ${esc(r.current)}</span> — если я писал о новых исправлениях, а их нет, подождите минуту и проверьте снова.`); $w("#wUpd").innerHTML = `Доступна версия <b>${esc(r.remote)}</b> (у вас ${esc(r.current)}). <button class="small" data-w="doUpd">Установить и перезапустить</button>`; return; }
       if (a === "doUpd") return doUpdate();
       if (a === "restart") { if (confirm("Закрыть ВСЕ копии PC SET и запустить заново?")) restartNow(); return; }
-      if (a === "fxApply") { if (!confirm("Применить исправление? Будет создана точка восстановления и снимок системы (до минуты).")) return; t.disabled = true; toast("Применяю… подождите"); const r = await api.post("/api/fix/apply", { id: t.dataset.id }); toast(r.status === "applied" ? "✔ Применено" : "✖ Ошибка, см. лог"); W.ctx.fxHash = ""; return tickNow(); }
+      if (a === "fxApply") { if (window._fixBusy) return toast("Подождите: другое исправление ещё применяется — они идут по одному"); if (!confirm("Применить исправление? Будет создана точка восстановления и снимок системы (до минуты).")) return; window._fixBusy = true; $w("").querySelectorAll("[data-w=fxApply],[data-w=fxUndo]").forEach(b => b.disabled = true); toast("Применяю… не закрывайте приложение"); try { const r = await api.post("/api/fix/apply", { id: t.dataset.id }); toast(r.status === "applied" ? "✔ Применено" : "✖ Ошибка, см. лог"); } finally { window._fixBusy = false; } W.ctx.fxHash = ""; return tickNow(); }
       if (a === "fxUndo") { if (!confirm("Откатить исправление?")) return; t.disabled = true; const r = await api.post("/api/fix/undo", { id: t.dataset.id }); toast(r.status === "reverted" ? "✔ Откатено" : "✖ Ошибка"); W.ctx.fxHash = ""; return tickNow(); }
     } catch (e) { toast("Ошибка: " + e.message, 9000); }
   }

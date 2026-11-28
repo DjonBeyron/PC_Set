@@ -1,5 +1,5 @@
 """Fix-паки из папки fixes/: просмотр, применение, откат. Каждое применение — снимок до/после и запись в историю."""
-import os, re, time, glob
+import os, re, time, glob, threading
 from . import core, collector, compare
 
 FIX_DIR = os.path.join(core.ROOT, "fixes")
@@ -13,6 +13,26 @@ def state():
     return core.read_json(state_path(), {}) or {}
 
 
+def _latest_backup(fid):
+    d = os.path.join(core.DATA, "fix_backups", fid)
+    try:
+        subs = sorted(x for x in os.listdir(d) if os.path.isdir(os.path.join(d, x)))
+        return os.path.join(d, subs[-1]) if subs else None
+    except Exception:
+        return None
+
+
+def _state_for(st, fid):
+    """Состояние fix-пака. Если записи нет (приложение закрыли во время применения), но есть бэкап — считаем «применён, не подтверждён»."""
+    e = st.get(fid)
+    if e and e.get("status") not in ("running",):
+        return e
+    bk = (e or {}).get("backupDir") or _latest_backup(fid)
+    if bk and os.path.isdir(bk) and os.listdir(bk):
+        return {"status": "unconfirmed", "backupDir": bk, "recovered": True, "ts": (e or {}).get("ts")}
+    return e or {"status": "new"}
+
+
 def list_fixes():
     st = state()
     out = []
@@ -22,7 +42,7 @@ def list_fixes():
             continue
         d = os.path.dirname(f)
         m["scripts"] = {k: m.get(k) for k in ("apply", "undo", "verify") if m.get(k) and os.path.exists(os.path.join(d, m[k]))}
-        m["state"] = st.get(m["id"], {"status": "new"})
+        m["state"] = _state_for(st, m["id"])
         out.append(m)
     return out
 
@@ -62,7 +82,15 @@ def _restore_point(title):
     return (out or err).strip()[:200]
 
 
+FIX_LOCK = threading.Lock()
+
+
 def _do(fid, kind, restore_point=True, snapshots=True):
+    with FIX_LOCK:   # исправления применяются строго по одному
+        return _do_locked(fid, kind, restore_point, snapshots)
+
+
+def _do_locked(fid, kind, restore_point=True, snapshots=True):
     """Применить/откатить fix. Каждый шаг пишется в steps + app.log; сбой снимка/точки восстановления НЕ блокирует сам скрипт."""
     m = get_fix(fid)
     if not m:
@@ -72,10 +100,13 @@ def _do(fid, kind, restore_point=True, snapshots=True):
     if m.get("requiresAdmin", True) and not core.is_admin():
         raise RuntimeError("Нужны права администратора: нажмите «Запустить от администратора» вверху.")
     st = state()
-    cur = st.get(fid, {})
+    cur = _state_for(st, fid) if kind == "undo" else st.get(fid, {})
     backup = cur.get("backupDir") if kind == "undo" and cur.get("backupDir") else os.path.join(core.ensure("fix_backups"), fid, time.strftime("%Y%m%d-%H%M%S"))
     os.makedirs(backup, exist_ok=True)
     steps = []
+    if kind == "apply":  # отметка «идёт применение»: если приложение закроют, состояние восстановится по бэкапу
+        st[fid] = {"status": "running", "ts": core.now_iso(), "backupDir": backup}
+        core.write_json(state_path(), st)
 
     def step(name, fn):
         t0 = time.time()
@@ -104,20 +135,25 @@ def _do(fid, kind, restore_point=True, snapshots=True):
             raise RuntimeError("скрипт %s завершился с кодом %s" % (m["scripts"][kind], rc))
         return "код 0"
     step("скрипт " + m["scripts"][kind], run_script)
-    after = step("снимок системы после", lambda: collector.snapshot_and_save("после %s %s" % (kind, fid))) if snapshots else None
-    diff = compare.snapshot_diff(before, after) if (before and after) else []
     rc = res.get("rc", -1)
     out, err = res.get("out", ""), res.get("err", "")
     ok = rc == 0
-    entry = {"status": ("applied" if kind == "apply" else "reverted") if ok else "failed", "ts": core.now_iso(), "exitCode": rc, "backupDir": backup,
+
+    def entry_now(**extra):
+        e = {"status": ("applied" if kind == "apply" else "reverted") if ok else "failed", "ts": core.now_iso(), "exitCode": rc, "backupDir": backup,
              "seconds": round(time.time() - t_all, 1), "stdout": out[-4000:], "stderr": err[-2000:], "restorePoint": rp, "steps": steps,
-             "beforeSnapshot": (before or {}).get("id"), "afterSnapshot": (after or {}).get("id"), "diff": diff, "lastAction": kind}
-    st[fid] = entry
-    core.write_json(state_path(), st)
-    failed_steps = [s_["name"] for s_ in steps if not s_["ok"]]
+             "beforeSnapshot": (before or {}).get("id"), "diff": [], "lastAction": kind}
+        e.update(extra)
+        return e
+    # результат сохраняем СРАЗУ после скрипта: если приложение закроют во время «снимка после», факт применения не потеряется
+    entry = entry_now()
+    st = state(); st[fid] = entry; core.write_json(state_path(), st)
     core.add_event("fix_applied" if kind == "apply" else "fix_undone", "%s: %s %s" % (m["title"], "применён" if kind == "apply" else "откачен", "✓" if ok else "✖ (код %s)" % rc),
-                   fixId=fid, ok=ok, exitCode=rc, risk=m.get("risk"), stdout=out[-1500:], stderr=err[-800:], diff=diff[:60], reboot=bool(m.get("reboot")),
-                   steps=steps, failedSteps=failed_steps)
+                   fixId=fid, ok=ok, exitCode=rc, risk=m.get("risk"), stdout=out[-1500:], stderr=err[-800:], reboot=bool(m.get("reboot")), steps=list(steps))
+    after = step("снимок системы после", lambda: collector.snapshot_and_save("после %s %s" % (kind, fid))) if snapshots else None
+    diff = compare.snapshot_diff(before, after) if (before and after) else []
+    entry = entry_now(afterSnapshot=(after or {}).get("id"), diff=diff)
+    st = state(); st[fid] = entry; core.write_json(state_path(), st)
     return entry
 
 

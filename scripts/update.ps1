@@ -18,4 +18,9 @@ if (Test-Path $d) { Remove-Item $d -Recurse -Force }
 Expand-Archive -Force $z $d
 $src = (Get-ChildItem $d | Select-Object -First 1).FullName
 Get-ChildItem $src | Where-Object { $_.Name -notin 'data', 'runtime', 'reports', '.git' } | ForEach-Object { Copy-Item $_.FullName -Destination $root -Recurse -Force }
+foreach ($sub in 'pcset', 'ui', 'scripts', 'bench') {   # убрать файлы, которых нет в новой версии
+  $t = Join-Path $root $sub; $s2 = Join-Path $src $sub
+  if (Test-Path $t) { Get-ChildItem $t -Recurse -File | Where-Object { $_.FullName -notmatch '__pycache__' } | ForEach-Object {
+      $rel = $_.FullName.Substring($t.Length); if (-not (Test-Path (Join-Path $s2 $rel))) { Remove-Item $_.FullName -Force; Write-Host "удалён устаревший: $sub$rel" } } }
+}
 Write-Host "Готово. Ветка: $ok"

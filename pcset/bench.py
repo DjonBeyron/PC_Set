@@ -251,8 +251,11 @@ def _run(suites, label, phase, note):
         JOB.update({"progress": 100, "stage": "done"})
         from . import analyzer
         run["scores"] = analyzer.scores(run)
+        run["diagnosis"] = analyzer.diagnose(core.read_json(os.path.join(core.DATA, "latest_snapshot.json")) or {}, run)
         run["findings"] = analyzer.analyze(core.read_json(os.path.join(core.DATA, "latest_snapshot.json")) or {}, run)
         core.write_json(os.path.join(runs_dir(), run["id"] + ".json"), run)
+        from . import compare
+        compare.ensure_baseline([get_run(r["id"]) for r in list_runs()])   # первый успешный замер фиксируется как эталон и не перезаписывается
         core.add_event("benchmark", "Замер [%s] %s" % (phase, label or run["id"]), runId=run["id"], phase=phase, scores=run["scores"], note=note)
         JOB.update({"state": "done", "runId": run["id"]})
         _log("Готово: " + run["id"])
@@ -332,7 +335,7 @@ def list_runs():
     for f in sorted(glob.glob(os.path.join(runs_dir(), "*.json"))):
         r = core.read_json(f)
         if r:
-            out.append({k: r.get(k) for k in ("id", "ts", "label", "phase", "note", "scores", "suites", "env")})
+            out.append({k: r.get(k) for k in ("id", "ts", "label", "phase", "note", "scores", "suites", "env", "protocol", "appVersion", "errors")})
     return out
 
 

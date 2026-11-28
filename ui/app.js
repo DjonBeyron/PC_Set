@@ -158,7 +158,7 @@ VIEWS.bench = async () => {
   await tick(); pollTimer = setInterval(tick, 1500);
   if (b.state === "done" && b.runId) showRun(b.runId, "#bLast");
 };
-function runsTable(runs) { return runs.length ? `<table><tr><th>Дата</th><th>Фаза</th><th>Название</th><th>Итоги по группам</th><th></th></tr>${runs.slice().reverse().map(r => `<tr><td>${esc(r.ts.replace("T", " "))}</td><td>${esc({ before: "ДО", after: "ПОСЛЕ", other: "—" }[r.phase] || r.phase)}</td><td>${esc(r.label || "")}</td><td class="mono">${Object.entries(r.scores || {}).map(([g, v]) => `${esc(g)} ${v}`).join(" · ")}</td><td><button class="small ghost" data-act="showRun" data-id="${r.id}">открыть</button></td></tr>`).join("")}</table>` : '<p class="dim">Замеров пока нет.</p>'; }
+function runsTable(runs) { return runs.length ? `<table><tr><th>Дата</th><th>Фаза</th><th>Название</th><th>Итоги по группам</th><th></th></tr>${runs.slice().reverse().map(r => `<tr><td>${esc(r.ts.replace("T", " "))}</td><td>${esc({ before: "ДО", after: "ПОСЛЕ", other: "—" }[r.phase] || r.phase)}${S.baselineId === r.id ? ' <span class="pill applied">эталон</span>' : ""}</td><td>${esc(r.label || "")}</td><td class="mono">${Object.entries(r.scores || {}).map(([g, v]) => `${esc(g)} ${v}`).join(" · ")}</td><td><button class="small ghost" data-act="showRun" data-id="${r.id}">открыть</button></td></tr>`).join("")}</table>` : '<p class="dim">Замеров пока нет.</p>'; }
 function renderProg(st) {
   const el = $("#bProg"); if (!el) return; const run = st.state === "running";
   $("#bStart").disabled = run; $("#bCancel").style.display = run ? "" : "none";
@@ -195,10 +195,34 @@ function lineChart(cv, series) {
     c.strokeStyle = s.c; c.lineWidth = 2.5; c.beginPath(); let first = true; d.forEach((y, i) => { if (y == null) return; const px = i / (d.length - 1) * w, py = h - 8 - (y - mn) / (mx - mn) * (h - 16); first ? c.moveTo(px, py) : c.lineTo(px, py); first = false; }); c.stroke(); });
 }
 
+// ───────── Итоговое сравнение: первый · предыдущий · свежий (столбики) ─────────
+function renderReport3(rep) {
+  if (rep.error) return `<div class="card dim">${esc(rep.error)}</div>`;
+  const fmtRun = r => r ? `${esc(r.ts.replace("T", " ").slice(0, 16))} · ${esc(r.label || r.phase || "")} <span class="dim">v${esc(r.appVersion)}</span>` : "—";
+  const dg = rep.diagnosis;
+  const arrow = { better: "▲", worse: "▼", same: "≈" };
+  const pct = (v, verdict) => v == null ? '<span class="dim">—</span>' : `<span class="${verdict}">${arrow[verdict] || ""} ${v > 0 ? "+" : ""}${v}%</span>`;
+  const groups = {}; rep.rows.forEach(r => { if (r.latest != null || r.first != null) (groups[r.group] = groups[r.group] || []).push(r); });
+  const bar = (v, max, cls, unit) => v == null ? `<div class="bar none"><span>—</span></div>` : `<div class="bar ${cls}" style="width:${Math.max(3, Math.round(100 * Math.abs(v) / (max || 1)))}%"><span>${fmt(v)} ${esc(unit)}</span></div>`;
+  return `
+  ${dg ? `<div class="card diag"><div class="dim" style="font-size:12px">ГЛАВНАЯ ПРОБЛЕМА ЭТОГО ПК · уверенность: ${esc(dg.confidence || "")}</div><h2 style="margin:4px 0 6px">${esc(dg.title)}</h2><div>${esc(dg.detail)}</div>
+    ${(dg.evidence || []).length ? `<ul>${dg.evidence.map(e => `<li>${esc(e)}</li>`).join("")}</ul>` : ""}
+    ${(dg.next || []).length ? `<div class="dim" style="margin-top:6px"><b>Что делать:</b></div><ol>${dg.next.map(e => `<li>${esc(e)}</li>`).join("")}</ol>` : ""}</div>` : ""}
+  <div class="card"><div class="row"><span class="leg f"></span> <b>Первый (эталон)</b> ${fmtRun(rep.first)} <button class="small ghost" data-act="baselineSet" data-id="${rep.latest ? rep.latest.id : ""}" title="Сделать свежий замер новым эталоном (подтверждение)">сделать эталоном свежий…</button></div>
+    <div class="row"><span class="leg p"></span> <b>Предыдущий</b> ${fmtRun(rep.prev)}</div><div class="row"><span class="leg l"></span> <b>Свежий</b> ${fmtRun(rep.latest)}</div>
+    <div class="dim">Эталон — самый первый успешный замер, он сохраняется и не перезаписывается. Всего замеров: ${rep.count}. ${rep.protocolNote ? "Методика замера менялась: монтажные и дисковые метрики с новой очередью сравниваются с первым замером ТОЙ ЖЕ методики" + (rep.firstSameProtocol ? " (" + esc(rep.firstSameProtocol.ts.replace("T", " ").slice(0, 16)) + ")" : "") + "." : ""}</div></div>
+  <div class="scorebox">${Object.entries(rep.groups).map(([g, v]) => `<div class="tile"><div class="l">${esc(g)}</div><div class="v ${v.first ? v.first.verdict : "same"}">${v.first ? (v.first.pct > 0 ? "+" : "") + v.first.pct + "%" : "—"}</div><div class="l">к первому</div><div class="l">${v.prev ? "к предыдущему: " + (v.prev.pct > 0 ? "+" : "") + v.prev.pct + "%" : ""}</div></div>`).join("")}</div>
+  ${Object.entries(groups).map(([g, l]) => `<h3>${esc(g)}</h3>` + l.map(r => { const mx = Math.max(...[r.first, r.prev, r.latest].filter(x => x != null).map(Math.abs), 1);
+    return `<div class="brow"><div class="bl">${esc(r.label)}${r.hib ? "" : ' <span class="dim">(меньше — лучше)</span>'}${r.note ? `<div class="dim" style="font-size:11px">${esc(r.note)}</div>` : ""}</div>
+      <div class="bars">${bar(r.first, mx, "f", r.unit)}${bar(r.prev, mx, "p", r.unit)}${bar(r.latest, mx, "l " + (r.vFirst || ""), r.unit)}</div>
+      <div class="bd">к первому: ${pct(r.vsFirst, r.vFirst)}<br>к предыдущему: ${pct(r.vsPrev, r.vPrev)}</div></div>`; }).join("")).join("")}`;
+}
+
 // ───────── История / сравнение ─────────
 VIEWS.history = async () => {
   const runs = await api.get("/api/runs"); const hist = await api.get("/api/history");
-  $("#view").innerHTML = `<h2>История и сравнение</h2>
+  $("#view").innerHTML = `<h2>Итоговое сравнение</h2><div id="rep3"><p class="dim">Считаю…</p></div>
+  <h2 style="margin-top:22px">Сравнить два замера вручную</h2>
   <div class="card"><div class="row"><span>Сравнить:</span><select id="cA">${runs.map(r => `<option value="${r.id}">${esc(r.ts.replace("T", " "))} ${esc(r.label || r.phase)}</option>`).join("")}</select><span>→</span>
   <select id="cB">${runs.map((r, i) => `<option value="${r.id}" ${i === runs.length - 1 ? "selected" : ""}>${esc(r.ts.replace("T", " "))} ${esc(r.label || r.phase)}</option>`).join("")}</select><button data-act="compare">Сравнить</button></div>
   <p class="dim">A = «до», B = «после». Разница меньше ±3% считается погрешностью замера.</p><div id="cmpOut"></div></div>
@@ -206,6 +230,7 @@ VIEWS.history = async () => {
   <div class="card"><div class="row"><input type="text" id="cmtText" placeholder="Заметка в журнал (например: «после этого фикса игра стала лагать»)" style="flex:1"><button data-act="addComment">Добавить</button></div>
   <table><tr><th>Время</th><th>Тип</th><th>Событие</th></tr>${hist.events.slice().reverse().map(e => `<tr><td class="mono">${esc(e.ts.replace("T", " "))}</td><td>${esc(e.type)}</td><td>${esc(e.title)}${e.text ? "<br><span class='dim'>" + esc(e.text) + "</span>" : ""}</td></tr>`).join("")}</table></div>`;
   if (runs.length >= 2) { $("#cA").selectedIndex = Math.max(0, runs.length - 2); }
+  api.get("/api/report3").then(rep => { const el = $("#rep3"); if (el) el.innerHTML = renderReport3(rep); }).catch(e => { const el = $("#rep3"); if (el) el.textContent = "Ошибка: " + e.message; });
 };
 async function doCompare() {
   const a = $("#cA").value, b = $("#cB").value; const c = await api.get(`/api/compare?a=${a}&b=${b}`); if (c.error) return toast(c.error);
@@ -222,12 +247,12 @@ VIEWS.fixes = async () => {
   await refreshState(); const fx = await api.get("/api/fixes");
   $("#view").innerHTML = `<h2>Исправления</h2><p class="dim">Fix-паки приходят вместе с обновлением приложения (папка <code>fixes/</code>). Перед применением создаётся точка восстановления и снимок системы, после — второй снимок и разница настроек. Каждое исправление можно откатить.</p>
   ${!S.admin ? '<div class="sev warn"><div>⚠️</div><div><b>Нет прав администратора.</b> <button class="small" data-act="elevate">Запустить от администратора</button></div></div>' : ""}
-  ${fx.length ? fx.map(f => { const st = f.state || {}; return `<div class="card fix"><div style="flex:1"><b>${esc(f.title)}</b> ${f.example ? '<span class="pill">пример</span>' : ""}<span class="pill ${f.risk}">риск: ${esc(f.risk || "?")}</span>${st.status && st.status !== "new" ? `<span class="pill ${st.status}">${esc(st.status)}</span>` : ""}${f.reboot ? '<span class="pill">нужна перезагрузка</span>' : ""}
+  ${fx.length ? fx.map(f => { const st = f.state || {}; return `<div class="card fix"><div style="flex:1"><b>${esc(f.title)}</b> ${f.example ? '<span class="pill">пример</span>' : ""}<span class="pill ${f.risk}">риск: ${esc(f.risk || "?")}</span>${st.status && st.status !== "new" ? `<span class="pill ${st.status}">${st.status === "unconfirmed" ? "применён? (восстановлено по бэкапу)" : esc(st.status)}</span>` : ""}${f.deprecated ? '<span class="pill failed">не рекомендуется</span>' : ""}${f.reboot ? '<span class="pill">нужна перезагрузка</span>' : ""}
     <div class="dim" style="margin:6px 0">${esc(f.description)}</div>
     <details><summary>Скрипты</summary>${Object.keys(f.scripts).map(k => `<button class="small ghost" data-act="viewScript" data-id="${f.id}" data-kind="${k}">${k}</button> `).join("")}</details>
     ${(st.steps || []).length ? `<div class="dim" style="margin-top:6px">${st.steps.map(x => (x.ok ? "✔ " : "✖ ") + esc(x.name) + (x.ok ? "" : " — " + esc(x.detail))).join("<br>")}</div>` : ""}
     ${st.stdout || st.stderr ? `<details><summary>Лог последнего запуска (${esc(st.ts)}, код ${st.exitCode})</summary><div class="log">${esc(st.stdout + (st.stderr ? "\n[stderr]\n" + st.stderr : ""))}</div>${(st.diff || []).length ? `<div class="dim">Изменилось в системе: ${st.diff.length} параметров</div><table>${st.diff.slice(0, 30).map(d => `<tr><td class="mono">${esc(d.path)}</td><td class="mono">${esc(JSON.stringify(d.before))} → ${esc(JSON.stringify(d.after))}</td></tr>`).join("")}</table>` : ""}</details>` : ""}
-    </div><div class="btns"><button data-act="fixApply" data-id="${f.id}">▶ Применить</button>${f.scripts.undo ? `<button class="ghost" data-act="fixUndo" data-id="${f.id}" ${st.status === "applied" ? "" : "disabled"}>↶ Откатить</button>` : ""}</div></div>`; }).join("") : '<div class="card dim">Исправлений пока нет. Загрузите логи в репозиторий (вкладка «Репозиторий») и напишите «читай логи» — подготовлю fix-паки, затем нажмите «Обновление» вверху.</div>'}
+    </div><div class="btns"><button data-act="fixApply" data-id="${f.id}">▶ Применить</button>${f.scripts.undo ? `<button class="ghost" data-act="fixUndo" data-id="${f.id}" ${["applied", "unconfirmed"].includes(st.status) ? "" : "disabled"}>↶ Откатить</button>` : ""}</div></div>`; }).join("") : '<div class="card dim">Исправлений пока нет. Загрузите логи в репозиторий (вкладка «Репозиторий») и напишите «читай логи» — подготовлю fix-паки, затем нажмите «Обновление» вверху.</div>'}
   <h3>Рекомендуемый порядок</h3><ol class="dim"><li>Замер «ДО» → 2. «Применить» нужные исправления → 3. Перезагрузка, если требуется → 4. Замер «ПОСЛЕ» → 5. Сравнение в «Истории» → 6. Загрузить логи.</li></ol>`;
 };
 
@@ -278,10 +303,11 @@ document.addEventListener("click", async ev => {
     if (a === "benchCancel") return api.post("/api/bench/cancel");
     if (a === "showRun") { go("bench").then(() => showRun(t.dataset.id, "#bLast")); return; }
     if (a === "compare") return doCompare();
+    if (a === "baselineSet") { if (!t.dataset.id || !confirm("Сделать СВЕЖИЙ замер новым эталоном? Прежний эталон перестанет быть «первым» в сравнении (сам файл замера останется).")) return; await api.post("/api/baseline/set", { id: t.dataset.id }); toast("Эталон заменён"); return go("history"); }
     if (a === "addComment") { const v = $("#cmtText").value.trim(); if (!v) return; await api.post("/api/comment", { text: v }); return go("history"); }
     if (a === "viewScript") { const r = await api.get(`/api/fix/script?id=${t.dataset.id}&kind=${t.dataset.kind}`); $("#modalBody").innerHTML = `<h3>${esc(t.dataset.id)} / ${esc(t.dataset.kind)}</h3><div class="log" style="max-height:60vh">${esc(r.text)}</div>`; $("#modal").classList.remove("hidden"); return; }
-    if (a === "fixApply") { if (!confirm("Применить исправление? Будет создана точка восстановления и снимок системы (до минуты).")) return; t.disabled = true; toast("Применяю… подождите"); const r = await api.post("/api/fix/apply", { id: t.dataset.id }); toast(r.status === "applied" ? "✔ Применено" : "✖ Ошибка, см. лог"); return go("fixes"); }
-    if (a === "fixUndo") { if (!confirm("Откатить исправление?")) return; t.disabled = true; const r = await api.post("/api/fix/undo", { id: t.dataset.id }); toast(r.status === "reverted" ? "✔ Откатено" : "✖ Ошибка"); return go("fixes"); }
+    if (a === "fixApply") { if (window._fixBusy) return toast("Подождите: другое исправление ещё применяется — они идут по одному"); if (!confirm("Применить исправление? Будет создана точка восстановления и снимок системы (до минуты).")) return; window._fixBusy = true; document.querySelectorAll("[data-act=fixApply],[data-act=fixUndo]").forEach(b => b.disabled = true); toast("Применяю… подождите, не закрывайте приложение"); try { const r = await api.post("/api/fix/apply", { id: t.dataset.id }); toast(r.status === "applied" ? "✔ Применено" : "✖ Ошибка, см. лог"); } finally { window._fixBusy = false; } return go("fixes"); }
+    if (a === "fixUndo") { if (window._fixBusy) return toast("Подождите: идёт другое действие"); if (!confirm("Откатить исправление?")) return; window._fixBusy = true; document.querySelectorAll("[data-act=fixApply],[data-act=fixUndo]").forEach(b => b.disabled = true); try { const r = await api.post("/api/fix/undo", { id: t.dataset.id }); toast(r.status === "reverted" ? "✔ Откатено" : "✖ Ошибка"); } finally { window._fixBusy = false; } return go("fixes"); }
     if (a === "repoCheck") { try { const r = await api.get("/api/sync/check"); $("#repoChk").innerHTML = `${r.push ? "✔ запись разрешена" : "✖ <b>записи нет</b>: " + esc(r.error || "")}; репозиторий ${r.private ? "приватный" : "<b style='color:#ffb86b'>ПУБЛИЧНЫЙ — логи увидят все</b>"}`; } catch (e) { $("#repoChk").textContent = "✖ " + e.message; } return; }
     if (a === "upload") return doUpload(t, "#upComment", "#upAppend", "#upOut");
     if (a === "mUpload") return doUpload(t, "#mComment", "#mAppend", "#mOut");
