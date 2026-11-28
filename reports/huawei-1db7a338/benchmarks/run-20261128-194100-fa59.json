@@ -1,0 +1,4319 @@
+{
+ "id": "run-20261128-194100-fa59",
+ "ts": "2026-11-28T19:41:00",
+ "label": "инженер: Тихий фон (службы Windows остановлены на время замера)",
+ "phase": "engineer",
+ "note": "Тихий фон (службы Windows остановлены на время замера)",
+ "machineId": "1db7a338",
+ "appVersion": "1.27",
+ "protocol": 2,
+ "suites": [
+  "idle",
+  "cpu",
+  "edit",
+  "gamecpu"
+ ],
+ "results": {
+  "idle": {
+   "sec": 60,
+   "settleSec": 15,
+   "topProcesses": [],
+   "loadNow": 1.56
+  },
+  "cpu-st": {
+   "ev": "result",
+   "test": "cpu-st",
+   "score": 8232.018,
+   "kernels": {
+    "int": 5475.592,
+    "float": 47096.094,
+    "sha256": 36185.364,
+    "aes": 23389.312,
+    "gzip": 173.207
+   }
+  },
+  "cpu-mt": {
+   "ev": "result",
+   "test": "cpu-mt",
+   "score": 55860,
+   "threads": 20,
+   "headRate": 64166.667,
+   "tailRate": 50466.667,
+   "dropPct": 21.351,
+   "timeline": [
+    746,
+    566,
+    613,
+    640,
+    664,
+    596,
+    651,
+    652,
+    574,
+    658,
+    568,
+    632,
+    556,
+    590,
+    573,
+    586,
+    635,
+    495,
+    576,
+    570,
+    560,
+    546,
+    500,
+    506,
+    509,
+    508,
+    499,
+    516,
+    495,
+    509,
+    511,
+    495,
+    505,
+    512,
+    502,
+    508,
+    508,
+    495,
+    514,
+    505
+   ]
+  },
+  "ff-decode": {
+   "fps": 165.55,
+   "frames": 300,
+   "ok": true,
+   "err": ""
+  },
+  "ff-effects": {
+   "fps": 118.77,
+   "frames": 300,
+   "ok": true,
+   "err": ""
+  },
+  "ff-x264": {
+   "fps": 25.7,
+   "frames": 300,
+   "ok": true,
+   "err": ""
+  },
+  "ff-x264-4k": {
+   "fps": 9.23,
+   "frames": 300,
+   "ok": true,
+   "err": ""
+  },
+  "ff-hw": {
+   "h264_nvenc": {
+    "fps": 0.0,
+    "ok": false,
+    "err": "[h264_nvenc @ 000001d12fed2b00] Cannot load nvcuda.dll\r\n[vost#0:0/h264_nvenc @ 000001d12fed2880] [enc:h264_nvenc @ 000001d12ff1e3c0] Error while opening encoder - maybe incorrect parameters such as bit_rate, rate, width or height.\r\n[vf#0:0 @ 000001d132055f80] Error sending frames to consumers: Opera"
+   },
+   "h264_qsv": {
+    "fps": 138.27,
+    "ok": true,
+    "err": ""
+   },
+   "h264_amf": {
+    "fps": 0.0,
+    "ok": false,
+    "err": "[AMF @ 000002e8f9bf2800] DLL amfrt64.dll failed to open\r\n[h264_amf @ 000002e8f9a2f4c0] Failed to create  hardware device context (AMF) : Unknown error occurred\r\n[vost#0:0/h264_amf @ 000002e8f71f0100] [enc:h264_amf @ 000002e8f71ec3c0] Error while opening encoder - maybe incorrect parameters such as b"
+   }
+  },
+  "game": {
+   "ev": "result",
+   "test": "game",
+   "frames": 7497,
+   "avgFps": 499.916,
+   "low1Fps": 320.576,
+   "p99Ms": 2.944,
+   "p999Ms": 3.401,
+   "maxMs": 3.835,
+   "stutters": 0,
+   "threads": 20
+  }
+ },
+ "stages": {
+  "idle": {
+   "seconds": 48.8,
+   "sensors": {
+    "samples": 21,
+    "agg": {
+     "cpuTempC": {
+      "avg": 49.8,
+      "max": 70,
+      "min": 48,
+      "first": 53.8,
+      "last": 48.0
+     },
+     "cpuClockMHz": {
+      "avg": 1414.0,
+      "max": 3380,
+      "min": 906,
+      "first": 1630.4,
+      "last": 1135.2
+     },
+     "cpuFreqMHz": {
+      "avg": 2320.0,
+      "max": 2320,
+      "min": 2320,
+      "first": 2320.0,
+      "last": 2320.0
+     },
+     "cpuPowerW": {
+      "avg": 8.0,
+      "max": 13.2,
+      "min": 6.3,
+      "first": 8.4,
+      "last": 7.5
+     },
+     "cpuLoad": {
+      "avg": 3.1,
+      "max": 6.4,
+      "min": 1.3,
+      "first": 2.5,
+      "last": 2.8
+     },
+     "cpuPerfPct": {
+      "avg": 65.4,
+      "max": 136,
+      "min": 41,
+      "first": 76.4,
+      "last": 65.2
+     },
+     "cpuPerfLimitPct": {
+      "avg": 89.0,
+      "max": 89,
+      "min": 89,
+      "first": 89.0,
+      "last": 89.0
+     },
+     "thermalPassiveLimit": {
+      "avg": 100.0,
+      "max": 100,
+      "min": 100,
+      "first": 100.0,
+      "last": 100.0
+     },
+     "nvmeTempC": {
+      "avg": 48.9,
+      "max": 50,
+      "min": 48,
+      "first": 50.0,
+      "last": 48.0
+     },
+     "skinZoneC": {
+      "avg": 27.9,
+      "max": 27.9,
+      "min": 27.9,
+      "first": 27.9,
+      "last": 27.9
+     },
+     "cpuPlatformW": {
+      "avg": 16.1,
+      "max": 22.6,
+      "min": 14.0,
+      "first": 16.7,
+      "last": 15.5
+     },
+     "batteryRateW": {
+      "avg": -0.4,
+      "max": -0.0,
+      "min": -2.0,
+      "first": -0.2,
+      "last": -0.2
+     },
+     "pClockMHz": {
+      "avg": 1571.4,
+      "max": 5125,
+      "min": 899,
+      "first": 1873.6,
+      "last": 1115.2
+     },
+     "eClockMHz": {
+      "avg": 1296.2,
+      "max": 2172,
+      "min": 911,
+      "first": 1447.8,
+      "last": 1150.8
+     },
+     "gpuClockMHz": {
+      "avg": 300.0,
+      "max": 300,
+      "min": 300,
+      "first": 300.0,
+      "last": 300.0
+     },
+     "gpuPowerW": {
+      "avg": 0.0,
+      "max": 0.0,
+      "min": 0.0,
+      "first": 0.0,
+      "last": 0.0
+     }
+    },
+    "gpuThrottle": {
+     "thermal": false,
+     "power": false
+    },
+    "timeline": [
+     {
+      "cpuTempC": 50,
+      "cpuClockMHz": 1013,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 6.9,
+      "cpuLoad": 2.43,
+      "cpuPerfPct": 136,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 50,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 14.93,
+      "batteryRateW": null,
+      "pClockMHz": 899,
+      "eClockMHz": 1098,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858877.7854755
+     },
+     {
+      "cpuTempC": 50,
+      "cpuClockMHz": 1077,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 9.97,
+      "cpuLoad": 2.32,
+      "cpuPerfPct": 59,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 50,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 18.59,
+      "batteryRateW": -0.37,
+      "pClockMHz": 1231,
+      "eClockMHz": 961,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858879.312855
+     },
+     {
+      "cpuTempC": 70,
+      "cpuClockMHz": 3380,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 10.35,
+      "cpuLoad": 2.1,
+      "cpuPerfPct": 61,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 50,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 19.19,
+      "batteryRateW": -0.03,
+      "pClockMHz": 5125,
+      "eClockMHz": 2072,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858880.8548558
+     },
+     {
+      "cpuTempC": 50,
+      "cpuClockMHz": 1077,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 7.32,
+      "cpuLoad": 2.51,
+      "cpuPerfPct": 57,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 50,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 15.26,
+      "batteryRateW": -0.2,
+      "pClockMHz": 1165,
+      "eClockMHz": 1011,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858882.4007988
+     },
+     {
+      "cpuTempC": 49,
+      "cpuClockMHz": 1605,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 7.4,
+      "cpuLoad": 3.01,
+      "cpuPerfPct": 69,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 50,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 15.32,
+      "batteryRateW": null,
+      "pClockMHz": 948,
+      "eClockMHz": 2097,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858883.9372387
+     },
+     {
+      "cpuTempC": 49,
+      "cpuClockMHz": 1105,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 6.74,
+      "cpuLoad": 1.63,
+      "cpuPerfPct": 54,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 49,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 14.55,
+      "batteryRateW": -0.2,
+      "pClockMHz": 932,
+      "eClockMHz": 1236,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858885.4781199
+     },
+     {
+      "cpuTempC": 49,
+      "cpuClockMHz": 2147,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 7.65,
+      "cpuLoad": 2.78,
+      "cpuPerfPct": 41,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 49,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 15.63,
+      "batteryRateW": -0.39,
+      "pClockMHz": 2812,
+      "eClockMHz": 1647,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858887.0230088
+     },
+     {
+      "cpuTempC": 48,
+      "cpuClockMHz": 1483,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 6.97,
+      "cpuLoad": 6.39,
+      "cpuPerfPct": 47,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 49,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 14.71,
+      "batteryRateW": null,
+      "pClockMHz": 1165,
+      "eClockMHz": 1722,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858888.570671
+     },
+     {
+      "cpuTempC": 49,
+      "cpuClockMHz": 1405,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 7.81,
+      "cpuLoad": 5.45,
+      "cpuPerfPct": 47,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 49,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 15.97,
+      "batteryRateW": -0.26,
+      "pClockMHz": 1731,
+      "eClockMHz": 1161,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858890.121695
+     },
+     {
+      "cpuTempC": 49,
+      "cpuClockMHz": 1840,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 7.31,
+      "cpuLoad": 1.56,
+      "cpuPerfPct": 52,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 49,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 15.09,
+      "batteryRateW": null,
+      "pClockMHz": 2612,
+      "eClockMHz": 1260,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858891.6730335
+     },
+     {
+      "cpuTempC": 49,
+      "cpuClockMHz": 1341,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 7.26,
+      "cpuLoad": 1.26,
+      "cpuPerfPct": 45,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 49,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 15.07,
+      "batteryRateW": -0.23,
+      "pClockMHz": 1581,
+      "eClockMHz": 1161,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858893.216417
+     },
+     {
+      "cpuTempC": 48,
+      "cpuClockMHz": 963,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 7.19,
+      "cpuLoad": 2.18,
+      "cpuPerfPct": 128,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 49,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 15.01,
+      "batteryRateW": null,
+      "pClockMHz": 982,
+      "eClockMHz": 948,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858894.7655048
+     },
+     {
+      "cpuTempC": 49,
+      "cpuClockMHz": 1205,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 13.24,
+      "cpuLoad": 3.37,
+      "cpuPerfPct": 101,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 49,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 22.57,
+      "batteryRateW": -1.99,
+      "pClockMHz": 1464,
+      "eClockMHz": 1011,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858896.2980716
+     },
+     {
+      "cpuTempC": 49,
+      "cpuClockMHz": 2196,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 10.29,
+      "cpuLoad": 2.73,
+      "cpuPerfPct": 44,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 49,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 19.14,
+      "batteryRateW": -0.77,
+      "pClockMHz": 2230,
+      "eClockMHz": 2172,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858897.8278034
+     },
+     {
+      "cpuTempC": 49,
+      "cpuClockMHz": 913,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 6.92,
+      "cpuLoad": 5.81,
+      "cpuPerfPct": 58,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 48,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 14.59,
+      "batteryRateW": -0.1,
+      "pClockMHz": 899,
+      "eClockMHz": 924,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858899.3534553
+     },
+     {
+      "cpuTempC": 49,
+      "cpuClockMHz": 1269,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 7.5,
+      "cpuLoad": 5.87,
+      "cpuPerfPct": 48,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 48,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 15.44,
+      "batteryRateW": null,
+      "pClockMHz": 1647,
+      "eClockMHz": 986,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858900.8948202
+     },
+     {
+      "cpuTempC": 48,
+      "cpuClockMHz": 927,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 7.39,
+      "cpuLoad": 5.26,
+      "cpuPerfPct": 54,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 48,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 15.28,
+      "batteryRateW": null,
+      "pClockMHz": 932,
+      "eClockMHz": 924,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858902.4410954
+     },
+     {
+      "cpuTempC": 48,
+      "cpuClockMHz": 1533,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 7.41,
+      "cpuLoad": 1.92,
+      "cpuPerfPct": 43,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 48,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 15.41,
+      "batteryRateW": null,
+      "pClockMHz": 1082,
+      "eClockMHz": 1872,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858903.9744277
+     },
+     {
+      "cpuTempC": 48,
+      "cpuClockMHz": 1091,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 6.34,
+      "cpuLoad": 2.24,
+      "cpuPerfPct": 132,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 48,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 14.02,
+      "batteryRateW": null,
+      "pClockMHz": 1265,
+      "eClockMHz": 961,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858905.5196605
+     },
+     {
+      "cpuTempC": 48,
+      "cpuClockMHz": 906,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 9.13,
+      "cpuLoad": 1.77,
+      "cpuPerfPct": 56,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 48,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 17.4,
+      "batteryRateW": -0.09,
+      "pClockMHz": 899,
+      "eClockMHz": 911,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858907.0662491
+     },
+     {
+      "cpuTempC": 48,
+      "cpuClockMHz": 1219,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 7.21,
+      "cpuLoad": 2.76,
+      "cpuPerfPct": 41,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 48,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 15.15,
+      "batteryRateW": -0.31,
+      "pClockMHz": 1398,
+      "eClockMHz": 1086,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858908.6126904
+     }
+    ]
+   }
+  },
+  "cpu-st": {
+   "seconds": 15.1,
+   "sensors": {
+    "samples": 9,
+    "agg": {
+     "cpuTempC": {
+      "avg": 95.0,
+      "max": 98,
+      "min": 88,
+      "first": 97.5,
+      "last": 94.5
+     },
+     "cpuClockMHz": {
+      "avg": 4414.4,
+      "max": 4471,
+      "min": 4343,
+      "first": 4464.0,
+      "last": 4410.5
+     },
+     "cpuFreqMHz": {
+      "avg": 2320.0,
+      "max": 2320,
+      "min": 2320,
+      "first": 2320.0,
+      "last": 2320.0
+     },
+     "cpuPowerW": {
+      "avg": 38.8,
+      "max": 44.7,
+      "min": 31.2,
+      "first": 36.4,
+      "last": 41.1
+     },
+     "cpuLoad": {
+      "avg": 6.2,
+      "max": 7.0,
+      "min": 4.0,
+      "first": 5.0,
+      "last": 6.5
+     },
+     "cpuPerfPct": {
+      "avg": 186.8,
+      "max": 195,
+      "min": 177,
+      "first": 192.5,
+      "last": 180.5
+     },
+     "cpuPerfLimitPct": {
+      "avg": 89.0,
+      "max": 89,
+      "min": 89,
+      "first": 89.0,
+      "last": 89.0
+     },
+     "thermalPassiveLimit": {
+      "avg": 100.0,
+      "max": 100,
+      "min": 100,
+      "first": 100.0,
+      "last": 100.0
+     },
+     "nvmeTempC": {
+      "avg": 47.0,
+      "max": 47,
+      "min": 47,
+      "first": 47.0,
+      "last": 47.0
+     },
+     "skinZoneC": {
+      "avg": 27.9,
+      "max": 27.9,
+      "min": 27.9,
+      "first": 27.9,
+      "last": 27.9
+     },
+     "cpuPlatformW": {
+      "avg": 52.1,
+      "max": 59.0,
+      "min": 43.3,
+      "first": 49.3,
+      "last": 54.8
+     },
+     "batteryRateW": {
+      "avg": -1.6,
+      "max": -0.3,
+      "min": -2.6,
+      "first": -1.2,
+      "last": -2.0
+     },
+     "pClockMHz": {
+      "avg": 5091.9,
+      "max": 5175,
+      "min": 4942,
+      "first": 5158.5,
+      "last": 5042.0
+     },
+     "eClockMHz": {
+      "avg": 3906.3,
+      "max": 3956,
+      "min": 3806,
+      "first": 3944.0,
+      "last": 3937.5
+     },
+     "gpuClockMHz": {
+      "avg": 300.0,
+      "max": 300,
+      "min": 300,
+      "first": 300.0,
+      "last": 300.0
+     },
+     "gpuPowerW": {
+      "avg": 0.0,
+      "max": 0.0,
+      "min": 0.0,
+      "first": 0.0,
+      "last": 0.0
+     }
+    },
+    "gpuThrottle": {
+     "thermal": false,
+     "power": false
+    },
+    "timeline": [
+     {
+      "cpuTempC": 97,
+      "cpuClockMHz": 4471,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 31.25,
+      "cpuLoad": 3.99,
+      "cpuPerfPct": 190,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 47,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 43.32,
+      "batteryRateW": -0.26,
+      "pClockMHz": 5175,
+      "eClockMHz": 3944,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.03,
+      "gpuLoad": null,
+      "ts": 1795858913.256158
+     },
+     {
+      "cpuTempC": 98,
+      "cpuClockMHz": 4457,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 41.63,
+      "cpuLoad": 6,
+      "cpuPerfPct": 195,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 47,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 55.34,
+      "batteryRateW": -2.19,
+      "pClockMHz": 5142,
+      "eClockMHz": 3944,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858914.9430084
+     },
+     {
+      "cpuTempC": 96,
+      "cpuClockMHz": 4422,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 37.81,
+      "cpuLoad": 6.48,
+      "cpuPerfPct": 179,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 47,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 50.83,
+      "batteryRateW": -1.4,
+      "pClockMHz": 5092,
+      "eClockMHz": 3919,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858916.4804537
+     },
+     {
+      "cpuTempC": 97,
+      "cpuClockMHz": 4343,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 33.88,
+      "cpuLoad": 6.76,
+      "cpuPerfPct": 186,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 47,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 46.24,
+      "batteryRateW": -1.02,
+      "pClockMHz": 5059,
+      "eClockMHz": 3806,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858918.1162863
+     },
+     {
+      "cpuTempC": 97,
+      "cpuClockMHz": 4422,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 38.16,
+      "cpuLoad": 5.91,
+      "cpuPerfPct": 193,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 47,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 51.2,
+      "batteryRateW": -1.1,
+      "pClockMHz": 5125,
+      "eClockMHz": 3894,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858919.6530557
+     },
+     {
+      "cpuTempC": 93,
+      "cpuClockMHz": 4422,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 41.47,
+      "cpuLoad": 6.18,
+      "cpuPerfPct": 190,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 47,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 55.13,
+      "batteryRateW": -2.03,
+      "pClockMHz": 5125,
+      "eClockMHz": 3894,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858921.1844387
+     },
+     {
+      "cpuTempC": 88,
+      "cpuClockMHz": 4372,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 43.17,
+      "cpuLoad": 6.97,
+      "cpuPerfPct": 187,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 47,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 57.3,
+      "batteryRateW": -2.59,
+      "pClockMHz": 5025,
+      "eClockMHz": 3881,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858922.7172987
+     },
+     {
+      "cpuTempC": 92,
+      "cpuClockMHz": 4464,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 44.66,
+      "cpuLoad": 6.48,
+      "cpuPerfPct": 184,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 47,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 58.99,
+      "batteryRateW": -2.41,
+      "pClockMHz": 5142,
+      "eClockMHz": 3956,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858924.2374275
+     },
+     {
+      "cpuTempC": 97,
+      "cpuClockMHz": 4357,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 37.58,
+      "cpuLoad": 6.58,
+      "cpuPerfPct": 177,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 47,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 50.63,
+      "batteryRateW": -1.65,
+      "pClockMHz": 4942,
+      "eClockMHz": 3919,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858925.788317
+     }
+    ]
+   }
+  },
+  "cpu-mt": {
+   "seconds": 40.2,
+   "sensors": {
+    "samples": 12,
+    "agg": {
+     "cpuTempC": {
+      "avg": 95.1,
+      "max": 100,
+      "min": 88,
+      "first": 93.0,
+      "last": 92.3
+     },
+     "cpuClockMHz": {
+      "avg": 2935.2,
+      "max": 3309,
+      "min": 2617,
+      "first": 3285.3,
+      "last": 2636.3
+     },
+     "cpuFreqMHz": {
+      "avg": 2320.0,
+      "max": 2320,
+      "min": 2320,
+      "first": 2320.0,
+      "last": 2320.0
+     },
+     "cpuPowerW": {
+      "avg": 50.2,
+      "max": 64.0,
+      "min": 39.7,
+      "first": 60.6,
+      "last": 39.9
+     },
+     "cpuLoad": {
+      "avg": 95.0,
+      "max": 99.7,
+      "min": 58,
+      "first": 85.4,
+      "last": 98.0
+     },
+     "cpuPerfPct": {
+      "avg": 116.0,
+      "max": 131,
+      "min": 105,
+      "first": 130.3,
+      "last": 105.0
+     },
+     "cpuPerfLimitPct": {
+      "avg": 89.0,
+      "max": 89,
+      "min": 89,
+      "first": 89.0,
+      "last": 89.0
+     },
+     "thermalPassiveLimit": {
+      "avg": 100.0,
+      "max": 100,
+      "min": 100,
+      "first": 100.0,
+      "last": 100.0
+     },
+     "nvmeTempC": {
+      "avg": 47.3,
+      "max": 48,
+      "min": 47,
+      "first": 47.0,
+      "last": 48.0
+     },
+     "skinZoneC": {
+      "avg": 27.9,
+      "max": 27.9,
+      "min": 27.9,
+      "first": 27.9,
+      "last": 27.9
+     },
+     "cpuPlatformW": {
+      "avg": 67.5,
+      "max": 84.8,
+      "min": 54.4,
+      "first": 80.7,
+      "last": 54.7
+     },
+     "batteryRateW": {
+      "avg": -15.1,
+      "max": -5.1,
+      "min": -23.7,
+      "first": -22.9,
+      "last": -6.3
+     },
+     "pClockMHz": {
+      "avg": 3316.8,
+      "max": 3727,
+      "min": 2995,
+      "first": 3710.7,
+      "last": 3000.7
+     },
+     "eClockMHz": {
+      "avg": 2649.0,
+      "max": 2995,
+      "min": 2334,
+      "first": 2966.0,
+      "last": 2363.0
+     },
+     "gpuClockMHz": {
+      "avg": 300.0,
+      "max": 300,
+      "min": 300,
+      "first": 300.0,
+      "last": 300.0
+     },
+     "gpuPowerW": {
+      "avg": 0.0,
+      "max": 0.0,
+      "min": 0.0,
+      "first": 0.0,
+      "last": 0.0
+     }
+    },
+    "gpuThrottle": {
+     "thermal": false,
+     "power": false
+    },
+    "timeline": [
+     {
+      "cpuTempC": 88,
+      "cpuClockMHz": 3309,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 53.98,
+      "cpuLoad": 58,
+      "cpuPerfPct": 131,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 47,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 72.64,
+      "batteryRateW": -22.3,
+      "pClockMHz": 3727,
+      "eClockMHz": 2995,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858933.087603
+     },
+     {
+      "cpuTempC": 94,
+      "cpuClockMHz": 3288,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 63.97,
+      "cpuLoad": 99.69,
+      "cpuPerfPct": 131,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 47,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 84.75,
+      "batteryRateW": -23.57,
+      "pClockMHz": 3711,
+      "eClockMHz": 2970,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858936.530166
+     },
+     {
+      "cpuTempC": 97,
+      "cpuClockMHz": 3259,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 63.92,
+      "cpuLoad": 98.57,
+      "cpuPerfPct": 129,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 47,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 84.8,
+      "batteryRateW": -23.67,
+      "pClockMHz": 3694,
+      "eClockMHz": 2933,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858939.116942
+     },
+     {
+      "cpuTempC": 100,
+      "cpuClockMHz": 3159,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 60.22,
+      "cpuLoad": 98.22,
+      "cpuPerfPct": 123,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 47,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 80.27,
+      "batteryRateW": -17.5,
+      "pClockMHz": 3561,
+      "eClockMHz": 2858,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858942.7800524
+     },
+     {
+      "cpuTempC": 100,
+      "cpuClockMHz": 3045,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 55.17,
+      "cpuLoad": 99.14,
+      "cpuPerfPct": 119,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 47,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 73.81,
+      "batteryRateW": -11.7,
+      "pClockMHz": 3428,
+      "eClockMHz": 2758,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858946.5096676
+     },
+     {
+      "cpuTempC": 98,
+      "cpuClockMHz": 2981,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 52.02,
+      "cpuLoad": 98.34,
+      "cpuPerfPct": 118,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 47,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 69.75,
+      "batteryRateW": -9.6,
+      "pClockMHz": 3361,
+      "eClockMHz": 2696,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858949.2098382
+     },
+     {
+      "cpuTempC": 97,
+      "cpuClockMHz": 2974,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 50.31,
+      "cpuLoad": 96.86,
+      "cpuPerfPct": 116,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 47,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 67.63,
+      "batteryRateW": -7.44,
+      "pClockMHz": 3311,
+      "eClockMHz": 2721,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858952.3708272
+     },
+     {
+      "cpuTempC": 96,
+      "cpuClockMHz": 2646,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 42.92,
+      "cpuLoad": 97.68,
+      "cpuPerfPct": 105,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 47,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 58.28,
+      "batteryRateW": -5.07,
+      "pClockMHz": 2995,
+      "eClockMHz": 2384,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858955.4296007
+     },
+     {
+      "cpuTempC": 94,
+      "cpuClockMHz": 2653,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 39.7,
+      "cpuLoad": 99.36,
+      "cpuPerfPct": 105,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 48,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 54.39,
+      "batteryRateW": null,
+      "pClockMHz": 3012,
+      "eClockMHz": 2384,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858959.4255097
+     },
+     {
+      "cpuTempC": 93,
+      "cpuClockMHz": 2660,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 39.82,
+      "cpuLoad": 97.4,
+      "cpuPerfPct": 105,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 48,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 54.53,
+      "batteryRateW": null,
+      "pClockMHz": 3012,
+      "eClockMHz": 2396,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.03,
+      "gpuLoad": null,
+      "ts": 1795858963.846746
+     },
+     {
+      "cpuTempC": 91,
+      "cpuClockMHz": 2632,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 39.87,
+      "cpuLoad": 98.74,
+      "cpuPerfPct": 105,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 48,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 54.74,
+      "batteryRateW": null,
+      "pClockMHz": 2995,
+      "eClockMHz": 2359,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858967.8944616
+     },
+     {
+      "cpuTempC": 93,
+      "cpuClockMHz": 2617,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 39.92,
+      "cpuLoad": 97.76,
+      "cpuPerfPct": 105,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 48,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 54.8,
+      "batteryRateW": null,
+      "pClockMHz": 2995,
+      "eClockMHz": 2334,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858970.403693
+     }
+    ]
+   }
+  },
+  "ff-decode": {
+   "seconds": 1.8,
+   "sensors": {
+    "samples": 1,
+    "agg": {
+     "cpuTempC": {
+      "avg": 71.0,
+      "max": 71,
+      "min": 71,
+      "first": 71.0,
+      "last": 71.0
+     },
+     "cpuClockMHz": {
+      "avg": 1954.0,
+      "max": 1954,
+      "min": 1954,
+      "first": 1954.0,
+      "last": 1954.0
+     },
+     "cpuFreqMHz": {
+      "avg": 2320.0,
+      "max": 2320,
+      "min": 2320,
+      "first": 2320.0,
+      "last": 2320.0
+     },
+     "cpuPowerW": {
+      "avg": 8.8,
+      "max": 8.8,
+      "min": 8.8,
+      "first": 8.8,
+      "last": 8.8
+     },
+     "cpuLoad": {
+      "avg": 3.9,
+      "max": 3.9,
+      "min": 3.9,
+      "first": 3.9,
+      "last": 3.9
+     },
+     "cpuPerfPct": {
+      "avg": 149.0,
+      "max": 149,
+      "min": 149,
+      "first": 149.0,
+      "last": 149.0
+     },
+     "cpuPerfLimitPct": {
+      "avg": 89.0,
+      "max": 89,
+      "min": 89,
+      "first": 89.0,
+      "last": 89.0
+     },
+     "thermalPassiveLimit": {
+      "avg": 100.0,
+      "max": 100,
+      "min": 100,
+      "first": 100.0,
+      "last": 100.0
+     },
+     "nvmeTempC": {
+      "avg": 49.0,
+      "max": 49,
+      "min": 49,
+      "first": 49.0,
+      "last": 49.0
+     },
+     "skinZoneC": {
+      "avg": 27.9,
+      "max": 27.9,
+      "min": 27.9,
+      "first": 27.9,
+      "last": 27.9
+     },
+     "cpuPlatformW": {
+      "avg": 17.3,
+      "max": 17.3,
+      "min": 17.3,
+      "first": 17.3,
+      "last": 17.3
+     },
+     "batteryRateW": {
+      "avg": -0.1,
+      "max": -0.1,
+      "min": -0.1,
+      "first": -0.1,
+      "last": -0.1
+     },
+     "pClockMHz": {
+      "avg": 1431.0,
+      "max": 1431,
+      "min": 1431,
+      "first": 1431.0,
+      "last": 1431.0
+     },
+     "eClockMHz": {
+      "avg": 2346.0,
+      "max": 2346,
+      "min": 2346,
+      "first": 2346.0,
+      "last": 2346.0
+     },
+     "gpuClockMHz": {
+      "avg": 300.0,
+      "max": 300,
+      "min": 300,
+      "first": 300.0,
+      "last": 300.0
+     },
+     "gpuPowerW": {
+      "avg": 0.0,
+      "max": 0.0,
+      "min": 0.0,
+      "first": 0.0,
+      "last": 0.0
+     }
+    },
+    "gpuThrottle": {
+     "thermal": false,
+     "power": false
+    },
+    "timeline": [
+     {
+      "cpuTempC": 71,
+      "cpuClockMHz": 1954,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 8.81,
+      "cpuLoad": 3.93,
+      "cpuPerfPct": 149,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 49,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 17.26,
+      "batteryRateW": -0.14,
+      "pClockMHz": 1431,
+      "eClockMHz": 2346,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858976.603828
+     }
+    ]
+   }
+  },
+  "ff-effects": {
+   "seconds": 2.5,
+   "sensors": {
+    "samples": 1,
+    "agg": {
+     "cpuTempC": {
+      "avg": 94.0,
+      "max": 94,
+      "min": 94,
+      "first": 94.0,
+      "last": 94.0
+     },
+     "cpuClockMHz": {
+      "avg": 3166.0,
+      "max": 3166,
+      "min": 3166,
+      "first": 3166.0,
+      "last": 3166.0
+     },
+     "cpuFreqMHz": {
+      "avg": 2320.0,
+      "max": 2320,
+      "min": 2320,
+      "first": 2320.0,
+      "last": 2320.0
+     },
+     "cpuPowerW": {
+      "avg": 45.5,
+      "max": 45.5,
+      "min": 45.5,
+      "first": 45.5,
+      "last": 45.5
+     },
+     "cpuLoad": {
+      "avg": 36.1,
+      "max": 36.1,
+      "min": 36.1,
+      "first": 36.1,
+      "last": 36.1
+     },
+     "cpuPerfPct": {
+      "avg": 127.0,
+      "max": 127,
+      "min": 127,
+      "first": 127.0,
+      "last": 127.0
+     },
+     "cpuPerfLimitPct": {
+      "avg": 89.0,
+      "max": 89,
+      "min": 89,
+      "first": 89.0,
+      "last": 89.0
+     },
+     "thermalPassiveLimit": {
+      "avg": 100.0,
+      "max": 100,
+      "min": 100,
+      "first": 100.0,
+      "last": 100.0
+     },
+     "nvmeTempC": {
+      "avg": 50.0,
+      "max": 50,
+      "min": 50,
+      "first": 50.0,
+      "last": 50.0
+     },
+     "skinZoneC": {
+      "avg": 27.9,
+      "max": 27.9,
+      "min": 27.9,
+      "first": 27.9,
+      "last": 27.9
+     },
+     "cpuPlatformW": {
+      "avg": 63.2,
+      "max": 63.2,
+      "min": 63.2,
+      "first": 63.2,
+      "last": 63.2
+     },
+     "batteryRateW": {
+      "avg": -1.5,
+      "max": -1.5,
+      "min": -1.5,
+      "first": -1.5,
+      "last": -1.5
+     },
+     "pClockMHz": {
+      "avg": 3578.0,
+      "max": 3578,
+      "min": 3578,
+      "first": 3578.0,
+      "last": 3578.0
+     },
+     "eClockMHz": {
+      "avg": 2858.0,
+      "max": 2858,
+      "min": 2858,
+      "first": 2858.0,
+      "last": 2858.0
+     },
+     "gpuClockMHz": {
+      "avg": 300.0,
+      "max": 300,
+      "min": 300,
+      "first": 300.0,
+      "last": 300.0
+     },
+     "gpuPowerW": {
+      "avg": 0.0,
+      "max": 0.0,
+      "min": 0.0,
+      "first": 0.0,
+      "last": 0.0
+     }
+    },
+    "gpuThrottle": {
+     "thermal": false,
+     "power": false
+    },
+    "timeline": [
+     {
+      "cpuTempC": 94,
+      "cpuClockMHz": 3166,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 45.47,
+      "cpuLoad": 36.13,
+      "cpuPerfPct": 127,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 50,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 63.18,
+      "batteryRateW": -1.46,
+      "pClockMHz": 3578,
+      "eClockMHz": 2858,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.03,
+      "gpuLoad": null,
+      "ts": 1795858983.136753
+     }
+    ]
+   }
+  },
+  "ff-x264": {
+   "seconds": 11.7,
+   "sensors": {
+    "samples": 3,
+    "agg": {
+     "cpuTempC": {
+      "avg": 86.7,
+      "max": 98,
+      "min": 69,
+      "first": 69.0,
+      "last": 93.0
+     },
+     "cpuClockMHz": {
+      "avg": 2103.7,
+      "max": 2967,
+      "min": 991,
+      "first": 991.0,
+      "last": 2353.0
+     },
+     "cpuFreqMHz": {
+      "avg": 2320.0,
+      "max": 2320,
+      "min": 2320,
+      "first": 2320.0,
+      "last": 2320.0
+     },
+     "cpuPowerW": {
+      "avg": 41.5,
+      "max": 61.8,
+      "min": 11.2,
+      "first": 11.2,
+      "last": 51.6
+     },
+     "cpuLoad": {
+      "avg": 53.2,
+      "max": 100.0,
+      "min": 3.1,
+      "first": 3.1,
+      "last": 100.0
+     },
+     "cpuPerfPct": {
+      "avg": 128.3,
+      "max": 169,
+      "min": 102,
+      "first": 169.0,
+      "last": 102.0
+     },
+     "cpuPerfLimitPct": {
+      "avg": 89.0,
+      "max": 89,
+      "min": 89,
+      "first": 89.0,
+      "last": 89.0
+     },
+     "thermalPassiveLimit": {
+      "avg": 100.0,
+      "max": 100,
+      "min": 100,
+      "first": 100.0,
+      "last": 100.0
+     },
+     "nvmeTempC": {
+      "avg": 50.0,
+      "max": 50,
+      "min": 50,
+      "first": 50.0,
+      "last": 50.0
+     },
+     "skinZoneC": {
+      "avg": 27.9,
+      "max": 27.9,
+      "min": 27.9,
+      "first": 27.9,
+      "last": 27.9
+     },
+     "cpuPlatformW": {
+      "avg": 58.7,
+      "max": 84.5,
+      "min": 20.5,
+      "first": 20.5,
+      "last": 71.2
+     },
+     "batteryRateW": {
+      "avg": -13.3,
+      "max": -1.1,
+      "min": -25.4,
+      "first": -1.1,
+      "last": -25.4
+     },
+     "pClockMHz": {
+      "avg": 2363.0,
+      "max": 3345,
+      "min": 1048,
+      "first": 1048.0,
+      "last": 2696.0
+     },
+     "eClockMHz": {
+      "avg": 1909.3,
+      "max": 2683,
+      "min": 948,
+      "first": 948.0,
+      "last": 2097.0
+     },
+     "gpuClockMHz": {
+      "avg": 300.0,
+      "max": 300,
+      "min": 300,
+      "first": 300.0,
+      "last": 300.0
+     },
+     "gpuPowerW": {
+      "avg": 0.0,
+      "max": 0.0,
+      "min": 0.0,
+      "first": 0.0,
+      "last": 0.0
+     }
+    },
+    "gpuThrottle": {
+     "thermal": false,
+     "power": false
+    },
+    "timeline": [
+     {
+      "cpuTempC": 69,
+      "cpuClockMHz": 991,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 11.18,
+      "cpuLoad": 3.06,
+      "cpuPerfPct": 169,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 50,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 20.47,
+      "batteryRateW": -1.14,
+      "pClockMHz": 1048,
+      "eClockMHz": 948,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858987.7555125
+     },
+     {
+      "cpuTempC": 98,
+      "cpuClockMHz": 2967,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 61.76,
+      "cpuLoad": 56.72,
+      "cpuPerfPct": 114,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 50,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 84.51,
+      "batteryRateW": -25.39,
+      "pClockMHz": 3345,
+      "eClockMHz": 2683,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858995.1616917
+     },
+     {
+      "cpuTempC": 93,
+      "cpuClockMHz": 2353,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 51.64,
+      "cpuLoad": 99.96,
+      "cpuPerfPct": 102,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 50,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 71.19,
+      "batteryRateW": null,
+      "pClockMHz": 2696,
+      "eClockMHz": 2097,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795858999.244494
+     }
+    ]
+   }
+  },
+  "ff-x264-4k": {
+   "seconds": 32.5,
+   "sensors": {
+    "samples": 2,
+    "agg": {
+     "cpuTempC": {
+      "avg": 98.0,
+      "max": 98,
+      "min": 98,
+      "first": 98.0,
+      "last": 98.0
+     },
+     "cpuClockMHz": {
+      "avg": 3113.0,
+      "max": 3416,
+      "min": 2810,
+      "first": 3416.0,
+      "last": 2810.0
+     },
+     "cpuFreqMHz": {
+      "avg": 2320.0,
+      "max": 2320,
+      "min": 2320,
+      "first": 2320.0,
+      "last": 2320.0
+     },
+     "cpuPowerW": {
+      "avg": 45.4,
+      "max": 57.2,
+      "min": 33.6,
+      "first": 33.6,
+      "last": 57.2
+     },
+     "cpuLoad": {
+      "avg": 47.6,
+      "max": 77.4,
+      "min": 17.9,
+      "first": 17.9,
+      "last": 77.4
+     },
+     "cpuPerfPct": {
+      "avg": 109.0,
+      "max": 124,
+      "min": 94,
+      "first": 124.0,
+      "last": 94.0
+     },
+     "cpuPerfLimitPct": {
+      "avg": 89.0,
+      "max": 89,
+      "min": 89,
+      "first": 89.0,
+      "last": 89.0
+     },
+     "thermalPassiveLimit": {
+      "avg": 100.0,
+      "max": 100,
+      "min": 100,
+      "first": 100.0,
+      "last": 100.0
+     },
+     "nvmeTempC": {
+      "avg": 50.0,
+      "max": 50,
+      "min": 50,
+      "first": 50.0,
+      "last": 50.0
+     },
+     "skinZoneC": {
+      "avg": 27.9,
+      "max": 27.9,
+      "min": 27.9,
+      "first": 27.9,
+      "last": 27.9
+     },
+     "cpuPlatformW": {
+      "avg": 63.6,
+      "max": 78.9,
+      "min": 48.3,
+      "first": 48.3,
+      "last": 78.9
+     },
+     "batteryRateW": {
+      "avg": -0.6,
+      "max": -0.6,
+      "min": -0.6,
+      "first": -0.6,
+      "last": -0.6
+     },
+     "pClockMHz": {
+      "avg": 3552.5,
+      "max": 3827,
+      "min": 3278,
+      "first": 3827.0,
+      "last": 3278.0
+     },
+     "eClockMHz": {
+      "avg": 2783.5,
+      "max": 3108,
+      "min": 2459,
+      "first": 3108.0,
+      "last": 2459.0
+     },
+     "gpuClockMHz": {
+      "avg": 300.0,
+      "max": 300,
+      "min": 300,
+      "first": 300.0,
+      "last": 300.0
+     },
+     "gpuPowerW": {
+      "avg": 0.0,
+      "max": 0.0,
+      "min": 0.0,
+      "first": 0.0,
+      "last": 0.0
+     }
+    },
+    "gpuThrottle": {
+     "thermal": false,
+     "power": false
+    },
+    "timeline": [
+     {
+      "cpuTempC": 98,
+      "cpuClockMHz": 3416,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 33.64,
+      "cpuLoad": 17.87,
+      "cpuPerfPct": 124,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 50,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 48.29,
+      "batteryRateW": -0.63,
+      "pClockMHz": 3827,
+      "eClockMHz": 3108,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795859004.000781
+     },
+     {
+      "cpuTempC": 98,
+      "cpuClockMHz": 2810,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 57.19,
+      "cpuLoad": 77.36,
+      "cpuPerfPct": 94,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 50,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 78.91,
+      "batteryRateW": null,
+      "pClockMHz": 3278,
+      "eClockMHz": 2459,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795859031.7322912
+     }
+    ]
+   }
+  },
+  "ff-hw": {
+   "seconds": 2.9,
+   "sensors": {
+    "samples": 1,
+    "agg": {
+     "cpuTempC": {
+      "avg": 98.0,
+      "max": 98,
+      "min": 98,
+      "first": 98.0,
+      "last": 98.0
+     },
+     "cpuClockMHz": {
+      "avg": 4065.0,
+      "max": 4065,
+      "min": 4065,
+      "first": 4065.0,
+      "last": 4065.0
+     },
+     "cpuFreqMHz": {
+      "avg": 2320.0,
+      "max": 2320,
+      "min": 2320,
+      "first": 2320.0,
+      "last": 2320.0
+     },
+     "cpuPowerW": {
+      "avg": 26.8,
+      "max": 26.8,
+      "min": 26.8,
+      "first": 26.8,
+      "last": 26.8
+     },
+     "cpuLoad": {
+      "avg": 5.2,
+      "max": 5.2,
+      "min": 5.2,
+      "first": 5.2,
+      "last": 5.2
+     },
+     "cpuPerfPct": {
+      "avg": 124.0,
+      "max": 124,
+      "min": 124,
+      "first": 124.0,
+      "last": 124.0
+     },
+     "cpuPerfLimitPct": {
+      "avg": 89.0,
+      "max": 89,
+      "min": 89,
+      "first": 89.0,
+      "last": 89.0
+     },
+     "thermalPassiveLimit": {
+      "avg": 100.0,
+      "max": 100,
+      "min": 100,
+      "first": 100.0,
+      "last": 100.0
+     },
+     "nvmeTempC": {
+      "avg": 53.0,
+      "max": 53,
+      "min": 53,
+      "first": 53.0,
+      "last": 53.0
+     },
+     "skinZoneC": {
+      "avg": 27.9,
+      "max": 27.9,
+      "min": 27.9,
+      "first": 27.9,
+      "last": 27.9
+     },
+     "cpuPlatformW": {
+      "avg": 39.6,
+      "max": 39.6,
+      "min": 39.6,
+      "first": 39.6,
+      "last": 39.6
+     },
+     "batteryRateW": {
+      "avg": -0.1,
+      "max": -0.1,
+      "min": -0.1,
+      "first": -0.1,
+      "last": -0.1
+     },
+     "pClockMHz": {
+      "avg": 4792.0,
+      "max": 4792,
+      "min": 4792,
+      "first": 4792.0,
+      "last": 4792.0
+     },
+     "eClockMHz": {
+      "avg": 3519.0,
+      "max": 3519,
+      "min": 3519,
+      "first": 3519.0,
+      "last": 3519.0
+     },
+     "gpuClockMHz": {
+      "avg": 1500.0,
+      "max": 1500,
+      "min": 1500,
+      "first": 1500.0,
+      "last": 1500.0
+     },
+     "gpuPowerW": {
+      "avg": 0.3,
+      "max": 0.3,
+      "min": 0.3,
+      "first": 0.3,
+      "last": 0.3
+     }
+    },
+    "gpuThrottle": {
+     "thermal": false,
+     "power": false
+    },
+    "timeline": [
+     {
+      "cpuTempC": 98,
+      "cpuClockMHz": 4065,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 26.76,
+      "cpuLoad": 5.15,
+      "cpuPerfPct": 124,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 53,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 39.65,
+      "batteryRateW": -0.09,
+      "pClockMHz": 4792,
+      "eClockMHz": 3519,
+      "gpuTempC": null,
+      "gpuClockMHz": 1500,
+      "gpuPowerW": 0.31,
+      "gpuLoad": null,
+      "ts": 1795859040.1445682
+     }
+    ]
+   }
+  },
+  "game": {
+   "seconds": 15.0,
+   "sensors": {
+    "samples": 10,
+    "agg": {
+     "cpuTempC": {
+      "avg": 82.6,
+      "max": 93,
+      "min": 75,
+      "first": 91.0,
+      "last": 76.0
+     },
+     "cpuClockMHz": {
+      "avg": 4321.8,
+      "max": 4500,
+      "min": 3965,
+      "first": 4040.0,
+      "last": 4436.0
+     },
+     "cpuFreqMHz": {
+      "avg": 2320.0,
+      "max": 2320,
+      "min": 2320,
+      "first": 2320.0,
+      "last": 2320.0
+     },
+     "cpuPowerW": {
+      "avg": 35.4,
+      "max": 56.0,
+      "min": 29.1,
+      "first": 44.7,
+      "last": 31.2
+     },
+     "cpuLoad": {
+      "avg": 8.4,
+      "max": 14.3,
+      "min": 4.3,
+      "first": 7.8,
+      "last": 7.0
+     },
+     "cpuPerfPct": {
+      "avg": 145.6,
+      "max": 148,
+      "min": 139,
+      "first": 139.5,
+      "last": 147.5
+     },
+     "cpuPerfLimitPct": {
+      "avg": 89.0,
+      "max": 89,
+      "min": 89,
+      "first": 89.0,
+      "last": 89.0
+     },
+     "thermalPassiveLimit": {
+      "avg": 100.0,
+      "max": 100,
+      "min": 100,
+      "first": 100.0,
+      "last": 100.0
+     },
+     "nvmeTempC": {
+      "avg": 54.0,
+      "max": 54,
+      "min": 54,
+      "first": 54.0,
+      "last": 54.0
+     },
+     "skinZoneC": {
+      "avg": 27.9,
+      "max": 27.9,
+      "min": 27.9,
+      "first": 27.9,
+      "last": 27.9
+     },
+     "cpuPlatformW": {
+      "avg": 49.3,
+      "max": 73.2,
+      "min": 42.8,
+      "first": 59.9,
+      "last": 44.7
+     },
+     "batteryRateW": {
+      "avg": -3.5,
+      "max": -0.1,
+      "min": -12.8,
+      "first": -6.5,
+      "last": -1.3
+     },
+     "pClockMHz": {
+      "avg": 4902.2,
+      "max": 5158,
+      "min": 4343,
+      "first": 4676.0,
+      "last": 5075.0
+     },
+     "eClockMHz": {
+      "avg": 3886.3,
+      "max": 4006,
+      "min": 3532,
+      "first": 3563.0,
+      "last": 3956.0
+     },
+     "gpuClockMHz": {
+      "avg": 300.0,
+      "max": 300,
+      "min": 300,
+      "first": 300.0,
+      "last": 300.0
+     },
+     "gpuPowerW": {
+      "avg": 0.1,
+      "max": 0.2,
+      "min": 0.0,
+      "first": 0.1,
+      "last": 0.0
+     }
+    },
+    "gpuThrottle": {
+     "thermal": false,
+     "power": false
+    },
+    "timeline": [
+     {
+      "cpuTempC": 89,
+      "cpuClockMHz": 4115,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 33.31,
+      "cpuLoad": 4.29,
+      "cpuPerfPct": 139,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 54,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 46.53,
+      "batteryRateW": -0.12,
+      "pClockMHz": 4809,
+      "eClockMHz": 3594,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795859046.3233051
+     },
+     {
+      "cpuTempC": 93,
+      "cpuClockMHz": 3965,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 56.02,
+      "cpuLoad": 11.25,
+      "cpuPerfPct": 140,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 54,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 73.2,
+      "batteryRateW": -12.85,
+      "pClockMHz": 4543,
+      "eClockMHz": 3532,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.23,
+      "gpuLoad": null,
+      "ts": 1795859047.8753848
+     },
+     {
+      "cpuTempC": 81,
+      "cpuClockMHz": 4457,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 42.84,
+      "cpuLoad": 14.33,
+      "cpuPerfPct": 147,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 54,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 57.9,
+      "batteryRateW": -10.97,
+      "pClockMHz": 5109,
+      "eClockMHz": 3969,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.07,
+      "gpuLoad": null,
+      "ts": 1795859049.3958447
+     },
+     {
+      "cpuTempC": 84,
+      "cpuClockMHz": 4443,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 32.66,
+      "cpuLoad": 8.67,
+      "cpuPerfPct": 146,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 54,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 45.6,
+      "batteryRateW": -1.8,
+      "pClockMHz": 5092,
+      "eClockMHz": 3956,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795859050.94192
+     },
+     {
+      "cpuTempC": 77,
+      "cpuClockMHz": 4143,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 32.1,
+      "cpuLoad": 9.37,
+      "cpuPerfPct": 147,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 54,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 44.93,
+      "batteryRateW": -1.8,
+      "pClockMHz": 4343,
+      "eClockMHz": 3994,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.05,
+      "gpuLoad": null,
+      "ts": 1795859052.4732955
+     },
+     {
+      "cpuTempC": 83,
+      "cpuClockMHz": 4422,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 32.69,
+      "cpuLoad": 8.64,
+      "cpuPerfPct": 148,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 54,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 46.03,
+      "batteryRateW": -1.79,
+      "pClockMHz": 5042,
+      "eClockMHz": 3956,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.03,
+      "gpuLoad": null,
+      "ts": 1795859054.0027661
+     },
+     {
+      "cpuTempC": 85,
+      "cpuClockMHz": 4379,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 31.9,
+      "cpuLoad": 7.62,
+      "cpuPerfPct": 147,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 54,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 45.14,
+      "batteryRateW": -1.52,
+      "pClockMHz": 4892,
+      "eClockMHz": 3994,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.03,
+      "gpuLoad": null,
+      "ts": 1795859055.5423427
+     },
+     {
+      "cpuTempC": 82,
+      "cpuClockMHz": 4422,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 30.18,
+      "cpuLoad": 6.21,
+      "cpuPerfPct": 147,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 54,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 44.61,
+      "batteryRateW": -1.67,
+      "pClockMHz": 5042,
+      "eClockMHz": 3956,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.03,
+      "gpuLoad": null,
+      "ts": 1795859057.0938578
+     },
+     {
+      "cpuTempC": 75,
+      "cpuClockMHz": 4500,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 29.09,
+      "cpuLoad": 5.95,
+      "cpuPerfPct": 147,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 54,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 42.76,
+      "batteryRateW": -1.19,
+      "pClockMHz": 5158,
+      "eClockMHz": 4006,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795859058.641809
+     },
+     {
+      "cpuTempC": 77,
+      "cpuClockMHz": 4372,
+      "cpuFreqMHz": 2320,
+      "cpuPowerW": 33.37,
+      "cpuLoad": 8.02,
+      "cpuPerfPct": 148,
+      "cpuPerfLimitPct": 89,
+      "fanRpm": null,
+      "thermalPassiveLimit": 100,
+      "nvmeTempC": 54,
+      "skinZoneC": 27.9,
+      "cpuPlatformW": 46.69,
+      "batteryRateW": -1.4,
+      "pClockMHz": 4992,
+      "eClockMHz": 3906,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.03,
+      "gpuLoad": null,
+      "ts": 1795859060.1813614
+     }
+    ]
+   }
+  }
+ },
+ "errors": {},
+ "sensorDump": {
+  "cpu-mt": [
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #1 Thread #1",
+    96.51
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #1 Thread #2",
+    96.72
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #2 Thread #1",
+    97.81
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #2 Thread #2",
+    97.81
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #3 Thread #1",
+    98.91
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #3 Thread #2",
+    98.18
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #4 Thread #1",
+    97.45
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #4 Thread #2",
+    97.81
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #5 Thread #1",
+    97.45
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #5 Thread #2",
+    97.81
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #6 Thread #1",
+    97.81
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #6 Thread #2",
+    98.54
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #7",
+    97.08
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #8",
+    97.08
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #9",
+    98.18
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #10",
+    97.81
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #11",
+    98.54
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #12",
+    97.08
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #13",
+    98.18
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #14",
+    98.54
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Total",
+    97.76
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core Max",
+    98.91
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "Core Max",
+    93
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "Core Average",
+    87.79
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "P-Core #1",
+    87
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "P-Core #2",
+    88
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "P-Core #3",
+    89
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "P-Core #4",
+    93
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "P-Core #5",
+    89
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "P-Core #6",
+    87
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "E-Core #1",
+    87
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "E-Core #2",
+    87
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "E-Core #3",
+    87
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "E-Core #4",
+    87
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "E-Core #5",
+    87
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "E-Core #6",
+    87
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "E-Core #7",
+    87
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "E-Core #8",
+    87
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "CPU Package",
+    93
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "P-Core #1 Distance to TjMax",
+    13
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "P-Core #2 Distance to TjMax",
+    12
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "P-Core #3 Distance to TjMax",
+    11
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "P-Core #4 Distance to TjMax",
+    7
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "P-Core #5 Distance to TjMax",
+    11
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "P-Core #6 Distance to TjMax",
+    13
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "E-Core #1 Distance to TjMax",
+    13
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "E-Core #2 Distance to TjMax",
+    13
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "E-Core #3 Distance to TjMax",
+    13
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "E-Core #4 Distance to TjMax",
+    13
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "E-Core #5 Distance to TjMax",
+    13
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "E-Core #6 Distance to TjMax",
+    13
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "E-Core #7 Distance to TjMax",
+    13
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "E-Core #8 Distance to TjMax",
+    13
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Clock",
+    "P-Core #1",
+    2995.22
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Clock",
+    "P-Core #2",
+    2995.22
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Clock",
+    "P-Core #3",
+    2995.22
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Clock",
+    "P-Core #4",
+    2995.22
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Clock",
+    "P-Core #5",
+    2995.22
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Clock",
+    "P-Core #6",
+    2995.22
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Clock",
+    "E-Core #1",
+    2396.17
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Clock",
+    "E-Core #2",
+    2396.17
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Clock",
+    "E-Core #3",
+    2396.17
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Clock",
+    "E-Core #4",
+    2296.33
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Clock",
+    "E-Core #5",
+    2296.33
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Clock",
+    "E-Core #6",
+    2296.33
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Clock",
+    "E-Core #7",
+    2296.33
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Clock",
+    "E-Core #8",
+    2296.33
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Power",
+    "CPU Package",
+    39.92
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Power",
+    "CPU Cores",
+    35.67
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Power",
+    "CPU Memory",
+    0
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Power",
+    "CPU Platform",
+    54.8
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Voltage",
+    "CPU Core",
+    0.84
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Voltage",
+    "P-Core #1",
+    0.84
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Voltage",
+    "P-Core #2",
+    0.84
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Voltage",
+    "P-Core #3",
+    0.84
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Voltage",
+    "P-Core #4",
+    0.84
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Voltage",
+    "P-Core #5",
+    0.83
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Voltage",
+    "P-Core #6",
+    0.83
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Voltage",
+    "E-Core #1",
+    0.84
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Voltage",
+    "E-Core #2",
+    0.84
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Voltage",
+    "E-Core #3",
+    0.84
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Voltage",
+    "E-Core #4",
+    0.84
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Voltage",
+    "E-Core #5",
+    0.84
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Voltage",
+    "E-Core #6",
+    0.84
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Voltage",
+    "E-Core #7",
+    0.84
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Voltage",
+    "E-Core #8",
+    0.84
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Clock",
+    "Bus Speed",
+    99.84
+   ],
+   [
+    "Virtual Memory",
+    "Data",
+    "Memory Used",
+    10.24
+   ],
+   [
+    "Virtual Memory",
+    "Data",
+    "Memory Available",
+    8.24
+   ],
+   [
+    "Virtual Memory",
+    "Load",
+    "Memory",
+    55.43
+   ],
+   [
+    "Total Memory",
+    "Data",
+    "Memory Used",
+    8.29
+   ],
+   [
+    "Total Memory",
+    "Data",
+    "Memory Available",
+    7.44
+   ],
+   [
+    "Total Memory",
+    "Load",
+    "Memory",
+    52.68
+   ],
+   [
+    "Intel(R) Iris(R) Xe Graphics",
+    "Clock",
+    "GPU Core",
+    300
+   ],
+   [
+    "Intel(R) Iris(R) Xe Graphics",
+    "Voltage",
+    "GPU Core",
+    0.2
+   ],
+   [
+    "Intel(R) Iris(R) Xe Graphics",
+    "Power",
+    "GPU Power",
+    0.02
+   ],
+   [
+    "Intel(R) Iris(R) Xe Graphics",
+    "SmallData",
+    "D3D Shared Memory Total",
+    8054.12
+   ],
+   [
+    "Intel(R) Iris(R) Xe Graphics",
+    "SmallData",
+    "D3D Shared Memory Free",
+    7184.62
+   ],
+   [
+    "Intel(R) Iris(R) Xe Graphics",
+    "SmallData",
+    "D3D Shared Memory Used",
+    863.56
+   ],
+   [
+    "Intel(R) Iris(R) Xe Graphics",
+    "Load",
+    "D3D 3D",
+    0.94
+   ],
+   [
+    "Intel(R) Iris(R) Xe Graphics",
+    "Load",
+    "D3D Video Decode",
+    0
+   ],
+   [
+    "Intel(R) Iris(R) Xe Graphics",
+    "Load",
+    "D3D Copy",
+    0
+   ],
+   [
+    "Intel(R) Iris(R) Xe Graphics",
+    "Load",
+    "D3D Video Processing",
+    0
+   ],
+   [
+    "Intel(R) Iris(R) Xe Graphics",
+    "Load",
+    "D3D Video Decode",
+    0
+   ],
+   [
+    "Intel(R) Iris(R) Xe Graphics",
+    "Load",
+    "D3D ",
+    0
+   ],
+   [
+    "Intel(R) Iris(R) Xe Graphics",
+    "Load",
+    "D3D ",
+    0
+   ],
+   [
+    "Intel(R) Iris(R) Xe Graphics",
+    "Load",
+    "D3D ",
+    0
+   ],
+   [
+    "Intel(R) Iris(R) Xe Graphics",
+    "Load",
+    "D3D ",
+    0
+   ],
+   [
+    "Intel(R) Iris(R) Xe Graphics",
+    "Load",
+    "D3D ",
+    0
+   ],
+   [
+    "Intel(R) Iris(R) Xe Graphics",
+    "Load",
+    "D3D Overlay",
+    0
+   ],
+   [
+    "Intel(R) Iris(R) Xe Graphics",
+    "Load",
+    "D3D ",
+    0
+   ],
+   [
+    "Intel(R) Iris(R) Xe Graphics",
+    "Load",
+    "D3D ",
+    0
+   ],
+   [
+    "321JN1024GB",
+    "Temperature",
+    "Composite Temperature",
+    48
+   ],
+   [
+    "321JN1024GB",
+    "Temperature",
+    "Warning Temperature",
+    80
+   ],
+   [
+    "321JN1024GB",
+    "Temperature",
+    "Critical Temperature",
+    82
+   ],
+   [
+    "321JN1024GB",
+    "Level",
+    "Life",
+    99
+   ],
+   [
+    "321JN1024GB",
+    "Data",
+    "Data Read",
+    26485
+   ],
+   [
+    "321JN1024GB",
+    "Data",
+    "Data Written",
+    18437
+   ],
+   [
+    "321JN1024GB",
+    "Factor",
+    "Power On Count",
+    737
+   ],
+   [
+    "321JN1024GB",
+    "Factor",
+    "Power On Hours",
+    2839
+   ],
+   [
+    "321JN1024GB",
+    "Load",
+    "Used Space",
+    72.18
+   ],
+   [
+    "321JN1024GB",
+    "Data",
+    "Free Space",
+    284.91
+   ],
+   [
+    "321JN1024GB",
+    "Data",
+    "Total Space",
+    1024.21
+   ],
+   [
+    "321JN1024GB",
+    "Load",
+    "Read Activity",
+    0
+   ],
+   [
+    "321JN1024GB",
+    "Load",
+    "Write Activity",
+    0.94
+   ],
+   [
+    "321JN1024GB",
+    "Load",
+    "Total Activity",
+    1.91
+   ],
+   [
+    "321JN1024GB",
+    "Throughput",
+    "Read Rate",
+    0
+   ],
+   [
+    "321JN1024GB",
+    "Throughput",
+    "Write Rate",
+    39609.21
+   ],
+   [
+    "321JN1024GB",
+    "Level",
+    "Available Spare",
+    100
+   ],
+   [
+    "321JN1024GB",
+    "Level",
+    "Available Spare Threshold",
+    5
+   ],
+   [
+    "321JN1024GB",
+    "Level",
+    "Percentage Used",
+    1
+   ],
+   [
+    "HB5781P1EEW-31T",
+    "Energy",
+    "Designed Capacity",
+    59424
+   ],
+   [
+    "HB5781P1EEW-31T",
+    "Energy",
+    "Fully-Charged Capacity",
+    50923
+   ],
+   [
+    "HB5781P1EEW-31T",
+    "Level",
+    "Degradation Level",
+    14.31
+   ],
+   [
+    "HB5781P1EEW-31T",
+    "Energy",
+    "Remaining Capacity",
+    50923
+   ],
+   [
+    "HB5781P1EEW-31T",
+    "Level",
+    "Charge Level",
+    100
+   ],
+   [
+    "HB5781P1EEW-31T",
+    "Voltage",
+    "Voltage",
+    12.74
+   ],
+   [
+    "HB5781P1EEW-31T",
+    "Current",
+    "Charge/Discharge Current",
+    0
+   ],
+   [
+    "HB5781P1EEW-31T",
+    "Power",
+    "Charge/Discharge Rate",
+    0
+   ]
+  ],
+  "ff-x264": [
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #1 Thread #1",
+    99.79
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #1 Thread #2",
+    99.79
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #2 Thread #1",
+    100
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #2 Thread #2",
+    100
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #3 Thread #1",
+    100
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #3 Thread #2",
+    100
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #4 Thread #1",
+    100
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #4 Thread #2",
+    100
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #5 Thread #1",
+    100
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #5 Thread #2",
+    99.79
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #6 Thread #1",
+    100
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #6 Thread #2",
+    100
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #7",
+    100
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #8",
+    100
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #9",
+    100
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #10",
+    99.79
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #11",
+    100
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #12",
+    100
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #13",
+    100
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core #14",
+    100
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Total",
+    99.96
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Load",
+    "CPU Core Max",
+    100
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "Core Max",
+    93
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "Core Average",
+    88.86
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "P-Core #1",
+    88
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "P-Core #2",
+    90
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "P-Core #3",
+    91
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "P-Core #4",
+    93
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "P-Core #5",
+    90
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "P-Core #6",
+    89
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "E-Core #1",
+    88
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "E-Core #2",
+    88
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "E-Core #3",
+    88
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "E-Core #4",
+    88
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "E-Core #5",
+    88
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "E-Core #6",
+    88
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "E-Core #7",
+    88
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "E-Core #8",
+    87
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "CPU Package",
+    92
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "P-Core #1 Distance to TjMax",
+    12
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "P-Core #2 Distance to TjMax",
+    10
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "P-Core #3 Distance to TjMax",
+    9
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "P-Core #4 Distance to TjMax",
+    7
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "P-Core #5 Distance to TjMax",
+    10
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "P-Core #6 Distance to TjMax",
+    11
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "E-Core #1 Distance to TjMax",
+    12
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "E-Core #2 Distance to TjMax",
+    12
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "E-Core #3 Distance to TjMax",
+    12
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "E-Core #4 Distance to TjMax",
+    12
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "E-Core #5 Distance to TjMax",
+    12
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "E-Core #6 Distance to TjMax",
+    12
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "E-Core #7 Distance to TjMax",
+    12
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Temperature",
+    "E-Core #8 Distance to TjMax",
+    13
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Clock",
+    "P-Core #1",
+    2695.69
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Clock",
+    "P-Core #2",
+    2695.69
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Clock",
+    "P-Core #3",
+    2695.69
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Clock",
+    "P-Core #4",
+    2695.69
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Clock",
+    "P-Core #5",
+    2695.69
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Clock",
+    "P-Core #6",
+    2695.69
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Clock",
+    "E-Core #1",
+    2096.65
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Clock",
+    "E-Core #2",
+    2096.65
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Clock",
+    "E-Core #3",
+    2096.65
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Clock",
+    "E-Core #4",
+    2096.65
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Clock",
+    "E-Core #5",
+    2096.65
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Clock",
+    "E-Core #6",
+    2096.65
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Clock",
+    "E-Core #7",
+    2096.65
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Clock",
+    "E-Core #8",
+    2096.65
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Power",
+    "CPU Package",
+    51.64
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Power",
+    "CPU Cores",
+    47.22
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Power",
+    "CPU Memory",
+    0
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Power",
+    "CPU Platform",
+    71.19
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Voltage",
+    "CPU Core",
+    0.79
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Voltage",
+    "P-Core #1",
+    0.78
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Voltage",
+    "P-Core #2",
+    0.79
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Voltage",
+    "P-Core #3",
+    0.78
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Voltage",
+    "P-Core #4",
+    0.78
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Voltage",
+    "P-Core #5",
+    0.78
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Voltage",
+    "P-Core #6",
+    0.78
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Voltage",
+    "E-Core #1",
+    0.78
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Voltage",
+    "E-Core #2",
+    0.78
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Voltage",
+    "E-Core #3",
+    0.78
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Voltage",
+    "E-Core #4",
+    0.79
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Voltage",
+    "E-Core #5",
+    0.78
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Voltage",
+    "E-Core #6",
+    0.79
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Voltage",
+    "E-Core #7",
+    0.81
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Voltage",
+    "E-Core #8",
+    0.81
+   ],
+   [
+    "13th Gen Intel Core i9-13900H",
+    "Clock",
+    "Bus Speed",
+    99.84
+   ],
+   [
+    "Virtual Memory",
+    "Data",
+    "Memory Used",
+    11.19
+   ],
+   [
+    "Virtual Memory",
+    "Data",
+    "Memory Available",
+    7.29
+   ],
+   [
+    "Virtual Memory",
+    "Load",
+    "Memory",
+    60.56
+   ],
+   [
+    "Total Memory",
+    "Data",
+    "Memory Used",
+    9.18
+   ],
+   [
+    "Total Memory",
+    "Data",
+    "Memory Available",
+    6.55
+   ],
+   [
+    "Total Memory",
+    "Load",
+    "Memory",
+    58.37
+   ],
+   [
+    "Intel(R) Iris(R) Xe Graphics",
+    "Clock",
+    "GPU Core",
+    300
+   ],
+   [
+    "Intel(R) Iris(R) Xe Graphics",
+    "Voltage",
+    "GPU Core",
+    0.2
+   ],
+   [
+    "Intel(R) Iris(R) Xe Graphics",
+    "Power",
+    "GPU Power",
+    0.02
+   ],
+   [
+    "Intel(R) Iris(R) Xe Graphics",
+    "SmallData",
+    "D3D Shared Memory Total",
+    8054.12
+   ],
+   [
+    "Intel(R) Iris(R) Xe Graphics",
+    "SmallData",
+    "D3D Shared Memory Free",
+    7209.31
+   ],
+   [
+    "Intel(R) Iris(R) Xe Graphics",
+    "SmallData",
+    "D3D Shared Memory Used",
+    843.96
+   ],
+   [
+    "Intel(R) Iris(R) Xe Graphics",
+    "Load",
+    "D3D 3D",
+    1.42
+   ],
+   [
+    "Intel(R) Iris(R) Xe Graphics",
+    "Load",
+    "D3D Video Decode",
+    0
+   ],
+   [
+    "Intel(R) Iris(R) Xe Graphics",
+    "Load",
+    "D3D Copy",
+    0
+   ],
+   [
+    "Intel(R) Iris(R) Xe Graphics",
+    "Load",
+    "D3D Video Processing",
+    0
+   ],
+   [
+    "Intel(R) Iris(R) Xe Graphics",
+    "Load",
+    "D3D Video Decode",
+    0
+   ],
+   [
+    "Intel(R) Iris(R) Xe Graphics",
+    "Load",
+    "D3D ",
+    0
+   ],
+   [
+    "Intel(R) Iris(R) Xe Graphics",
+    "Load",
+    "D3D ",
+    0
+   ],
+   [
+    "Intel(R) Iris(R) Xe Graphics",
+    "Load",
+    "D3D ",
+    0
+   ],
+   [
+    "Intel(R) Iris(R) Xe Graphics",
+    "Load",
+    "D3D ",
+    0
+   ],
+   [
+    "Intel(R) Iris(R) Xe Graphics",
+    "Load",
+    "D3D ",
+    0
+   ],
+   [
+    "Intel(R) Iris(R) Xe Graphics",
+    "Load",
+    "D3D Overlay",
+    0
+   ],
+   [
+    "Intel(R) Iris(R) Xe Graphics",
+    "Load",
+    "D3D ",
+    0
+   ],
+   [
+    "Intel(R) Iris(R) Xe Graphics",
+    "Load",
+    "D3D ",
+    0
+   ],
+   [
+    "321JN1024GB",
+    "Temperature",
+    "Composite Temperature",
+    50
+   ],
+   [
+    "321JN1024GB",
+    "Temperature",
+    "Warning Temperature",
+    80
+   ],
+   [
+    "321JN1024GB",
+    "Temperature",
+    "Critical Temperature",
+    82
+   ],
+   [
+    "321JN1024GB",
+    "Level",
+    "Life",
+    99
+   ],
+   [
+    "321JN1024GB",
+    "Data",
+    "Data Read",
+    26485
+   ],
+   [
+    "321JN1024GB",
+    "Data",
+    "Data Written",
+    18438
+   ],
+   [
+    "321JN1024GB",
+    "Factor",
+    "Power On Count",
+    737
+   ],
+   [
+    "321JN1024GB",
+    "Factor",
+    "Power On Hours",
+    2839
+   ],
+   [
+    "321JN1024GB",
+    "Load",
+    "Used Space",
+    72.2
+   ],
+   [
+    "321JN1024GB",
+    "Data",
+    "Free Space",
+    284.75
+   ],
+   [
+    "321JN1024GB",
+    "Data",
+    "Total Space",
+    1024.21
+   ],
+   [
+    "321JN1024GB",
+    "Load",
+    "Read Activity",
+    0
+   ],
+   [
+    "321JN1024GB",
+    "Load",
+    "Write Activity",
+    0.72
+   ],
+   [
+    "321JN1024GB",
+    "Load",
+    "Total Activity",
+    2.25
+   ],
+   [
+    "321JN1024GB",
+    "Throughput",
+    "Read Rate",
+    0
+   ],
+   [
+    "321JN1024GB",
+    "Throughput",
+    "Write Rate",
+    4093484.5
+   ],
+   [
+    "321JN1024GB",
+    "Level",
+    "Available Spare",
+    100
+   ],
+   [
+    "321JN1024GB",
+    "Level",
+    "Available Spare Threshold",
+    5
+   ],
+   [
+    "321JN1024GB",
+    "Level",
+    "Percentage Used",
+    1
+   ],
+   [
+    "HB5781P1EEW-31T",
+    "Energy",
+    "Designed Capacity",
+    59424
+   ],
+   [
+    "HB5781P1EEW-31T",
+    "Energy",
+    "Fully-Charged Capacity",
+    50923
+   ],
+   [
+    "HB5781P1EEW-31T",
+    "Level",
+    "Degradation Level",
+    14.31
+   ],
+   [
+    "HB5781P1EEW-31T",
+    "Energy",
+    "Remaining Capacity",
+    50923
+   ],
+   [
+    "HB5781P1EEW-31T",
+    "Level",
+    "Charge Level",
+    100
+   ],
+   [
+    "HB5781P1EEW-31T",
+    "Voltage",
+    "Voltage",
+    12.7
+   ],
+   [
+    "HB5781P1EEW-31T",
+    "Current",
+    "Charge/Discharge Current",
+    0
+   ],
+   [
+    "HB5781P1EEW-31T",
+    "Power",
+    "Charge/Discharge Rate",
+    0
+   ]
+  ]
+ },
+ "engineer": {
+  "engineerId": "eng-20261128-193242-e0f0",
+  "scenario": "quiet"
+ },
+ "pcbenchBuild": "4d2dc94ffe",
+ "env": {
+  "isAdmin": true,
+  "onAC": true,
+  "powerPlan": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+  "snapshotId": "snap-20261128-193253-a38f"
+ },
+ "ffmpegVersion": "ffmpeg version n8.1.3-41-ga8029b6528-20261127 Copyright (c) 2000-2026 the FFmpeg developers",
+ "scores": {
+  "CPU": 28523.6,
+  "Монтаж": 57.8,
+  "Игры": 400.3
+ },
+ "diagnosis": {
+  "id": "thermal",
+  "title": "Перегрев: охлаждение не справляется — CPU режется по температуре и мощности",
+  "detail": "Процессор работает у предела 95–96 °C и из-за этого теряет мощность: пиковые 50+ Вт доступны на секунды, дальше платформа держит ~40 Вт. Все остальные узкие места (диск, память, драйверы) вторичны — они не тормозят.",
+  "evidence": [
+   "Под нагрузкой на всех ядрах мощность CPU падает с 61 до 40 Вт (пик 64 Вт), температура держится на 95 °C.",
+   "Скорость за минуту падает на 21% (в конце теста — 79% от начала).",
+   "Даже при загрузке <15% температура не опускается ниже 83 °C — тепло не уходит."
+  ],
+  "next": [
+   "Почистить систему охлаждения от пыли и заменить термопасту (самое результативное, программно не лечится).",
+   "Проверить режим в Huawei PC Manager (Производительность / Сбалансированный) и положить ноутбук на подставку с зазором под днище.",
+   "Схему питания держать «Сбалансированной» (максимальная производительность в простое греет сильнее).",
+   "Затем повторить замер: сравнение «первый → свежий» покажет эффект."
+  ],
+  "confidence": "высокая"
+ },
+ "findings": [
+  {
+   "id": "vbs",
+   "severity": "info",
+   "title": "Включена изоляция ядра / VBS",
+   "detail": "Защита на основе виртуализации может снижать FPS и скорость CPU на 5–15% в некоторых играх/задачах. Отключать — только осознанно."
+  },
+  {
+   "id": "cpu-throttle",
+   "severity": "warn",
+   "title": "Производительность CPU падает под нагрузкой на 21%",
+   "detail": "Скорость в конце теста заметно ниже, чем в начале. Температура до 100°C — похоже на термотроттлинг (охлаждение/термопаста/пыль)."
+  }
+ ]
+}

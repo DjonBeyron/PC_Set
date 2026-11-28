@@ -1,0 +1,181 @@
+{
+ "id": "huawei-1db7a338",
+ "title": "HUAWEI RLEFG-XX · Core i9-13900H · лимит мощности и тепла",
+ "note": "Прошлый запуск режима инженера (35 мин): ни одна программная настройка (без турбо, тихий фон) не дала выигрыша >1%; режим Huawei Performance даёт +9% на экспорте. Но базовая настройка «режим питания по умолчанию» не применялась (исправлено через системный API), поэтому этот запуск проверяет ТОЛЬКО режимы питания Windows на чистой базе и подтверждает итог.",
+ "base": [
+  "eng-defaults",
+  "hwl-power-throttling-off"
+ ],
+ "profile": {
+  "suites": [
+   "idle",
+   "cpu",
+   "edit",
+   "gamecpu"
+  ],
+  "sustainedSec": 40,
+  "diskMB": 512,
+  "idleSec": 60,
+  "ae": {
+   "width": 2560,
+   "height": 1440,
+   "fps": 30,
+   "duration": 6,
+   "frames": 60,
+   "layers": 12
+  }
+ },
+ "settle": {
+  "tempC": 66,
+  "loadPct": 8,
+  "stableSec": 15,
+  "maxWaitSec": 300
+ },
+ "preconditions": [
+  {
+   "id": "ac",
+   "type": "auto",
+   "title": "Зарядка подключена"
+  },
+  {
+   "id": "huawei_perf",
+   "type": "manual",
+   "title": "В Huawei PC Manager выбран режим Performance (Fn+P) — приложение проверить это не может"
+  },
+  {
+   "id": "stand",
+   "type": "manual",
+   "title": "Ноутбук стоит на подставке/ровной твёрдой поверхности, вентиляционные отверстия не закрыты"
+  },
+  {
+   "id": "closed",
+   "type": "manual",
+   "title": "Закрыты Premiere/After Effects, браузер, торренты, Discord, облачные синхронизации"
+  }
+ ],
+ "scenarios": [
+  {
+   "id": "base",
+   "title": "Исходный: Windows «Сбалансированная», режим по умолчанию",
+   "tweaks": []
+  },
+  {
+   "id": "better",
+   "title": "Windows: режим «Better performance»",
+   "tweaks": [
+    "eng-overlay-better"
+   ]
+  },
+  {
+   "id": "best",
+   "title": "Windows: режим «Best performance»",
+   "tweaks": [
+    "hwl-power-mode-best"
+   ]
+  }
+ ],
+ "score": {
+  "perf": [
+   "cpu_mt",
+   "cpu_mt_tail",
+   "ff_x264",
+   "ff_x264_4k",
+   "ff_effects"
+  ],
+  "minGainPct": 3,
+  "idleTempMaxIncreaseC": 8
+ },
+ "confirm": true,
+ "tweakNotes": {
+  "eng-defaults": "Вручную: Параметры Windows → Система → Питание → «Режим питания» = «Сбалансированный».",
+  "eng-overlay-better": "Вручную: Параметры → Система → Питание → «Режим питания» = «Лучшая производительность».",
+  "hwl-power-mode-best": "Вручную: Параметры → Система → Питание → «Режим питания» = «Максимальная производительность»."
+ },
+ "manualActions": [
+  {
+   "title": "Экспортировать в Premiere / Media Encoder с аппаратным кодированием Intel Quick Sync",
+   "why": "Главная оставшаяся прибавка: в тестах Quick Sync кодирует H.264 со скоростью ~134 fps против ~26 fps на процессоре (в 5 раз быстрее и без перегрева). Premiere/Media Encoder → Export Settings → Video → «Encoding Settings» → Performance: «Hardware Encoding». Для HEVC — то же. Качество при этом немного ниже x264 при одинаковом битрейте; для черновиков и YouTube разница незаметна.",
+   "app": "premiere",
+   "steps": [
+    "Premiere Pro или Media Encoder → File → Export → Media (Ctrl+M).",
+    "Format: H.264 (или HEVC). Вкладка Video → прокрутите до «Encoding Settings».",
+    "Performance: выберите «Hardware Encoding» (вместо «Software Encoding»).",
+    "Экспортируйте обычный проект и сравните время с прежним. Для чистового мастера с минимальным размером файла можно оставить Software Encoding."
+   ]
+  },
+  {
+   "title": "В Premiere: Настройки → Media → включить «Enable hardware accelerated decoding (requires restart)»",
+   "why": "Предпросмотр H.264/HEVC на таймлайне декодируется встроенной графикой, а не процессором — меньше нагрев и лаги.",
+   "app": "premiere",
+   "steps": [
+    "Premiere Pro → Edit → Preferences → Media.",
+    "Включите «Enable hardware accelerated decoding (requires restart)».",
+    "Перезапустите Premiere."
+   ]
+  },
+  {
+   "title": "Режим Huawei PC Manager держать на Performance (Fn+P)",
+   "why": "Измерено режимом инженера: экспорт 1080p 26,2 fps против 24,1 fps на Balanced (+9%), цена — на ~6 °C горячее под нагрузкой."
+  },
+  {
+   "title": "Для долгих экспортов — подставка или внешняя подставка с вентилятором",
+   "why": "Под нагрузкой процессор упирается в 94–100 °C и теряет 18–30% мощности за минуту; охлаждение — единственное, что ещё увеличивает продолжительную скорость."
+  },
+  {
+   "title": "(По желанию, на свой риск) Понижение напряжения процессора через Intel XTU / ThrottleStop",
+   "why": "Это единственный способ получить больше мощности при том же нагреве, но на многих ноутбуках 13-го поколения производитель блокирует его в BIOS. Приложение этого не делает и не проверяет."
+  }
+ ],
+ "recommendations": [
+  {
+   "id": "rec-premiere-proxy",
+   "app": "premiere",
+   "level": "новичок",
+   "title": "Premiere: монтировать на прокси, а экспортировать с оригиналов",
+   "why": "Предпросмотр 4K на ноутбуке с одной встроенной графикой лагает; прокси (облегчённые копии 1080p) делают монтаж плавным, а экспорт всё равно идёт с оригиналов.",
+   "steps": [
+    "Импорт: File → Import (Ctrl+I) → внизу включите «Ingest» → в списке Ingest Settings выберите «Create Proxies» (пресет «H.264 Low Resolution Proxy»).",
+    "Или для уже импортированных клипов: правой кнопкой по клипу → Proxy → Create Proxies.",
+    "В окне Program Monitor нажмите кнопку «Toggle Proxies» (если её нет — Button Editor «+» → Toggle Proxies).",
+    "При экспорте убедитесь, что в Export Settings включено «Use Proxies» ВЫКЛЮЧЕНО — экспорт идёт с оригиналов."
+   ]
+  },
+  {
+   "id": "rec-premiere-cache",
+   "app": "premiere",
+   "level": "профи",
+   "title": "Premiere: кэш и режим предпросмотра",
+   "why": "Кэш медиа на системном диске растёт и замедляет работу; ваш диск один физический (C: и X: на одном NVMe), поэтому кэш лучше периодически чистить.",
+   "steps": [
+    "Edit → Preferences → Media Cache → «Delete» (Remove Media Cache Files) раз в несколько проектов.",
+    "Project Settings → Scratch Disks: оставьте по умолчанию (один диск), но следите за свободным местом ≥ 20%.",
+    "Sequence → Sequence Settings → Previews: для предпросмотра выберите кодек GoPro CineForm или «I-Frame Only MPEG» вместо тяжёлого."
+   ]
+  },
+  {
+   "id": "rec-ae-mfr",
+   "app": "ae",
+   "level": "все",
+   "title": "After Effects: включить Multi-Frame Rendering",
+   "why": "Режим рендерит несколько кадров параллельно на всех ядрах — на 14-ядерном процессоре это самая заметная прибавка в AE (если выключен).",
+   "steps": [
+    "After Effects → Edit → Preferences → Memory & Performance.",
+    "Включите «Enable Multi-Frame Rendering for Previews and Rendering» (в вашей версии название может чуть отличаться).",
+    "«RAM reserved for other applications»: на 16 ГБ поставьте 4–6 ГБ, чтобы система не уходила в своп.",
+    "Перезапустите After Effects."
+   ]
+  },
+  {
+   "id": "rec-ae-cache",
+   "app": "ae",
+   "level": "профи",
+   "title": "After Effects: дисковый кэш",
+   "why": "Дисковый кэш хранит просчитанные кадры и ускоряет повторный предпросмотр.",
+   "steps": [
+    "Edit → Preferences → Media & Disk Cache.",
+    "Включите «Enable Disk Cache», Maximum Disk Cache Size: 30–50 ГБ (у вас свободно ~190 ГБ на X:).",
+    "Папку кэша укажите на диск X: (так C: не засоряется)."
+   ]
+  }
+ ]
+}
