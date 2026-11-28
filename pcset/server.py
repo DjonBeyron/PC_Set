@@ -23,7 +23,7 @@ def _snapshot_bg(note=""):
 
 def api_get(path, q):
     if path == "/api/state":
-        return {"version": core.version(), "bootVersion": core.boot_version(), "admin": core.is_admin(), "windows": core.IS_WIN, "machineId": core.machine_id(), "slug": core.machine_slug(),
+        return {"version": core.version(), "bootVersion": core.boot_version(), "root": core.ROOT, "pid": os.getpid(), "admin": core.is_admin(), "windows": core.IS_WIN, "machineId": core.machine_id(), "slug": core.machine_slug(),
                 "settings": core.public_settings(), "components": components.status(), "snapshotJob": _snap_job, "bench": bench.status(),
                 "hasSnapshot": bool(collector.latest()), "power": core.power_status(), "suites": {k: v["label"] for k, v in bench.SUITES.items()}, "defaultSuites": bench.DEFAULT_SUITES,
                 "csc": bool(bench.find_csc()), "requirements": components.requirements(), "setupRunning": components.SETUP["running"]}

@@ -97,5 +97,12 @@ def apply_update():
             f.write(z.read(name))
         n += 1
     new = core.version()
+    try:
+        vz = json.loads(z.read(top + "version.json").decode("utf-8-sig"))["version"]
+    except Exception:
+        vz = new
+    if vz != new:
+        raise RuntimeError("файлы записаны в %s, но version.json там остался %s (ожидалось %s) — проверьте права на папку" % (core.ROOT, new, vz))
+    core.log("обновление: %d файлов -> %s, папка %s, ветка %s" % (n, new, core.ROOT, br))
     core.add_event("update", "Приложение обновлено до %s (файлов: %d)" % (new, n), files=n)
-    return {"files": n, "version": new}
+    return {"files": n, "version": new, "root": core.ROOT, "branch": br}

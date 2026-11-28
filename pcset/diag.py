@@ -27,13 +27,16 @@ def _probe(name, url, out):
 def report():
     s = core.settings()
     L = ["=== PC SET диагностика %s ===" % core.now_iso(), "версия приложения: %s" % core.version(),
-         "python: %s | %s" % (sys.version.split()[0], platform.platform()), "админ: %s | папка: %s" % (core.is_admin(), core.ROOT),
+         "python: %s | %s" % (sys.version.split()[0], platform.platform()), "админ: %s | папка: %s | pid: %s | код в памяти: %s | version.json: %s" % (core.is_admin(), core.ROOT, os.getpid(), core.boot_version(), core.version()),
          "репозиторий: %s | ветка: %s | ветка обновлений: %s | токен: %s" % (s["repo"], s["branch"], s.get("updateBranch") or "(та же)", "задан" if s.get("token") else "нет"),
          "питание: %s" % core.power_status()]
     try:
         L.append("системный прокси: %s" % (urllib.request.getproxies() or "нет"))
     except Exception:
         pass
+    if core.IS_WIN:  # все запущенные копии приложения (дубликаты из разных папок — частая причина «версия старая»)
+        rc, o, _ = core.run([core.powershell_exe(), "-NoProfile", "-Command", "Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'pcset' -and $_.Name -match 'python' } | ForEach-Object { \"$($_.ProcessId) $($_.ExecutablePath) | $($_.CommandLine)\" }"], timeout=20)
+        L.append("запущенные копии PC SET:\n" + (o.strip() or "(не найдено)"))
     L.append("")
     L.append("--- компоненты ---")
     try:

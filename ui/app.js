@@ -32,7 +32,7 @@ function renderTabs() { $("#tabs").innerHTML = TABS.map(([k, l]) => `<button dat
 async function go(k) { tab = k; renderTabs(); clearInterval(pollTimer); pollTimer = null; $("#view").innerHTML = '<p class="dim">Загрузка…</p>'; try { await VIEWS[k](); } catch (e) { $("#view").innerHTML = `<div class="card">Ошибка: ${esc(e.message)}</div>`; } }
 async function refreshState() {
   S = await api.get("/api/state");
-  $("#ver").textContent = "v" + S.version;
+  $("#ver").textContent = "v" + S.version; $("#ver").title = "Папка: " + S.root + " · pid " + S.pid + " · 1 клик — обновление, 2 клика — отправить логи";
   const b = $("#adminBadge"); b.className = "badge " + (S.admin ? "ok" : "no"); b.textContent = S.admin ? "● администратор" : "○ без прав админа — нажмите";
   b.dataset.act = S.admin ? "" : "elevate";
   const msgs = [];
@@ -302,7 +302,7 @@ async function doUpdate() {
     if (!r.available) return toast(`Установлена актуальная версия ${r.current}`);
     if (!confirm(`Доступна версия ${r.remote} (у вас ${r.current}). Обновить и перезапустить? Ваши данные (data/) сохранятся.`)) return;
     document.body.insertAdjacentHTML("beforeend", '<div class="modal" id="updOv"><div class="modal-box wide"><h3>Обновление…</h3><div class="progress ind"><i style="width:100%"></i></div><div class="dim" id="updMsg">Скачиваю файлы…</div></div></div>');
-    const res = await api.post("/api/update/apply"); $("#updMsg").textContent = "Файлы заменены (" + res.files + "), перезапускаю приложение…";
+    const res = await api.post("/api/update/apply"); $("#updMsg").textContent = "Файлы заменены (" + res.files + ") в папке " + res.root + " (ветка " + res.branch + "), перезапускаю приложение…";
     const t0 = Date.now(); const w = setInterval(async () => {
       try { const s = await api.get("/api/state"); if (s.bootVersion === res.version) { clearInterval(w); location.reload(); } } catch (e) { }
       if (Date.now() - t0 > 45000) { clearInterval(w); updError("Файлы обновлены до " + res.version + ", но приложение не перезапустилось само. Закройте его и запустите START.bat."); }
@@ -372,5 +372,5 @@ let verTimer = null;
 $("#btnUpdate").onclick = doUpdate;
 $("#ver").onclick = () => { clearTimeout(verTimer); verTimer = setTimeout(doUpdate, 300); };           // 1 клик — проверить обновление
 $("#ver").ondblclick = () => { clearTimeout(verTimer); openUploadModal(); };                            // 2 клика — окно отправки логов в git
-$("#ver").title = "1 клик — проверить обновление, 2 клика — отправить логи в репозиторий"; $("#ver").style.cursor = "pointer";
+$("#ver").style.cursor = "pointer";
 (async () => { renderTabs(); await refreshState(); go("overview"); })();
