@@ -1,0 +1,637 @@
+{
+ "id": "eng-20261128-205917-8536",
+ "ts": "2026-11-28T20:59:17",
+ "playbook": {
+  "id": "huawei-1db7a338",
+  "title": "HUAWEI RLEFG-XX · Core i9-13900H · лимит мощности и тепла",
+  "file": "huawei-1db7a338.json"
+ },
+ "machine": "huawei-1db7a338",
+ "appVersion": "1.29",
+ "targets": [
+  "ae"
+ ],
+ "conditions": {
+  "confirmedManual": [
+   "huawei_perf",
+   "stand",
+   "closed"
+  ],
+  "ac": true,
+  "admin": true,
+  "snapshotId": "snap-20261128-205929-788b",
+  "activePlanBefore": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)"
+ },
+ "scenarios": [
+  {
+   "id": "base",
+   "title": "Исходный: Windows «Сбалансированная», режим по умолчанию",
+   "manual": null,
+   "tweaks": [],
+   "status": "ok",
+   "notes": [],
+   "settle": {
+    "ok": true,
+    "waitedSec": 17,
+    "temp": 54,
+    "load": 1.47
+   },
+   "runId": "run-20261128-205951-7b28",
+   "flat": {
+    "cpu_st": 8155.856,
+    "cpu_mt": 55770,
+    "cpu_mt_tail": 50233.333,
+    "cpu_mt_drop": 22.797,
+    "ff_decode": 163.2,
+    "ff_effects": 117.23,
+    "ff_x264": 26.07,
+    "ff_x264_4k": 9.29,
+    "ff_qsv": 135.22,
+    "ae_render_s": 32.2,
+    "gm_fps": 496.612,
+    "gm_low1": 302.268,
+    "gm_stut": 0,
+    "idle_temp": 49.9,
+    "idle_power": 7.3,
+    "idle_clock": 1209.0,
+    "idle_load": 2.3,
+    "cpu_temp_max": 100,
+    "cpu_clock_mt": 2922.5,
+    "cpu_power_mt": 48.6
+   },
+   "errors": {},
+   "idle": {
+    "cpuTempC": 49.9,
+    "cpuPowerW": 7.3,
+    "cpuClockMHz": 1209.0,
+    "cpuLoad": 2.3
+   },
+   "idleTop": [],
+   "ae": {
+    "ok": true,
+    "seconds": 32.2,
+    "frames": 60,
+    "fps": 1.86,
+    "params": {
+     "width": 2560,
+     "height": 1440,
+     "fps": 30,
+     "duration": 6,
+     "frames": 60,
+     "layers": 12
+    },
+    "aeVersion": "2024",
+    "returnCode": 0,
+    "tail": [
+     "PROGRESS:  00056 (57): 0 Seconds",
+     "PROGRESS:  00057 (58): 0 Seconds",
+     "PROGRESS:  00058 (59): 0 Seconds",
+     "PROGRESS:  00059 (60): 0 Seconds",
+     "PROGRESS:  11/28/2026 9:03:57 PM: Finished composition \"PCSET_Bench\".",
+     "",
+     "",
+     "PROGRESS:  Total Time Elapsed: 29 Seconds"
+    ],
+    "buildLog": "AE 24.6.3x5\nшаблон вывода: Lossless\nOK\n",
+    "health": {
+     "facts": [
+      "загрузка CPU в среднем 17%",
+      "макс. температура 100 °C"
+     ],
+     "verdict": [
+      "процессор загружен слабо (17%) — узкое место не в процессоре (диск, одно-поточные этапы или GPU-эффекты)",
+      "температура упёрлась в 100 °C"
+     ]
+    }
+   },
+   "gainPct": 0.0,
+   "idleDeltaC": 0.0,
+   "disqualified": null
+  },
+  {
+   "id": "better",
+   "title": "Windows: режим «Better performance»",
+   "manual": null,
+   "tweaks": [
+    "eng-overlay-better"
+   ],
+   "status": "ok",
+   "notes": [],
+   "settle": {
+    "ok": true,
+    "waitedSec": 19,
+    "temp": 57,
+    "load": 2.17
+   },
+   "runId": "run-20261128-210422-e2fe",
+   "flat": {
+    "cpu_st": 8196.534,
+    "cpu_mt": 55900,
+    "cpu_mt_tail": 49666.667,
+    "cpu_mt_drop": 24.633,
+    "ff_decode": 151.81,
+    "ff_effects": 117.42,
+    "ff_x264": 26.02,
+    "ff_x264_4k": 9.22,
+    "ff_qsv": 83.73,
+    "ae_render_s": 32.6,
+    "gm_fps": 525.51,
+    "gm_low1": 313.393,
+    "gm_stut": 0,
+    "idle_temp": 49.0,
+    "idle_power": 7.1,
+    "idle_clock": 1441.2,
+    "idle_load": 1.9,
+    "cpu_temp_max": 98,
+    "cpu_clock_mt": 2918.2,
+    "cpu_power_mt": 48.0
+   },
+   "errors": {},
+   "idle": {
+    "cpuTempC": 49.0,
+    "cpuPowerW": 7.1,
+    "cpuClockMHz": 1441.2,
+    "cpuLoad": 1.9
+   },
+   "idleTop": [],
+   "ae": {
+    "ok": true,
+    "seconds": 32.6,
+    "frames": 60,
+    "fps": 1.84,
+    "params": {
+     "width": 2560,
+     "height": 1440,
+     "fps": 30,
+     "duration": 6,
+     "frames": 60,
+     "layers": 12
+    },
+    "aeVersion": "2024",
+    "returnCode": 0,
+    "tail": [
+     "PROGRESS:  00056 (57): 0 Seconds",
+     "PROGRESS:  00057 (58): 0 Seconds",
+     "PROGRESS:  00058 (59): 0 Seconds",
+     "PROGRESS:  00059 (60): 0 Seconds",
+     "PROGRESS:  11/28/2026 9:08:23 PM: Finished composition \"PCSET_Bench\".",
+     "",
+     "",
+     "PROGRESS:  Total Time Elapsed: 29 Seconds"
+    ],
+    "buildLog": "проект найден в кэше",
+    "health": {
+     "facts": [
+      "загрузка CPU в среднем 19%",
+      "макс. температура 100 °C"
+     ],
+     "verdict": [
+      "процессор загружен слабо (19%) — узкое место не в процессоре (диск, одно-поточные этапы или GPU-эффекты)",
+      "температура упёрлась в 100 °C"
+     ]
+    }
+   },
+   "gainPct": -0.3,
+   "idleDeltaC": -0.9,
+   "disqualified": null
+  },
+  {
+   "id": "best",
+   "title": "Windows: режим «Best performance»",
+   "manual": null,
+   "tweaks": [
+    "hwl-power-mode-best"
+   ],
+   "status": "ok",
+   "notes": [],
+   "settle": {
+    "ok": true,
+    "waitedSec": 20,
+    "temp": 56,
+    "load": 1.26
+   },
+   "runId": "run-20261128-210854-e7d6",
+   "flat": {
+    "cpu_st": 8279.888,
+    "cpu_mt": 55800,
+    "cpu_mt_tail": 49566.667,
+    "cpu_mt_drop": 23.073,
+    "ff_decode": 164.32,
+    "ff_effects": 116.58,
+    "ff_x264": 25.12,
+    "ff_x264_4k": 9.4,
+    "ff_qsv": 127.78,
+    "ae_render_s": 31.0,
+    "gm_fps": 496.801,
+    "gm_low1": 308.013,
+    "gm_stut": 2,
+    "idle_temp": 50.0,
+    "idle_power": 7.3,
+    "idle_clock": 1380.5,
+    "idle_load": 2.7,
+    "cpu_temp_max": 98,
+    "cpu_clock_mt": 2962.8,
+    "cpu_power_mt": 50.0
+   },
+   "errors": {},
+   "idle": {
+    "cpuTempC": 50.0,
+    "cpuPowerW": 7.3,
+    "cpuClockMHz": 1380.5,
+    "cpuLoad": 2.7
+   },
+   "idleTop": [],
+   "ae": {
+    "ok": true,
+    "seconds": 31.0,
+    "frames": 60,
+    "fps": 1.94,
+    "params": {
+     "width": 2560,
+     "height": 1440,
+     "fps": 30,
+     "duration": 6,
+     "frames": 60,
+     "layers": 12
+    },
+    "aeVersion": "2024",
+    "returnCode": 0,
+    "tail": [
+     "PROGRESS:  00056 (57): 0 Seconds",
+     "PROGRESS:  00057 (58): 0 Seconds",
+     "PROGRESS:  00058 (59): 0 Seconds",
+     "PROGRESS:  00059 (60): 0 Seconds",
+     "PROGRESS:  11/28/2026 9:12:50 PM: Finished composition \"PCSET_Bench\".",
+     "",
+     "",
+     "PROGRESS:  Total Time Elapsed: 28 Seconds"
+    ],
+    "buildLog": "проект найден в кэше",
+    "health": {
+     "facts": [
+      "загрузка CPU в среднем 20%",
+      "макс. температура 94 °C"
+     ],
+     "verdict": [
+      "процессор загружен слабо (20%) — узкое место не в процессоре (диск, одно-поточные этапы или GPU-эффекты)",
+      "мощность CPU упала с 48 до 40 Вт за время рендера — лимит мощности/нагрев"
+     ]
+    }
+   },
+   "gainPct": -0.9,
+   "idleDeltaC": 0.1,
+   "disqualified": null
+  }
+ ],
+ "settingsLog": [
+  {
+   "scenario": "база",
+   "tweak": "eng-defaults",
+   "title": "Базовые настройки Windows: схема «Сбалансированная», режим питания по умолчанию",
+   "action": "apply",
+   "before": "ВЫКЛ",
+   "after": "ВКЛ",
+   "scriptOk": true,
+   "verified": true,
+   "detail": "ожидалось: режим [00000000-0000-0000-0000-000000000000] + схема Сбалансированная; в системе: режим [00000000-0000-0000-0000-000000000000], схема [381b4222-f694-41f0-9685-ff5bb260df2e]\r | ПОДТВЕРЖДЕНО",
+   "stdout": "Было: режим питания [ded574b5-45a0-4f42-8737-46345c09c238], схема [381b4222-f694-41f0-9685-ff5bb260df2e]\r\nУстановка режима по умолчанию: код возврата 0\r\nСтало: режим питания [00000000-0000-0000-0000-000000000000]\r\n",
+   "reboot": false
+  },
+  {
+   "scenario": "база",
+   "tweak": "hwl-power-throttling-off",
+   "title": "Отключить Power Throttling (энергосбережение фоновых процессов)",
+   "action": "apply",
+   "before": "ВКЛ",
+   "after": "ВКЛ",
+   "scriptOk": true,
+   "verified": true,
+   "preexisting": true,
+   "detail": "уже было включено до режима инженера — оставлено как есть"
+  },
+  {
+   "scenario": "better",
+   "tweak": "eng-overlay-better",
+   "title": "Режим питания Windows «Better performance»",
+   "action": "apply",
+   "before": "ВЫКЛ",
+   "after": "ВКЛ",
+   "scriptOk": true,
+   "verified": true,
+   "detail": "ожидалось: режим [3af9b8d9-7c97-431d-ad78-34a8bfea439f]; в системе: режим [3af9b8d9-7c97-431d-ad78-34a8bfea439f], схема [381b4222-f694-41f0-9685-ff5bb260df2e]\r | ПОДТВЕРЖДЕНО",
+   "stdout": "Было: режим питания [00000000-0000-0000-0000-000000000000], схема [381b4222-f694-41f0-9685-ff5bb260df2e]\r\nУстановка режима Better performance: код возврата 0\r\nСтало: режим питания [3af9b8d9-7c97-431d-ad78-34a8bfea439f]\r\n",
+   "reboot": false
+  },
+  {
+   "scenario": "better",
+   "tweak": "eng-overlay-better",
+   "title": "Режим питания Windows «Better performance»",
+   "action": "undo",
+   "before": "ВКЛ",
+   "after": "ВЫКЛ",
+   "scriptOk": true,
+   "verified": true,
+   "detail": "ожидалось (прежнее): режим [00000000-0000-0000-0000-000000000000], схема [381b4222-f694-41f0-9685-ff5bb260df2e]; в системе: режим [00000000-0000-0000-0000-000000000000], схема [381b4222-f694-41f0-9685-ff5bb260df2e]\r | ПОДТВЕРЖДЕНО"
+  },
+  {
+   "scenario": "best",
+   "tweak": "hwl-power-mode-best",
+   "title": "Режим питания Windows «Best performance»",
+   "action": "apply",
+   "before": "ВЫКЛ",
+   "after": "ВКЛ",
+   "scriptOk": true,
+   "verified": true,
+   "detail": "ожидалось: режим [ded574b5-45a0-4f42-8737-46345c09c238]; в системе: режим [ded574b5-45a0-4f42-8737-46345c09c238], схема [381b4222-f694-41f0-9685-ff5bb260df2e]\r | ПОДТВЕРЖДЕНО",
+   "stdout": "Было: режим питания [00000000-0000-0000-0000-000000000000], схема [381b4222-f694-41f0-9685-ff5bb260df2e]\r\nУстановка режима Best performance: код возврата 0\r\nСтало: режим питания [ded574b5-45a0-4f42-8737-46345c09c238]\r\n",
+   "reboot": false
+  },
+  {
+   "scenario": "best",
+   "tweak": "hwl-power-mode-best",
+   "title": "Режим питания Windows «Best performance»",
+   "action": "undo",
+   "before": "ВКЛ",
+   "after": "ВЫКЛ",
+   "scriptOk": true,
+   "verified": true,
+   "detail": "ожидалось (прежнее): режим [00000000-0000-0000-0000-000000000000], схема [381b4222-f694-41f0-9685-ff5bb260df2e]; в системе: режим [00000000-0000-0000-0000-000000000000], схема [381b4222-f694-41f0-9685-ff5bb260df2e]\r | ПОДТВЕРЖДЕНО"
+  }
+ ],
+ "problems": [],
+ "adobe": {
+  "ae": {
+   "found": "C:\\Program Files\\Adobe\\Adobe After Effects 2024\\Support Files\\aerender.exe",
+   "version": "2024"
+  }
+ },
+ "recommended": {
+  "scenarioId": "base",
+  "title": "Исходный: Windows «Сбалансированная», режим по умолчанию",
+  "gainPct": 0.0,
+  "isBase": true,
+  "baseId": "base",
+  "minGainPct": 3,
+  "reason": "ни один сценарий не дал выигрыша ≥ 3% без побочных эффектов — лучше ничего не менять"
+ },
+ "table": [
+  {
+   "key": "cpu_st",
+   "label": "CPU: один поток",
+   "unit": "очки",
+   "higherIsBetter": true,
+   "values": [
+    8155.856,
+    8196.534,
+    8279.888
+   ],
+   "best": 8279.888
+  },
+  {
+   "key": "cpu_mt",
+   "label": "CPU: все потоки",
+   "unit": "очки",
+   "higherIsBetter": true,
+   "values": [
+    55770,
+    55900,
+    55800
+   ],
+   "best": 55900
+  },
+  {
+   "key": "cpu_mt_tail",
+   "label": "CPU: устойчивая нагрузка (конец)",
+   "unit": "очки",
+   "higherIsBetter": true,
+   "values": [
+    50233.333,
+    49666.667,
+    49566.667
+   ],
+   "best": 50233.333
+  },
+  {
+   "key": "cpu_mt_drop",
+   "label": "CPU: просадка за минуту",
+   "unit": "%",
+   "higherIsBetter": false,
+   "values": [
+    22.797,
+    24.633,
+    23.073
+   ],
+   "best": 22.797
+  },
+  {
+   "key": "ff_effects",
+   "label": "Монтаж: эффекты",
+   "unit": "fps",
+   "higherIsBetter": true,
+   "values": [
+    117.23,
+    117.42,
+    116.58
+   ],
+   "best": 117.42
+  },
+  {
+   "key": "ff_x264",
+   "label": "Монтаж: экспорт 1080p",
+   "unit": "fps",
+   "higherIsBetter": true,
+   "values": [
+    26.07,
+    26.02,
+    25.12
+   ],
+   "best": 26.07
+  },
+  {
+   "key": "ff_x264_4k",
+   "label": "Монтаж: экспорт 4K",
+   "unit": "fps",
+   "higherIsBetter": true,
+   "values": [
+    9.29,
+    9.22,
+    9.4
+   ],
+   "best": 9.4
+  },
+  {
+   "key": "gm_fps",
+   "label": "Игры: симуляция кадра",
+   "unit": "fps",
+   "higherIsBetter": true,
+   "values": [
+    496.612,
+    525.51,
+    496.801
+   ],
+   "best": 525.51
+  },
+  {
+   "key": "idle_temp",
+   "label": "Простой: температура CPU",
+   "unit": "°C",
+   "higherIsBetter": false,
+   "values": [
+    49.9,
+    49.0,
+    50.0
+   ],
+   "best": 49.0
+  },
+  {
+   "key": "idle_power",
+   "label": "Простой: мощность CPU",
+   "unit": "Вт",
+   "higherIsBetter": false,
+   "values": [
+    7.3,
+    7.1,
+    7.3
+   ],
+   "best": 7.1
+  },
+  {
+   "key": "idle_clock",
+   "label": "Простой: частота",
+   "unit": "МГц",
+   "higherIsBetter": false,
+   "values": [
+    1209.0,
+    1441.2,
+    1380.5
+   ],
+   "best": 1209.0
+  },
+  {
+   "key": "cpu_temp_max",
+   "label": "Под нагрузкой: макс. температура",
+   "unit": "°C",
+   "higherIsBetter": false,
+   "values": [
+    100,
+    98,
+    98
+   ],
+   "best": 98
+  },
+  {
+   "key": "ae_render_s",
+   "label": "After Effects: время рендера",
+   "unit": "с",
+   "higherIsBetter": false,
+   "values": [
+    32.2,
+    32.6,
+    31.0
+   ],
+   "best": 31.0
+  },
+  {
+   "key": "cpu_power_mt",
+   "label": "Под нагрузкой: мощность CPU",
+   "unit": "Вт",
+   "higherIsBetter": true,
+   "values": [
+    48.6,
+    48.0,
+    50.0
+   ],
+   "best": 50.0
+  },
+  {
+   "key": "cpu_clock_mt",
+   "label": "Под нагрузкой: частота ядер",
+   "unit": "МГц",
+   "higherIsBetter": true,
+   "values": [
+    2922.5,
+    2918.2,
+    2962.8
+   ],
+   "best": 2962.8
+  }
+ ],
+ "final": {
+  "applied": [],
+  "verified": null,
+  "confirm": null
+ },
+ "manualActions": [
+  {
+   "title": "Экспортировать в Premiere / Media Encoder с аппаратным кодированием Intel Quick Sync",
+   "why": "Главная оставшаяся прибавка: в тестах Quick Sync кодирует H.264 со скоростью ~134 fps против ~26 fps на процессоре (в 5 раз быстрее и без перегрева). Premiere/Media Encoder → Export Settings → Video → «Encoding Settings» → Performance: «Hardware Encoding». Для HEVC — то же. Качество при этом немного ниже x264 при одинаковом битрейте; для черновиков и YouTube разница незаметна.",
+   "who": "вы",
+   "static": true,
+   "app": "premiere",
+   "steps": [
+    "Premiere Pro или Media Encoder → File → Export → Media (Ctrl+M).",
+    "Format: H.264 (или HEVC). Вкладка Video → прокрутите до «Encoding Settings».",
+    "Performance: выберите «Hardware Encoding» (вместо «Software Encoding»).",
+    "Экспортируйте обычный проект и сравните время с прежним. Для чистового мастера с минимальным размером файла можно оставить Software Encoding."
+   ],
+   "recId": "r-8221f95cfe",
+   "status": "new"
+  },
+  {
+   "title": "В Premiere: Настройки → Media → включить «Enable hardware accelerated decoding (requires restart)»",
+   "why": "Предпросмотр H.264/HEVC на таймлайне декодируется встроенной графикой, а не процессором — меньше нагрев и лаги.",
+   "who": "вы",
+   "static": true,
+   "app": "premiere",
+   "steps": [
+    "Premiere Pro → Edit → Preferences → Media.",
+    "Включите «Enable hardware accelerated decoding (requires restart)».",
+    "Перезапустите Premiere."
+   ],
+   "recId": "r-cb07e2eb1d",
+   "status": "new"
+  },
+  {
+   "title": "Режим Huawei PC Manager держать на Performance (Fn+P)",
+   "why": "Измерено режимом инженера: экспорт 1080p 26,2 fps против 24,1 fps на Balanced (+9%), цена — на ~6 °C горячее под нагрузкой.",
+   "who": "вы",
+   "static": true,
+   "app": "general",
+   "steps": null,
+   "recId": "r-3a8c3b28c6",
+   "status": "new"
+  },
+  {
+   "title": "Для долгих экспортов — подставка или внешняя подставка с вентилятором",
+   "why": "Под нагрузкой процессор упирается в 94–100 °C и теряет 18–30% мощности за минуту; охлаждение — единственное, что ещё увеличивает продолжительную скорость.",
+   "who": "вы",
+   "static": true,
+   "app": "general",
+   "steps": null,
+   "recId": "r-61201d0418",
+   "status": "new"
+  },
+  {
+   "title": "(По желанию, на свой риск) Понижение напряжения процессора через Intel XTU / ThrottleStop",
+   "why": "Это единственный способ получить больше мощности при том же нагреве, но на многих ноутбуках 13-го поколения производитель блокирует его в BIOS. Приложение этого не делает и не проверяет.",
+   "who": "вы",
+   "static": true,
+   "app": "general",
+   "steps": null,
+   "recId": "r-c7500c7186",
+   "status": "new"
+  },
+  {
+   "title": "Почистить систему охлаждения / проверить термопасту / поставить ноутбук на подставку",
+   "why": "Во ВСЕХ сценариях процессор упирался в 100 °C — программными настройками это не исправить.",
+   "who": "вы",
+   "recId": "r-63a9cf5491",
+   "status": "new"
+  }
+ ],
+ "activeTweaks": [
+  "eng-defaults"
+ ],
+ "finishedAt": "2026-11-28T21:12:55",
+ "state": "done"
+}

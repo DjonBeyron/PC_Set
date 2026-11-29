@@ -1,0 +1,3061 @@
+{
+ "id": "run-20261128-150602-5aed",
+ "ts": "2026-11-28T15:06:02",
+ "label": "до исправлений",
+ "phase": "before",
+ "note": "",
+ "machineId": "1db7a338",
+ "appVersion": "1.13",
+ "suites": [
+  "cpu",
+  "mem",
+  "disk",
+  "latency",
+  "edit",
+  "game"
+ ],
+ "results": {
+  "cpu-st": {
+   "ev": "result",
+   "test": "cpu-st",
+   "score": 7703.665,
+   "kernels": {
+    "int": 5178.949,
+    "float": 42857.249,
+    "sha256": 34144.161,
+    "aes": 22439.586,
+    "gzip": 159.547
+   }
+  },
+  "cpu-mt": {
+   "ev": "result",
+   "test": "cpu-mt",
+   "score": 47573.333,
+   "threads": 20,
+   "headRate": 62633.333,
+   "tailRate": 45066.667,
+   "dropPct": 28.047,
+   "timeline": [
+    638,
+    578,
+    663,
+    476,
+    557,
+    545,
+    547,
+    526,
+    511,
+    523,
+    497,
+    522,
+    484,
+    480,
+    482,
+    484,
+    481,
+    470,
+    479,
+    477,
+    479,
+    471,
+    472,
+    469,
+    455,
+    467,
+    463,
+    442,
+    470,
+    446,
+    466,
+    458,
+    448,
+    463,
+    493,
+    471,
+    392,
+    458,
+    440,
+    462,
+    464,
+    441,
+    450,
+    440,
+    499,
+    451,
+    402,
+    454,
+    522,
+    394,
+    417,
+    430,
+    462,
+    458,
+    423,
+    442,
+    438,
+    448,
+    507,
+    397
+   ]
+  },
+  "mem": {
+   "ev": "result",
+   "test": "mem",
+   "readMBs": 34199.224,
+   "writeMBs": 32566.246,
+   "copyMBs": 50907.283,
+   "latencyNs": 97.095,
+   "threads": 4
+  },
+  "disk": {
+   "ev": "result",
+   "test": "disk",
+   "dir": "C:\\pcset_bench",
+   "sizeMB": 2048,
+   "seqWriteMBs": 577.692,
+   "seqReadMBs": 614.513,
+   "rand4kReadQ1Iops": 3320.926,
+   "rand4kReadQ1LatUs": 300.627,
+   "rand4kReadQ16Iops": 89695.955,
+   "rand4kWriteQ1Iops": 12423.151,
+   "seqWriteMinMBs": 0,
+   "writeTimeline": [
+    850,
+    307,
+    633
+   ],
+   "readTimeline": [
+    758,
+    551,
+    555
+   ]
+  },
+  "latency": {
+   "ev": "result",
+   "test": "latency",
+   "sec": 10,
+   "maxGapUs": 918.9,
+   "gapsOver100us": 140,
+   "gapsOver500us": 6,
+   "gapsOver1ms": 0,
+   "gapsOver5ms": 0,
+   "gapsOver10ms": 0,
+   "stallPctTime": 0.264,
+   "sleep1MedianMs": 15.595,
+   "sleep1P99Ms": 16.682
+  },
+  "ff-decode": {
+   "fps": 156.79,
+   "frames": 300,
+   "ok": true,
+   "err": ""
+  },
+  "ff-effects": {
+   "fps": 109.12,
+   "frames": 300,
+   "ok": true,
+   "err": ""
+  },
+  "ff-x264": {
+   "fps": 6.92,
+   "frames": 300,
+   "ok": true,
+   "err": ""
+  },
+  "ff-x264-4k": {
+   "fps": 2.51,
+   "frames": 300,
+   "ok": true,
+   "err": ""
+  },
+  "ff-hw": {
+   "h264_nvenc": {
+    "fps": 0.0,
+    "ok": false,
+    "err": "[h264_nvenc @ 000001e919ee4300] Cannot load nvcuda.dll\r\n[vost#0:0/h264_nvenc @ 000001e919ee24c0] [enc:h264_nvenc @ 000001e919f2b780] Error while opening encoder - maybe incorrect parameters such as bit_rate, rate, width or height.\r\n[vf#0:0 @ 000001e919f39000] Error sending frames to consumers: Opera"
+   },
+   "h264_qsv": {
+    "fps": 131.97,
+    "ok": true,
+    "err": ""
+   },
+   "h264_amf": {
+    "fps": 0.0,
+    "ok": false,
+    "err": "[AMF @ 0000015e04011680] DLL amfrt64.dll failed to open\r\n[h264_amf @ 0000015e023b68c0] Failed to create  hardware device context (AMF) : Unknown error occurred\r\n[vost#0:0/h264_amf @ 0000015e02b3f040] [enc:h264_amf @ 0000015e0032de00] Error while opening encoder - maybe incorrect parameters such as b"
+   }
+  },
+  "game": {
+   "ev": "result",
+   "test": "game",
+   "frames": 4932,
+   "avgFps": 328.884,
+   "low1Fps": 147.991,
+   "p99Ms": 6.092,
+   "p999Ms": 7.246,
+   "maxMs": 7.556,
+   "stutters": 0,
+   "threads": 20
+  },
+  "gpu": {
+   "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "vendor": "Google Inc. (Intel)",
+   "software": false,
+   "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 YaBrowser/26.10.0.0 Safari/537.36",
+   "game": {
+    "frames": 1239,
+    "avgFps": 117.97,
+    "low1Fps": 88.5,
+    "p99Ms": 10.8,
+    "maxMs": 13.2,
+    "triangles": 806400,
+    "resolution": "1920x1080"
+   },
+   "fx": {
+    "frames": 425,
+    "avgFps": 38.55,
+    "low1Fps": 35.94,
+    "p99Ms": 27.2,
+    "maxMs": 29,
+    "resolution": "3840x2160",
+    "passes": 5
+   },
+   "hiddenDuring": false
+  }
+ },
+ "stages": {
+  "cpu-st": {
+   "seconds": 15.4,
+   "sensors": {
+    "samples": 10,
+    "agg": {
+     "cpuTempC": {
+      "avg": 88.5,
+      "max": 95,
+      "min": 64,
+      "first": 79.0,
+      "last": 89.5
+     },
+     "cpuPowerW": {
+      "avg": 28.8,
+      "max": 40.1,
+      "min": 9.1,
+      "first": 18.8,
+      "last": 31.6
+     },
+     "cpuLoad": {
+      "avg": 7.5,
+      "max": 12.9,
+      "min": 6.0,
+      "first": 10.2,
+      "last": 7.7
+     },
+     "cpuPerfPct": {
+      "avg": 137.4,
+      "max": 163,
+      "min": 53,
+      "first": 107.0,
+      "last": 132.0
+     },
+     "gpuClockMHz": {
+      "avg": 300.0,
+      "max": 300,
+      "min": 300,
+      "first": 300.0,
+      "last": 300.0
+     },
+     "gpuPowerW": {
+      "avg": 0.0,
+      "max": 0.0,
+      "min": 0.0,
+      "first": 0.0,
+      "last": 0.0
+     }
+    },
+    "gpuThrottle": {
+     "thermal": false,
+     "power": false
+    },
+    "timeline": [
+     {
+      "cpuTempC": 64,
+      "cpuClockMHz": null,
+      "cpuPowerW": 9.1,
+      "cpuLoad": 12.87,
+      "cpuPerfPct": 53,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842383.40021
+     },
+     {
+      "cpuTempC": 94,
+      "cpuClockMHz": null,
+      "cpuPowerW": 28.4,
+      "cpuLoad": 7.46,
+      "cpuPerfPct": 161,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842385.0663989
+     },
+     {
+      "cpuTempC": 93,
+      "cpuClockMHz": null,
+      "cpuPowerW": 33.32,
+      "cpuLoad": 7.57,
+      "cpuPerfPct": 155,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795842386.669667
+     },
+     {
+      "cpuTempC": 94,
+      "cpuClockMHz": null,
+      "cpuPowerW": 27.63,
+      "cpuLoad": 6.47,
+      "cpuPerfPct": 157,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842388.3051608
+     },
+     {
+      "cpuTempC": 94,
+      "cpuClockMHz": null,
+      "cpuPowerW": 25.42,
+      "cpuLoad": 6.34,
+      "cpuPerfPct": 163,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842389.9956942
+     },
+     {
+      "cpuTempC": 88,
+      "cpuClockMHz": null,
+      "cpuPowerW": 29.68,
+      "cpuLoad": 6.15,
+      "cpuPerfPct": 159,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842391.5860379
+     },
+     {
+      "cpuTempC": 87,
+      "cpuClockMHz": null,
+      "cpuPowerW": 31.61,
+      "cpuLoad": 5.98,
+      "cpuPerfPct": 128,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842393.1592355
+     },
+     {
+      "cpuTempC": 92,
+      "cpuClockMHz": null,
+      "cpuPowerW": 40.06,
+      "cpuLoad": 6.59,
+      "cpuPerfPct": 134,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795842394.7243383
+     },
+     {
+      "cpuTempC": 95,
+      "cpuClockMHz": null,
+      "cpuPowerW": 36.71,
+      "cpuLoad": 8.8,
+      "cpuPerfPct": 132,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842396.295951
+     },
+     {
+      "cpuTempC": 84,
+      "cpuClockMHz": null,
+      "cpuPowerW": 26.47,
+      "cpuLoad": 6.53,
+      "cpuPerfPct": 132,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842397.863793
+     }
+    ]
+   }
+  },
+  "cpu-mt": {
+   "seconds": 60.2,
+   "sensors": {
+    "samples": 21,
+    "agg": {
+     "cpuTempC": {
+      "avg": 94.5,
+      "max": 96,
+      "min": 92,
+      "first": 94.2,
+      "last": 94.6
+     },
+     "cpuPowerW": {
+      "avg": 36.5,
+      "max": 53.0,
+      "min": 33.1,
+      "first": 43.5,
+      "last": 33.2
+     },
+     "cpuLoad": {
+      "avg": 95.1,
+      "max": 99.6,
+      "min": 19.4,
+      "first": 83.2,
+      "last": 98.9
+     },
+     "cpuPerfPct": {
+      "avg": 98.9,
+      "max": 122,
+      "min": 93,
+      "first": 111.2,
+      "last": 93.2
+     },
+     "gpuClockMHz": {
+      "avg": 300.0,
+      "max": 300,
+      "min": 300,
+      "first": 300.0,
+      "last": 300.0
+     },
+     "gpuPowerW": {
+      "avg": 0.0,
+      "max": 0.0,
+      "min": 0.0,
+      "first": 0.0,
+      "last": 0.0
+     }
+    },
+    "gpuThrottle": {
+     "thermal": false,
+     "power": false
+    },
+    "timeline": [
+     {
+      "cpuTempC": 92,
+      "cpuClockMHz": null,
+      "cpuPowerW": 34.36,
+      "cpuLoad": 19.43,
+      "cpuPerfPct": 122,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842401.9866438
+     },
+     {
+      "cpuTempC": 94,
+      "cpuClockMHz": null,
+      "cpuPowerW": 53.04,
+      "cpuLoad": 99.35,
+      "cpuPerfPct": 117,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842404.3470507
+     },
+     {
+      "cpuTempC": 94,
+      "cpuClockMHz": null,
+      "cpuPowerW": 46.77,
+      "cpuLoad": 98.63,
+      "cpuPerfPct": 109,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842407.9073792
+     },
+     {
+      "cpuTempC": 96,
+      "cpuClockMHz": null,
+      "cpuPowerW": 43.6,
+      "cpuLoad": 99.28,
+      "cpuPerfPct": 106,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842410.2023606
+     },
+     {
+      "cpuTempC": 95,
+      "cpuClockMHz": null,
+      "cpuPowerW": 39.92,
+      "cpuLoad": 99.56,
+      "cpuPerfPct": 102,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795842413.4395552
+     },
+     {
+      "cpuTempC": 93,
+      "cpuClockMHz": null,
+      "cpuPowerW": 37.99,
+      "cpuLoad": 98.7,
+      "cpuPerfPct": 101,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842415.6901724
+     },
+     {
+      "cpuTempC": 95,
+      "cpuClockMHz": null,
+      "cpuPowerW": 36.85,
+      "cpuLoad": 97.61,
+      "cpuPerfPct": 99,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842419.016114
+     },
+     {
+      "cpuTempC": 95,
+      "cpuClockMHz": null,
+      "cpuPowerW": 35.84,
+      "cpuLoad": 98.57,
+      "cpuPerfPct": 98,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795842422.0110168
+     },
+     {
+      "cpuTempC": 95,
+      "cpuClockMHz": null,
+      "cpuPowerW": 35.43,
+      "cpuLoad": 98.75,
+      "cpuPerfPct": 97,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842424.4775512
+     },
+     {
+      "cpuTempC": 95,
+      "cpuClockMHz": null,
+      "cpuPowerW": 35.11,
+      "cpuLoad": 99.31,
+      "cpuPerfPct": 95,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795842426.9029477
+     },
+     {
+      "cpuTempC": 94,
+      "cpuClockMHz": null,
+      "cpuPowerW": 34.21,
+      "cpuLoad": 98.41,
+      "cpuPerfPct": 96,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842429.930798
+     },
+     {
+      "cpuTempC": 94,
+      "cpuClockMHz": null,
+      "cpuPowerW": 33.81,
+      "cpuLoad": 98.9,
+      "cpuPerfPct": 94,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842433.8986967
+     },
+     {
+      "cpuTempC": 94,
+      "cpuClockMHz": null,
+      "cpuPowerW": 33.73,
+      "cpuLoad": 99.01,
+      "cpuPerfPct": 94,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842436.4682617
+     },
+     {
+      "cpuTempC": 95,
+      "cpuClockMHz": null,
+      "cpuPowerW": 33.34,
+      "cpuLoad": 98.83,
+      "cpuPerfPct": 93,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795842439.9661942
+     },
+     {
+      "cpuTempC": 95,
+      "cpuClockMHz": null,
+      "cpuPowerW": 33.21,
+      "cpuLoad": 99.39,
+      "cpuPerfPct": 93,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842442.350185
+     },
+     {
+      "cpuTempC": 96,
+      "cpuClockMHz": null,
+      "cpuPowerW": 33.15,
+      "cpuLoad": 98.31,
+      "cpuPerfPct": 94,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842444.9417782
+     },
+     {
+      "cpuTempC": 95,
+      "cpuClockMHz": null,
+      "cpuPowerW": 33.14,
+      "cpuLoad": 98.82,
+      "cpuPerfPct": 94,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842447.2851229
+     },
+     {
+      "cpuTempC": 94,
+      "cpuClockMHz": null,
+      "cpuPowerW": 33.24,
+      "cpuLoad": 99.51,
+      "cpuPerfPct": 93,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842449.89137
+     },
+     {
+      "cpuTempC": 95,
+      "cpuClockMHz": null,
+      "cpuPowerW": 33.1,
+      "cpuLoad": 97.81,
+      "cpuPerfPct": 93,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795842453.1832428
+     },
+     {
+      "cpuTempC": 95,
+      "cpuClockMHz": null,
+      "cpuPowerW": 33.18,
+      "cpuLoad": 99.2,
+      "cpuPerfPct": 93,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795842456.1062262
+     },
+     {
+      "cpuTempC": 94,
+      "cpuClockMHz": null,
+      "cpuPowerW": 33.1,
+      "cpuLoad": 99.14,
+      "cpuPerfPct": 93,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842459.171062
+     }
+    ]
+   }
+  },
+  "mem": {
+   "seconds": 2.6,
+   "sensors": {
+    "samples": 2,
+    "agg": {
+     "cpuTempC": {
+      "avg": 94.0,
+      "max": 96,
+      "min": 92,
+      "first": 92.0,
+      "last": 96.0
+     },
+     "cpuPowerW": {
+      "avg": 20.1,
+      "max": 27.9,
+      "min": 12.3,
+      "first": 12.3,
+      "last": 27.9
+     },
+     "cpuLoad": {
+      "avg": 9.7,
+      "max": 13.7,
+      "min": 5.8,
+      "first": 5.8,
+      "last": 13.7
+     },
+     "cpuPerfPct": {
+      "avg": 102.5,
+      "max": 108,
+      "min": 97,
+      "first": 97.0,
+      "last": 108.0
+     },
+     "gpuClockMHz": {
+      "avg": 300.0,
+      "max": 300,
+      "min": 300,
+      "first": 300.0,
+      "last": 300.0
+     },
+     "gpuPowerW": {
+      "avg": 0.0,
+      "max": 0.0,
+      "min": 0.0,
+      "first": 0.0,
+      "last": 0.0
+     }
+    },
+    "gpuThrottle": {
+     "thermal": false,
+     "power": false
+    },
+    "timeline": [
+     {
+      "cpuTempC": 92,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.3,
+      "cpuLoad": 5.76,
+      "cpuPerfPct": 97,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795842462.462998
+     },
+     {
+      "cpuTempC": 96,
+      "cpuClockMHz": null,
+      "cpuPowerW": 27.92,
+      "cpuLoad": 13.67,
+      "cpuPerfPct": 108,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842464.0532424
+     }
+    ]
+   }
+  },
+  "disk": {
+   "seconds": 22.0,
+   "sensors": {
+    "samples": 13,
+    "agg": {
+     "cpuTempC": {
+      "avg": 78.4,
+      "max": 84,
+      "min": 74,
+      "first": 82.3,
+      "last": 77.0
+     },
+     "cpuPowerW": {
+      "avg": 11.9,
+      "max": 16.7,
+      "min": 7.9,
+      "first": 10.2,
+      "last": 13.9
+     },
+     "cpuLoad": {
+      "avg": 10.9,
+      "max": 33.7,
+      "min": 2.8,
+      "first": 3.5,
+      "last": 15.0
+     },
+     "cpuPerfPct": {
+      "avg": 56.5,
+      "max": 84,
+      "min": 39,
+      "first": 48.0,
+      "last": 59.0
+     },
+     "gpuClockMHz": {
+      "avg": 300.0,
+      "max": 300,
+      "min": 300,
+      "first": 300.0,
+      "last": 300.0
+     },
+     "gpuPowerW": {
+      "avg": 0.0,
+      "max": 0.0,
+      "min": 0.0,
+      "first": 0.0,
+      "last": 0.0
+     }
+    },
+    "gpuThrottle": {
+     "thermal": false,
+     "power": false
+    },
+    "timeline": [
+     {
+      "cpuTempC": 84,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.26,
+      "cpuLoad": 3.56,
+      "cpuPerfPct": 46,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842467.2217827
+     },
+     {
+      "cpuTempC": 83,
+      "cpuClockMHz": null,
+      "cpuPowerW": 9.17,
+      "cpuLoad": 3.8,
+      "cpuPerfPct": 59,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795842468.8000076
+     },
+     {
+      "cpuTempC": 80,
+      "cpuClockMHz": null,
+      "cpuPowerW": 9.19,
+      "cpuLoad": 3.03,
+      "cpuPerfPct": 39,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842470.3939352
+     },
+     {
+      "cpuTempC": 80,
+      "cpuClockMHz": null,
+      "cpuPowerW": 8.07,
+      "cpuLoad": 3.03,
+      "cpuPerfPct": 60,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842471.972415
+     },
+     {
+      "cpuTempC": 77,
+      "cpuClockMHz": null,
+      "cpuPowerW": 8.65,
+      "cpuLoad": 2.78,
+      "cpuPerfPct": 42,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795842473.5502307
+     },
+     {
+      "cpuTempC": 76,
+      "cpuClockMHz": null,
+      "cpuPowerW": 7.9,
+      "cpuLoad": 4.27,
+      "cpuPerfPct": 84,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842475.1069386
+     },
+     {
+      "cpuTempC": 76,
+      "cpuClockMHz": null,
+      "cpuPowerW": 14.75,
+      "cpuLoad": 7.76,
+      "cpuPerfPct": 55,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795842476.6680741
+     },
+     {
+      "cpuTempC": 77,
+      "cpuClockMHz": null,
+      "cpuPowerW": 13.89,
+      "cpuLoad": 5.66,
+      "cpuPerfPct": 58,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842478.4077592
+     },
+     {
+      "cpuTempC": 78,
+      "cpuClockMHz": null,
+      "cpuPowerW": 14,
+      "cpuLoad": 30.46,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842480.180051
+     },
+     {
+      "cpuTempC": 77,
+      "cpuClockMHz": null,
+      "cpuPowerW": 15.53,
+      "cpuLoad": 32.83,
+      "cpuPerfPct": 58,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795842481.9291623
+     },
+     {
+      "cpuTempC": 78,
+      "cpuClockMHz": null,
+      "cpuPowerW": 16.74,
+      "cpuLoad": 33.73,
+      "cpuPerfPct": 58,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842483.5041006
+     },
+     {
+      "cpuTempC": 79,
+      "cpuClockMHz": null,
+      "cpuPowerW": 13.25,
+      "cpuLoad": 5.57,
+      "cpuPerfPct": 62,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842485.0864494
+     },
+     {
+      "cpuTempC": 74,
+      "cpuClockMHz": null,
+      "cpuPowerW": 11.67,
+      "cpuLoad": 5.73,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842486.6831136
+     }
+    ]
+   }
+  },
+  "latency": {
+   "seconds": 13.2,
+   "sensors": {
+    "samples": 8,
+    "agg": {
+     "cpuTempC": {
+      "avg": 89.5,
+      "max": 96,
+      "min": 72,
+      "first": 84.0,
+      "last": 85.0
+     },
+     "cpuPowerW": {
+      "avg": 22.5,
+      "max": 29.1,
+      "min": 8.0,
+      "first": 18.6,
+      "last": 17.9
+     },
+     "cpuLoad": {
+      "avg": 6.0,
+      "max": 7.6,
+      "min": 3.0,
+      "first": 4.8,
+      "last": 5.6
+     },
+     "cpuPerfPct": {
+      "avg": 132.4,
+      "max": 160,
+      "min": 38,
+      "first": 158.0,
+      "last": 60.5
+     },
+     "gpuClockMHz": {
+      "avg": 300.0,
+      "max": 300,
+      "min": 300,
+      "first": 300.0,
+      "last": 300.0
+     },
+     "gpuPowerW": {
+      "avg": 0.0,
+      "max": 0.0,
+      "min": 0.0,
+      "first": 0.0,
+      "last": 0.0
+     }
+    },
+    "gpuThrottle": {
+     "thermal": false,
+     "power": false
+    },
+    "timeline": [
+     {
+      "cpuTempC": 72,
+      "cpuClockMHz": null,
+      "cpuPowerW": 8.01,
+      "cpuLoad": 2.97,
+      "cpuPerfPct": 160,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795842489.8251135
+     },
+     {
+      "cpuTempC": 96,
+      "cpuClockMHz": null,
+      "cpuPowerW": 29.11,
+      "cpuLoad": 6.65,
+      "cpuPerfPct": 156,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795842491.5016396
+     },
+     {
+      "cpuTempC": 96,
+      "cpuClockMHz": null,
+      "cpuPowerW": 27.54,
+      "cpuLoad": 6.68,
+      "cpuPerfPct": 152,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842493.1956983
+     },
+     {
+      "cpuTempC": 93,
+      "cpuClockMHz": null,
+      "cpuPowerW": 26.91,
+      "cpuLoad": 6.19,
+      "cpuPerfPct": 155,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842494.8605387
+     },
+     {
+      "cpuTempC": 93,
+      "cpuClockMHz": null,
+      "cpuPowerW": 26.46,
+      "cpuLoad": 7.44,
+      "cpuPerfPct": 157,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842496.675534
+     },
+     {
+      "cpuTempC": 96,
+      "cpuClockMHz": null,
+      "cpuPowerW": 25.95,
+      "cpuLoad": 6.91,
+      "cpuPerfPct": 158,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842498.2483635
+     },
+     {
+      "cpuTempC": 96,
+      "cpuClockMHz": null,
+      "cpuPowerW": 25.27,
+      "cpuLoad": 7.57,
+      "cpuPerfPct": 83,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795842499.8820443
+     },
+     {
+      "cpuTempC": 74,
+      "cpuClockMHz": null,
+      "cpuPowerW": 10.59,
+      "cpuLoad": 3.66,
+      "cpuPerfPct": 38,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795842501.445696
+     }
+    ]
+   }
+  },
+  "ff-decode": {
+   "seconds": 1.9,
+   "sensors": {
+    "samples": 1,
+    "agg": {
+     "cpuTempC": {
+      "avg": 72.0,
+      "max": 72,
+      "min": 72,
+      "first": 72.0,
+      "last": 72.0
+     },
+     "cpuPowerW": {
+      "avg": 10.7,
+      "max": 10.7,
+      "min": 10.7,
+      "first": 10.7,
+      "last": 10.7
+     },
+     "cpuLoad": {
+      "avg": 2.9,
+      "max": 2.9,
+      "min": 2.9,
+      "first": 2.9,
+      "last": 2.9
+     },
+     "cpuPerfPct": {
+      "avg": 132.0,
+      "max": 132,
+      "min": 132,
+      "first": 132.0,
+      "last": 132.0
+     },
+     "gpuClockMHz": {
+      "avg": 300.0,
+      "max": 300,
+      "min": 300,
+      "first": 300.0,
+      "last": 300.0
+     },
+     "gpuPowerW": {
+      "avg": 0.0,
+      "max": 0.0,
+      "min": 0.0,
+      "first": 0.0,
+      "last": 0.0
+     }
+    },
+    "gpuThrottle": {
+     "thermal": false,
+     "power": false
+    },
+    "timeline": [
+     {
+      "cpuTempC": 72,
+      "cpuClockMHz": null,
+      "cpuPowerW": 10.7,
+      "cpuLoad": 2.9,
+      "cpuPerfPct": 132,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842504.56383
+     }
+    ]
+   }
+  },
+  "ff-effects": {
+   "seconds": 2.7,
+   "sensors": {
+    "samples": 2,
+    "agg": {
+     "cpuTempC": {
+      "avg": 86.0,
+      "max": 96,
+      "min": 76,
+      "first": 76.0,
+      "last": 96.0
+     },
+     "cpuPowerW": {
+      "avg": 31.8,
+      "max": 48.1,
+      "min": 15.5,
+      "first": 15.5,
+      "last": 48.1
+     },
+     "cpuLoad": {
+      "avg": 39.9,
+      "max": 52.7,
+      "min": 27.1,
+      "first": 27.1,
+      "last": 52.7
+     },
+     "cpuPerfPct": {
+      "avg": 105.5,
+      "max": 115,
+      "min": 96,
+      "first": 96.0,
+      "last": 115.0
+     },
+     "gpuClockMHz": {
+      "avg": 300.0,
+      "max": 300,
+      "min": 300,
+      "first": 300.0,
+      "last": 300.0
+     },
+     "gpuPowerW": {
+      "avg": 0.0,
+      "max": 0.0,
+      "min": 0.0,
+      "first": 0.0,
+      "last": 0.0
+     }
+    },
+    "gpuThrottle": {
+     "thermal": false,
+     "power": false
+    },
+    "timeline": [
+     {
+      "cpuTempC": 76,
+      "cpuClockMHz": null,
+      "cpuPowerW": 15.53,
+      "cpuLoad": 27.15,
+      "cpuPerfPct": 96,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842507.7366498
+     },
+     {
+      "cpuTempC": 96,
+      "cpuClockMHz": null,
+      "cpuPowerW": 48.08,
+      "cpuLoad": 52.66,
+      "cpuPerfPct": 115,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795842509.3366425
+     }
+    ]
+   }
+  },
+  "ff-x264": {
+   "seconds": 43.4,
+   "sensors": {
+    "samples": 24,
+    "agg": {
+     "cpuTempC": {
+      "avg": 77.6,
+      "max": 96,
+      "min": 72,
+      "first": 85.7,
+      "last": 73.0
+     },
+     "cpuPowerW": {
+      "avg": 15.2,
+      "max": 50.4,
+      "min": 12.2,
+      "first": 21.1,
+      "last": 12.8
+     },
+     "cpuLoad": {
+      "avg": 42.6,
+      "max": 82.6,
+      "min": 3.2,
+      "first": 46.0,
+      "last": 41.3
+     },
+     "cpuPerfPct": {
+      "avg": 59.8,
+      "max": 114,
+      "min": 57,
+      "first": 66.7,
+      "last": 57.5
+     },
+     "gpuClockMHz": {
+      "avg": 300.0,
+      "max": 300,
+      "min": 300,
+      "first": 300.0,
+      "last": 300.0
+     },
+     "gpuPowerW": {
+      "avg": 0.0,
+      "max": 0.0,
+      "min": 0.0,
+      "first": 0.0,
+      "last": 0.0
+     }
+    },
+    "gpuThrottle": {
+     "thermal": false,
+     "power": false
+    },
+    "timeline": [
+     {
+      "cpuTempC": 96,
+      "cpuClockMHz": null,
+      "cpuPowerW": 15.82,
+      "cpuLoad": 3.18,
+      "cpuPerfPct": 114,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842512.6903942
+     },
+     {
+      "cpuTempC": 95,
+      "cpuClockMHz": null,
+      "cpuPowerW": 50.36,
+      "cpuLoad": 82.61,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842515.1158934
+     },
+     {
+      "cpuTempC": 82,
+      "cpuClockMHz": null,
+      "cpuPowerW": 20.82,
+      "cpuLoad": 67.41,
+      "cpuPerfPct": 58,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842516.9715636
+     },
+     {
+      "cpuTempC": 81,
+      "cpuClockMHz": null,
+      "cpuPowerW": 13.22,
+      "cpuLoad": 41.27,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795842518.717164
+     },
+     {
+      "cpuTempC": 82,
+      "cpuClockMHz": null,
+      "cpuPowerW": 14.05,
+      "cpuLoad": 40.76,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842520.4823117
+     },
+     {
+      "cpuTempC": 78,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.48,
+      "cpuLoad": 40.93,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842522.3075762
+     },
+     {
+      "cpuTempC": 78,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.33,
+      "cpuLoad": 40.85,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842524.0650227
+     },
+     {
+      "cpuTempC": 78,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.29,
+      "cpuLoad": 40.89,
+      "cpuPerfPct": 58,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842525.792214
+     },
+     {
+      "cpuTempC": 78,
+      "cpuClockMHz": null,
+      "cpuPowerW": 13.35,
+      "cpuLoad": 40.89,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795842527.5216496
+     },
+     {
+      "cpuTempC": 77,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.89,
+      "cpuLoad": 41.69,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842529.247186
+     },
+     {
+      "cpuTempC": 75,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.2,
+      "cpuLoad": 43.41,
+      "cpuPerfPct": 58,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795842531.00893
+     },
+     {
+      "cpuTempC": 77,
+      "cpuClockMHz": null,
+      "cpuPowerW": 13.14,
+      "cpuLoad": 43.41,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795842532.802575
+     },
+     {
+      "cpuTempC": 75,
+      "cpuClockMHz": null,
+      "cpuPowerW": 13.77,
+      "cpuLoad": 40.97,
+      "cpuPerfPct": 58,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842534.5523882
+     },
+     {
+      "cpuTempC": 74,
+      "cpuClockMHz": null,
+      "cpuPowerW": 15.09,
+      "cpuLoad": 40.8,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842536.273659
+     },
+     {
+      "cpuTempC": 74,
+      "cpuClockMHz": null,
+      "cpuPowerW": 14.72,
+      "cpuLoad": 41.28,
+      "cpuPerfPct": 60,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842538.0148582
+     },
+     {
+      "cpuTempC": 75,
+      "cpuClockMHz": null,
+      "cpuPowerW": 15.19,
+      "cpuLoad": 41.39,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842539.7573533
+     },
+     {
+      "cpuTempC": 77,
+      "cpuClockMHz": null,
+      "cpuPowerW": 13.22,
+      "cpuLoad": 41.16,
+      "cpuPerfPct": 58,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795842541.495488
+     },
+     {
+      "cpuTempC": 73,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.41,
+      "cpuLoad": 41.22,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842543.2148552
+     },
+     {
+      "cpuTempC": 73,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.64,
+      "cpuLoad": 41.64,
+      "cpuPerfPct": 58,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842544.9425204
+     },
+     {
+      "cpuTempC": 75,
+      "cpuClockMHz": null,
+      "cpuPowerW": 13.4,
+      "cpuLoad": 41.27,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795842546.695148
+     },
+     {
+      "cpuTempC": 72,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.45,
+      "cpuLoad": 41.27,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842548.4257736
+     },
+     {
+      "cpuTempC": 72,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.56,
+      "cpuLoad": 41.48,
+      "cpuPerfPct": 58,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842550.1236303
+     },
+     {
+      "cpuTempC": 72,
+      "cpuClockMHz": null,
+      "cpuPowerW": 13.19,
+      "cpuLoad": 41.16,
+      "cpuPerfPct": 58,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842551.8466413
+     },
+     {
+      "cpuTempC": 74,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.74,
+      "cpuLoad": 41.16,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795842553.5703204
+     }
+    ]
+   }
+  },
+  "ff-x264-4k": {
+   "seconds": 119.7,
+   "sensors": {
+    "samples": 68,
+    "agg": {
+     "cpuTempC": {
+      "avg": 71.5,
+      "max": 96,
+      "min": 67,
+      "first": 76.5,
+      "last": 68.9
+     },
+     "cpuPowerW": {
+      "avg": 14.2,
+      "max": 58.7,
+      "min": 9.2,
+      "first": 17.9,
+      "last": 12.7
+     },
+     "cpuLoad": {
+      "avg": 41.9,
+      "max": 92.0,
+      "min": 19.7,
+      "first": 43.3,
+      "last": 41.2
+     },
+     "cpuPerfPct": {
+      "avg": 59.1,
+      "max": 120,
+      "min": 57,
+      "first": 63.1,
+      "last": 57.6
+     },
+     "gpuClockMHz": {
+      "avg": 300.0,
+      "max": 300,
+      "min": 300,
+      "first": 300.0,
+      "last": 300.0
+     },
+     "gpuPowerW": {
+      "avg": 0.0,
+      "max": 0.0,
+      "min": 0.0,
+      "first": 0.0,
+      "last": 0.0
+     }
+    },
+    "gpuThrottle": {
+     "thermal": false,
+     "power": false
+    },
+    "timeline": [
+     {
+      "cpuTempC": 67,
+      "cpuClockMHz": null,
+      "cpuPowerW": 9.23,
+      "cpuLoad": 41.42,
+      "cpuPerfPct": 94,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842556.7529967
+     },
+     {
+      "cpuTempC": 96,
+      "cpuClockMHz": null,
+      "cpuPowerW": 51.39,
+      "cpuLoad": 19.7,
+      "cpuPerfPct": 120,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842558.5433288
+     },
+     {
+      "cpuTempC": 95,
+      "cpuClockMHz": null,
+      "cpuPowerW": 58.7,
+      "cpuLoad": 92.05,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842560.295565
+     },
+     {
+      "cpuTempC": 77,
+      "cpuClockMHz": null,
+      "cpuPowerW": 14.82,
+      "cpuLoad": 44.36,
+      "cpuPerfPct": 59,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842562.0363984
+     },
+     {
+      "cpuTempC": 75,
+      "cpuClockMHz": null,
+      "cpuPowerW": 13.21,
+      "cpuLoad": 41.34,
+      "cpuPerfPct": 58,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842563.8787444
+     },
+     {
+      "cpuTempC": 79,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.51,
+      "cpuLoad": 41.02,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842565.6454573
+     },
+     {
+      "cpuTempC": 74,
+      "cpuClockMHz": null,
+      "cpuPowerW": 15.66,
+      "cpuLoad": 42.76,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842567.4124331
+     },
+     {
+      "cpuTempC": 74,
+      "cpuClockMHz": null,
+      "cpuPowerW": 14.08,
+      "cpuLoad": 41.02,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842569.2481127
+     },
+     {
+      "cpuTempC": 73,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.53,
+      "cpuLoad": 41.16,
+      "cpuPerfPct": 58,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842571.0417037
+     },
+     {
+      "cpuTempC": 74,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.34,
+      "cpuLoad": 41.04,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842572.8541834
+     },
+     {
+      "cpuTempC": 81,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.71,
+      "cpuLoad": 41.04,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842574.6006415
+     },
+     {
+      "cpuTempC": 73,
+      "cpuClockMHz": null,
+      "cpuPowerW": 11.98,
+      "cpuLoad": 42.21,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842576.3435507
+     },
+     {
+      "cpuTempC": 73,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.73,
+      "cpuLoad": 40.77,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842578.1566582
+     },
+     {
+      "cpuTempC": 72,
+      "cpuClockMHz": null,
+      "cpuPowerW": 13.01,
+      "cpuLoad": 41.7,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795842579.922886
+     },
+     {
+      "cpuTempC": 74,
+      "cpuClockMHz": null,
+      "cpuPowerW": 13.68,
+      "cpuLoad": 41.54,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795842581.7089832
+     },
+     {
+      "cpuTempC": 72,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.7,
+      "cpuLoad": 40.97,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842583.4553337
+     },
+     {
+      "cpuTempC": 72,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.21,
+      "cpuLoad": 41.2,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842585.198933
+     },
+     {
+      "cpuTempC": 70,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.23,
+      "cpuLoad": 41.39,
+      "cpuPerfPct": 58,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842586.9428868
+     },
+     {
+      "cpuTempC": 70,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.2,
+      "cpuLoad": 40.9,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795842588.6780772
+     },
+     {
+      "cpuTempC": 70,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.51,
+      "cpuLoad": 41.31,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842590.4647665
+     },
+     {
+      "cpuTempC": 70,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.28,
+      "cpuLoad": 41,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842592.2766366
+     },
+     {
+      "cpuTempC": 70,
+      "cpuClockMHz": null,
+      "cpuPowerW": 11.84,
+      "cpuLoad": 41.16,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842594.0696213
+     },
+     {
+      "cpuTempC": 70,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.22,
+      "cpuLoad": 42,
+      "cpuPerfPct": 60,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795842595.8290043
+     },
+     {
+      "cpuTempC": 72,
+      "cpuClockMHz": null,
+      "cpuPowerW": 16.25,
+      "cpuLoad": 41.2,
+      "cpuPerfPct": 63,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842597.6069083
+     },
+     {
+      "cpuTempC": 72,
+      "cpuClockMHz": null,
+      "cpuPowerW": 17.68,
+      "cpuLoad": 42.04,
+      "cpuPerfPct": 58,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842599.3471909
+     },
+     {
+      "cpuTempC": 70,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.95,
+      "cpuLoad": 41.7,
+      "cpuPerfPct": 59,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842601.1012578
+     },
+     {
+      "cpuTempC": 72,
+      "cpuClockMHz": null,
+      "cpuPowerW": 14.9,
+      "cpuLoad": 41.6,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795842602.8805342
+     },
+     {
+      "cpuTempC": 73,
+      "cpuClockMHz": null,
+      "cpuPowerW": 13.5,
+      "cpuLoad": 41.33,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842604.6666238
+     },
+     {
+      "cpuTempC": 70,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.08,
+      "cpuLoad": 41.08,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842606.4301803
+     },
+     {
+      "cpuTempC": 70,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.43,
+      "cpuLoad": 41.24,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842608.2361758
+     },
+     {
+      "cpuTempC": 70,
+      "cpuClockMHz": null,
+      "cpuPowerW": 13.14,
+      "cpuLoad": 41.26,
+      "cpuPerfPct": 58,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842610.0376623
+     },
+     {
+      "cpuTempC": 70,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.16,
+      "cpuLoad": 41.9,
+      "cpuPerfPct": 58,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795842611.8243484
+     },
+     {
+      "cpuTempC": 70,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.48,
+      "cpuLoad": 41.84,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842613.6154218
+     },
+     {
+      "cpuTempC": 70,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.01,
+      "cpuLoad": 42.65,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842615.4188626
+     },
+     {
+      "cpuTempC": 69,
+      "cpuClockMHz": null,
+      "cpuPowerW": 11.92,
+      "cpuLoad": 42.62,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842617.183928
+     },
+     {
+      "cpuTempC": 69,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.39,
+      "cpuLoad": 41.91,
+      "cpuPerfPct": 58,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842618.9289148
+     },
+     {
+      "cpuTempC": 69,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.36,
+      "cpuLoad": 40.9,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842620.6975825
+     },
+     {
+      "cpuTempC": 74,
+      "cpuClockMHz": null,
+      "cpuPowerW": 14,
+      "cpuLoad": 41.26,
+      "cpuPerfPct": 63,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842622.5740762
+     },
+     {
+      "cpuTempC": 70,
+      "cpuClockMHz": null,
+      "cpuPowerW": 17.14,
+      "cpuLoad": 42.64,
+      "cpuPerfPct": 58,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842624.3868306
+     },
+     {
+      "cpuTempC": 70,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.64,
+      "cpuLoad": 42.12,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842626.1430876
+     },
+     {
+      "cpuTempC": 69,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.57,
+      "cpuLoad": 41.51,
+      "cpuPerfPct": 58,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842627.9728947
+     },
+     {
+      "cpuTempC": 69,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.74,
+      "cpuLoad": 41.28,
+      "cpuPerfPct": 58,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842629.7082016
+     },
+     {
+      "cpuTempC": 72,
+      "cpuClockMHz": null,
+      "cpuPowerW": 15.57,
+      "cpuLoad": 41.85,
+      "cpuPerfPct": 58,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842631.4967325
+     },
+     {
+      "cpuTempC": 69,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.91,
+      "cpuLoad": 41.31,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842633.4020889
+     },
+     {
+      "cpuTempC": 69,
+      "cpuClockMHz": null,
+      "cpuPowerW": 13.21,
+      "cpuLoad": 41.35,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842635.1469715
+     },
+     {
+      "cpuTempC": 70,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.14,
+      "cpuLoad": 40.95,
+      "cpuPerfPct": 58,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842636.9022703
+     },
+     {
+      "cpuTempC": 69,
+      "cpuClockMHz": null,
+      "cpuPowerW": 13.12,
+      "cpuLoad": 41.55,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842638.7148182
+     },
+     {
+      "cpuTempC": 74,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.82,
+      "cpuLoad": 41.38,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842640.466339
+     },
+     {
+      "cpuTempC": 69,
+      "cpuClockMHz": null,
+      "cpuPowerW": 11.83,
+      "cpuLoad": 41.25,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842642.2465925
+     },
+     {
+      "cpuTempC": 69,
+      "cpuClockMHz": null,
+      "cpuPowerW": 13.94,
+      "cpuLoad": 41.98,
+      "cpuPerfPct": 58,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842644.0235224
+     },
+     {
+      "cpuTempC": 69,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.59,
+      "cpuLoad": 41.09,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842645.847973
+     },
+     {
+      "cpuTempC": 69,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.33,
+      "cpuLoad": 40.87,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795842647.629225
+     },
+     {
+      "cpuTempC": 68,
+      "cpuClockMHz": null,
+      "cpuPowerW": 13.03,
+      "cpuLoad": 41.04,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842649.4098403
+     },
+     {
+      "cpuTempC": 68,
+      "cpuClockMHz": null,
+      "cpuPowerW": 11.61,
+      "cpuLoad": 41.33,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842651.151982
+     },
+     {
+      "cpuTempC": 68,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.66,
+      "cpuLoad": 41.03,
+      "cpuPerfPct": 59,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842652.9535778
+     },
+     {
+      "cpuTempC": 70,
+      "cpuClockMHz": null,
+      "cpuPowerW": 13.06,
+      "cpuLoad": 41.03,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842654.7009053
+     },
+     {
+      "cpuTempC": 68,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.09,
+      "cpuLoad": 41.5,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842656.4474556
+     },
+     {
+      "cpuTempC": 69,
+      "cpuClockMHz": null,
+      "cpuPowerW": 13.58,
+      "cpuLoad": 41.5,
+      "cpuPerfPct": 58,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842658.2247148
+     },
+     {
+      "cpuTempC": 70,
+      "cpuClockMHz": null,
+      "cpuPowerW": 13.69,
+      "cpuLoad": 41.65,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795842660.0152483
+     },
+     {
+      "cpuTempC": 69,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.49,
+      "cpuLoad": 41.18,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795842661.7537372
+     },
+     {
+      "cpuTempC": 74,
+      "cpuClockMHz": null,
+      "cpuPowerW": 14.45,
+      "cpuLoad": 41.35,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842663.468944
+     },
+     {
+      "cpuTempC": 68,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.18,
+      "cpuLoad": 41.09,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842665.2025812
+     },
+     {
+      "cpuTempC": 68,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.56,
+      "cpuLoad": 41.4,
+      "cpuPerfPct": 59,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842666.9687462
+     },
+     {
+      "cpuTempC": 68,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.52,
+      "cpuLoad": 40.97,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842668.6874788
+     },
+     {
+      "cpuTempC": 70,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.45,
+      "cpuLoad": 41.8,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842670.4716253
+     },
+     {
+      "cpuTempC": 68,
+      "cpuClockMHz": null,
+      "cpuPowerW": 11.86,
+      "cpuLoad": 40.93,
+      "cpuPerfPct": 58,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842672.222201
+     },
+     {
+      "cpuTempC": 68,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.8,
+      "cpuLoad": 41.19,
+      "cpuPerfPct": 59,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842673.9290652
+     },
+     {
+      "cpuTempC": 68,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.71,
+      "cpuLoad": 40.96,
+      "cpuPerfPct": 60,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842675.5571415
+     }
+    ]
+   }
+  },
+  "ff-hw": {
+   "seconds": 3.0,
+   "sensors": {
+    "samples": 2,
+    "agg": {
+     "cpuTempC": {
+      "avg": 92.5,
+      "max": 96,
+      "min": 89,
+      "first": 96.0,
+      "last": 89.0
+     },
+     "cpuPowerW": {
+      "avg": 38.5,
+      "max": 58.5,
+      "min": 18.5,
+      "first": 18.5,
+      "last": 58.5
+     },
+     "cpuLoad": {
+      "avg": 27.8,
+      "max": 51.2,
+      "min": 4.3,
+      "first": 4.3,
+      "last": 51.2
+     },
+     "cpuPerfPct": {
+      "avg": 132.5,
+      "max": 140,
+      "min": 125,
+      "first": 140.0,
+      "last": 125.0
+     },
+     "gpuClockMHz": {
+      "avg": 800.0,
+      "max": 1300,
+      "min": 300,
+      "first": 300.0,
+      "last": 1300.0
+     },
+     "gpuPowerW": {
+      "avg": 1.7,
+      "max": 3.4,
+      "min": 0.0,
+      "first": 0.0,
+      "last": 3.4
+     }
+    },
+    "gpuThrottle": {
+     "thermal": false,
+     "power": false
+    },
+    "timeline": [
+     {
+      "cpuTempC": 96,
+      "cpuClockMHz": null,
+      "cpuPowerW": 18.5,
+      "cpuLoad": 4.27,
+      "cpuPerfPct": 140,
+      "gpuTempC": null,
+      "gpuClockMHz": 300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842678.6910868
+     },
+     {
+      "cpuTempC": 89,
+      "cpuClockMHz": null,
+      "cpuPowerW": 58.47,
+      "cpuLoad": 51.25,
+      "cpuPerfPct": 125,
+      "gpuTempC": null,
+      "gpuClockMHz": 1300,
+      "gpuPowerW": 3.43,
+      "gpuLoad": null,
+      "ts": 1795842680.3614092
+     }
+    ]
+   }
+  },
+  "game": {
+   "seconds": 15.1,
+   "sensors": {
+    "samples": 9,
+    "agg": {
+     "cpuTempC": {
+      "avg": 74.6,
+      "max": 95,
+      "min": 67,
+      "first": 92.0,
+      "last": 67.5
+     },
+     "cpuPowerW": {
+      "avg": 17.2,
+      "max": 49.1,
+      "min": 7.6,
+      "first": 40.0,
+      "last": 8.1
+     },
+     "cpuLoad": {
+      "avg": 10.2,
+      "max": 11.4,
+      "min": 7.8,
+      "first": 9.4,
+      "last": 10.3
+     },
+     "cpuPerfPct": {
+      "avg": 74.4,
+      "max": 130,
+      "min": 57,
+      "first": 129.5,
+      "last": 58.0
+     },
+     "gpuClockMHz": {
+      "avg": 1300.0,
+      "max": 1300,
+      "min": 1300,
+      "first": 1300.0,
+      "last": 1300.0
+     },
+     "gpuPowerW": {
+      "avg": 0.0,
+      "max": 0.0,
+      "min": 0.0,
+      "first": 0.0,
+      "last": 0.0
+     }
+    },
+    "gpuThrottle": {
+     "thermal": false,
+     "power": false
+    },
+    "timeline": [
+     {
+      "cpuTempC": 95,
+      "cpuClockMHz": null,
+      "cpuPowerW": 30.93,
+      "cpuLoad": 7.78,
+      "cpuPerfPct": 129,
+      "gpuTempC": null,
+      "gpuClockMHz": 1300,
+      "gpuPowerW": 0.02,
+      "gpuLoad": null,
+      "ts": 1795842683.5019765
+     },
+     {
+      "cpuTempC": 89,
+      "cpuClockMHz": null,
+      "cpuPowerW": 49.06,
+      "cpuLoad": 11.01,
+      "cpuPerfPct": 130,
+      "gpuTempC": null,
+      "gpuClockMHz": 1300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842685.0594895
+     },
+     {
+      "cpuTempC": 72,
+      "cpuClockMHz": null,
+      "cpuPowerW": 25.59,
+      "cpuLoad": 10.72,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 1300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842686.633111
+     },
+     {
+      "cpuTempC": 71,
+      "cpuClockMHz": null,
+      "cpuPowerW": 7.72,
+      "cpuLoad": 10.25,
+      "cpuPerfPct": 58,
+      "gpuTempC": null,
+      "gpuClockMHz": 1300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842688.226341
+     },
+     {
+      "cpuTempC": 71,
+      "cpuClockMHz": null,
+      "cpuPowerW": 7.83,
+      "cpuLoad": 10.34,
+      "cpuPerfPct": 60,
+      "gpuTempC": null,
+      "gpuClockMHz": 1300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842689.8047307
+     },
+     {
+      "cpuTempC": 69,
+      "cpuClockMHz": null,
+      "cpuPowerW": 8.41,
+      "cpuLoad": 10.25,
+      "cpuPerfPct": 59,
+      "gpuTempC": null,
+      "gpuClockMHz": 1300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842691.3805985
+     },
+     {
+      "cpuTempC": 69,
+      "cpuClockMHz": null,
+      "cpuPowerW": 8.73,
+      "cpuLoad": 10.4,
+      "cpuPerfPct": 61,
+      "gpuTempC": null,
+      "gpuClockMHz": 1300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842692.9617667
+     },
+     {
+      "cpuTempC": 68,
+      "cpuClockMHz": null,
+      "cpuPowerW": 8.52,
+      "cpuLoad": 9.27,
+      "cpuPerfPct": 57,
+      "gpuTempC": null,
+      "gpuClockMHz": 1300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842694.534004
+     },
+     {
+      "cpuTempC": 67,
+      "cpuClockMHz": null,
+      "cpuPowerW": 7.59,
+      "cpuLoad": 11.43,
+      "cpuPerfPct": 59,
+      "gpuTempC": null,
+      "gpuClockMHz": 1300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842696.114635
+     }
+    ]
+   }
+  },
+  "gpu": {
+   "seconds": 24.9,
+   "sensors": {
+    "samples": 16,
+    "agg": {
+     "cpuTempC": {
+      "avg": 73.2,
+      "max": 80,
+      "min": 66,
+      "first": 71.0,
+      "last": 79.0
+     },
+     "cpuPowerW": {
+      "avg": 18.4,
+      "max": 27.1,
+      "min": 7.3,
+      "first": 14.5,
+      "last": 25.4
+     },
+     "cpuLoad": {
+      "avg": 5.6,
+      "max": 7.9,
+      "min": 3.7,
+      "first": 5.5,
+      "last": 5.6
+     },
+     "cpuPerfPct": {
+      "avg": 53.7,
+      "max": 70,
+      "min": 39,
+      "first": 52.2,
+      "last": 53.2
+     },
+     "gpuClockMHz": {
+      "avg": 1159.4,
+      "max": 1500,
+      "min": 700,
+      "first": 1087.5,
+      "last": 1500.0
+     },
+     "gpuPowerW": {
+      "avg": 7.9,
+      "max": 13.5,
+      "min": 0.0,
+      "first": 4.4,
+      "last": 13.4
+     }
+    },
+    "gpuThrottle": {
+     "thermal": false,
+     "power": false
+    },
+    "timeline": [
+     {
+      "cpuTempC": 66,
+      "cpuClockMHz": null,
+      "cpuPowerW": 7.27,
+      "cpuLoad": 4.56,
+      "cpuPerfPct": 39,
+      "gpuTempC": null,
+      "gpuClockMHz": 1300,
+      "gpuPowerW": 0.01,
+      "gpuLoad": null,
+      "ts": 1795842699.2622027
+     },
+     {
+      "cpuTempC": 74,
+      "cpuClockMHz": null,
+      "cpuPowerW": 15.56,
+      "cpuLoad": 3.68,
+      "cpuPerfPct": 58,
+      "gpuTempC": null,
+      "gpuClockMHz": 1150,
+      "gpuPowerW": 2.85,
+      "gpuLoad": null,
+      "ts": 1795842700.8303463
+     },
+     {
+      "cpuTempC": 74,
+      "cpuClockMHz": null,
+      "cpuPowerW": 18.87,
+      "cpuLoad": 5.7,
+      "cpuPerfPct": 54,
+      "gpuTempC": null,
+      "gpuClockMHz": 1050,
+      "gpuPowerW": 9.52,
+      "gpuLoad": null,
+      "ts": 1795842702.405757
+     },
+     {
+      "cpuTempC": 70,
+      "cpuClockMHz": null,
+      "cpuPowerW": 16.27,
+      "cpuLoad": 7.87,
+      "cpuPerfPct": 58,
+      "gpuTempC": null,
+      "gpuClockMHz": 850,
+      "gpuPowerW": 5.37,
+      "gpuLoad": null,
+      "ts": 1795842704.0003695
+     },
+     {
+      "cpuTempC": 68,
+      "cpuClockMHz": null,
+      "cpuPowerW": 13.18,
+      "cpuLoad": 7.86,
+      "cpuPerfPct": 51,
+      "gpuTempC": null,
+      "gpuClockMHz": 800,
+      "gpuPowerW": 3.94,
+      "gpuLoad": null,
+      "ts": 1795842705.576978
+     },
+     {
+      "cpuTempC": 68,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.84,
+      "cpuLoad": 5.65,
+      "cpuPerfPct": 50,
+      "gpuTempC": null,
+      "gpuClockMHz": 750,
+      "gpuPowerW": 3.79,
+      "gpuLoad": null,
+      "ts": 1795842707.155164
+     },
+     {
+      "cpuTempC": 69,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.61,
+      "cpuLoad": 4.66,
+      "cpuPerfPct": 53,
+      "gpuTempC": null,
+      "gpuClockMHz": 750,
+      "gpuPowerW": 3.8,
+      "gpuLoad": null,
+      "ts": 1795842708.7269855
+     },
+     {
+      "cpuTempC": 68,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.6,
+      "cpuLoad": 4.38,
+      "cpuPerfPct": 66,
+      "gpuTempC": null,
+      "gpuClockMHz": 700,
+      "gpuPowerW": 3.55,
+      "gpuLoad": null,
+      "ts": 1795842710.3024607
+     },
+     {
+      "cpuTempC": 67,
+      "cpuClockMHz": null,
+      "cpuPowerW": 12.75,
+      "cpuLoad": 5.06,
+      "cpuPerfPct": 68,
+      "gpuTempC": null,
+      "gpuClockMHz": 700,
+      "gpuPowerW": 3.44,
+      "gpuLoad": null,
+      "ts": 1795842711.8873105
+     },
+     {
+      "cpuTempC": 76,
+      "cpuClockMHz": null,
+      "cpuPowerW": 24.98,
+      "cpuLoad": 6.77,
+      "cpuPerfPct": 50,
+      "gpuTempC": null,
+      "gpuClockMHz": 1500,
+      "gpuPowerW": 10.38,
+      "gpuLoad": null,
+      "ts": 1795842713.4731612
+     },
+     {
+      "cpuTempC": 78,
+      "cpuClockMHz": null,
+      "cpuPowerW": 23.34,
+      "cpuLoad": 6.43,
+      "cpuPerfPct": 45,
+      "gpuTempC": null,
+      "gpuClockMHz": 1500,
+      "gpuPowerW": 13.16,
+      "gpuLoad": null,
+      "ts": 1795842715.048177
+     },
+     {
+      "cpuTempC": 78,
+      "cpuClockMHz": null,
+      "cpuPowerW": 22.58,
+      "cpuLoad": 4.6,
+      "cpuPerfPct": 54,
+      "gpuTempC": null,
+      "gpuClockMHz": 1500,
+      "gpuPowerW": 13.1,
+      "gpuLoad": null,
+      "ts": 1795842716.6307242
+     },
+     {
+      "cpuTempC": 78,
+      "cpuClockMHz": null,
+      "cpuPowerW": 24.2,
+      "cpuLoad": 6.64,
+      "cpuPerfPct": 47,
+      "gpuTempC": null,
+      "gpuClockMHz": 1500,
+      "gpuPowerW": 13.23,
+      "gpuLoad": null,
+      "ts": 1795842718.2060258
+     },
+     {
+      "cpuTempC": 78,
+      "cpuClockMHz": null,
+      "cpuPowerW": 23.26,
+      "cpuLoad": 4.42,
+      "cpuPerfPct": 46,
+      "gpuTempC": null,
+      "gpuClockMHz": 1500,
+      "gpuPowerW": 13.33,
+      "gpuLoad": null,
+      "ts": 1795842719.7786207
+     },
+     {
+      "cpuTempC": 80,
+      "cpuClockMHz": null,
+      "cpuPowerW": 27.09,
+      "cpuLoad": 5.32,
+      "cpuPerfPct": 50,
+      "gpuTempC": null,
+      "gpuClockMHz": 1500,
+      "gpuPowerW": 13.47,
+      "gpuLoad": null,
+      "ts": 1795842721.3702464
+     },
+     {
+      "cpuTempC": 80,
+      "cpuClockMHz": null,
+      "cpuPowerW": 26.89,
+      "cpuLoad": 6.03,
+      "cpuPerfPct": 70,
+      "gpuTempC": null,
+      "gpuClockMHz": 1500,
+      "gpuPowerW": 13.54,
+      "gpuLoad": null,
+      "ts": 1795842722.961346
+     }
+    ]
+   }
+  }
+ },
+ "errors": {},
+ "pcbenchBuild": "ec89efb9b8",
+ "env": {
+  "isAdmin": true,
+  "onAC": true,
+  "powerPlan": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)",
+  "snapshotId": "snap-20261128-125545-c711"
+ },
+ "ffmpegVersion": "ffmpeg version n8.1.3-41-ga8029b6528-20261127 Copyright (c) 2000-2026 the FFmpeg developers",
+ "scores": {
+  "CPU": 25466.7,
+  "Память": 38416.8,
+  "Диск": 4204.3,
+  "Монтаж": 33.9,
+  "Игры": 150.1
+ },
+ "findings": [
+  {
+   "id": "on-battery",
+   "severity": "warn",
+   "title": "Ноутбук работает от батареи",
+   "detail": "От батареи CPU/GPU ограничены. Для замеров и работы подключите зарядку."
+  },
+  {
+   "id": "vbs",
+   "severity": "info",
+   "title": "Включена изоляция ядра / VBS",
+   "detail": "Защита на основе виртуализации может снижать FPS и скорость CPU на 5–15% в некоторых играх/задачах. Отключать — только осознанно."
+  },
+  {
+   "id": "gamedvr",
+   "severity": "info",
+   "title": "Фоновая запись игр (Game DVR) включена",
+   "detail": "Съедает ресурсы GPU/CPU в играх.",
+   "fix": "example-gamedvr-off"
+  },
+  {
+   "id": "cpu-throttle",
+   "severity": "crit",
+   "title": "Производительность CPU падает под нагрузкой на 28%",
+   "detail": "Скорость в конце теста заметно ниже, чем в начале. Температура до 96°C — похоже на термотроттлинг (охлаждение/термопаста/пыль)."
+  },
+  {
+   "id": "nvme-slow",
+   "severity": "warn",
+   "title": "NVMe читает медленно (615 MB/s)",
+   "detail": "Для NVMe ожидается >1500 MB/s: проверьте слот/PCIe-линки, драйвер NVMe, троттлинг по температуре."
+  }
+ ]
+}

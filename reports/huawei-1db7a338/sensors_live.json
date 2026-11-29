@@ -1,0 +1,1279 @@
+{
+ "t": "2026-11-29T13:32:34",
+ "summary": {
+  "cpuLoad": 2.37,
+  "cpuPowerW": 6.61,
+  "cpuTempC": 41,
+  "cpuClockMHz": 1284,
+  "cpuClockMaxMHz": 2596,
+  "gpuClockMHz": 300,
+  "gpuPowerW": 0.03,
+  "cpuPlatformW": 15.66,
+  "batteryRateW": 33.67,
+  "memAvailGB": 6.01,
+  "memLoadPct": 61.79,
+  "pClockMHz": 1364,
+  "eClockMHz": 1223,
+  "nvmeTempC": 40,
+  "skinZoneC": 27.9,
+  "thermalPassiveLimit": 100,
+  "cpuFreqMHz": 2320,
+  "cpuPerfLimitPct": 89,
+  "cpuPerfPct": 53,
+  "t": "2026-11-29T13:32:33",
+  "ts": 1795923154.2858346
+ },
+ "sensors": [
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Load",
+   "CPU Core #1 Thread #1",
+   0,
+   0,
+   100
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Load",
+   "CPU Core #1 Thread #2",
+   0,
+   0,
+   100
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Load",
+   "CPU Core #2 Thread #1",
+   7.07,
+   0,
+   100
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Load",
+   "CPU Core #2 Thread #2",
+   0,
+   0,
+   100
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Load",
+   "CPU Core #3 Thread #1",
+   14.14,
+   0,
+   100
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Load",
+   "CPU Core #3 Thread #2",
+   0,
+   0,
+   100
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Load",
+   "CPU Core #4 Thread #1",
+   12.12,
+   0,
+   100
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Load",
+   "CPU Core #4 Thread #2",
+   0,
+   0,
+   100
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Load",
+   "CPU Core #5 Thread #1",
+   0.99,
+   0,
+   100
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Load",
+   "CPU Core #5 Thread #2",
+   0,
+   0,
+   100
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Load",
+   "CPU Core #6 Thread #1",
+   0,
+   0,
+   100
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Load",
+   "CPU Core #6 Thread #2",
+   0,
+   0,
+   100
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Load",
+   "CPU Core #7",
+   0,
+   0,
+   100
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Load",
+   "CPU Core #8",
+   0,
+   0,
+   100
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Load",
+   "CPU Core #9",
+   8.08,
+   0,
+   100
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Load",
+   "CPU Core #10",
+   2,
+   0,
+   100
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Load",
+   "CPU Core #11",
+   2.02,
+   0,
+   100
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Load",
+   "CPU Core #12",
+   0,
+   0,
+   100
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Load",
+   "CPU Core #13",
+   0,
+   0,
+   100
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Load",
+   "CPU Core #14",
+   1,
+   0,
+   100
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Load",
+   "CPU Total",
+   2.37,
+   0,
+   99.98
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Load",
+   "CPU Core Max",
+   14.14,
+   0,
+   100
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Temperature",
+   "Core Max",
+   40,
+   40,
+   97
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Temperature",
+   "Core Average",
+   38.64,
+   38.07143,
+   89
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Temperature",
+   "P-Core #1",
+   36,
+   33,
+   91
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Temperature",
+   "P-Core #2",
+   37,
+   35,
+   91
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Temperature",
+   "P-Core #3",
+   38,
+   35,
+   96
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Temperature",
+   "P-Core #4",
+   37,
+   36,
+   97
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Temperature",
+   "P-Core #5",
+   37,
+   35,
+   92
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Temperature",
+   "P-Core #6",
+   36,
+   35,
+   92
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Temperature",
+   "E-Core #1",
+   40,
+   39,
+   97
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Temperature",
+   "E-Core #2",
+   40,
+   39,
+   97
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Temperature",
+   "E-Core #3",
+   40,
+   39,
+   97
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Temperature",
+   "E-Core #4",
+   40,
+   39,
+   97
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Temperature",
+   "E-Core #5",
+   40,
+   39,
+   96
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Temperature",
+   "E-Core #6",
+   40,
+   39,
+   96
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Temperature",
+   "E-Core #7",
+   40,
+   39,
+   96
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Temperature",
+   "E-Core #8",
+   40,
+   39,
+   96
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Temperature",
+   "CPU Package",
+   41,
+   40,
+   98
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Temperature",
+   "P-Core #1 Distance to TjMax",
+   64,
+   9,
+   67
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Temperature",
+   "P-Core #2 Distance to TjMax",
+   63,
+   9,
+   65
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Temperature",
+   "P-Core #3 Distance to TjMax",
+   62,
+   4,
+   65
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Temperature",
+   "P-Core #4 Distance to TjMax",
+   63,
+   3,
+   64
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Temperature",
+   "P-Core #5 Distance to TjMax",
+   63,
+   8,
+   65
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Temperature",
+   "P-Core #6 Distance to TjMax",
+   64,
+   8,
+   65
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Temperature",
+   "E-Core #1 Distance to TjMax",
+   60,
+   3,
+   61
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Temperature",
+   "E-Core #2 Distance to TjMax",
+   60,
+   3,
+   61
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Temperature",
+   "E-Core #3 Distance to TjMax",
+   60,
+   3,
+   61
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Temperature",
+   "E-Core #4 Distance to TjMax",
+   60,
+   3,
+   61
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Temperature",
+   "E-Core #5 Distance to TjMax",
+   60,
+   4,
+   61
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Temperature",
+   "E-Core #6 Distance to TjMax",
+   60,
+   4,
+   61
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Temperature",
+   "E-Core #7 Distance to TjMax",
+   60,
+   4,
+   61
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Temperature",
+   "E-Core #8 Distance to TjMax",
+   60,
+   4,
+   61
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Clock",
+   "P-Core #1",
+   1098.25,
+   399.3621,
+   5191.71045
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Clock",
+   "P-Core #2",
+   2595.85,
+   599.0431,
+   5191.711
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Clock",
+   "P-Core #3",
+   1098.25,
+   399.3622,
+   5391.393
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Clock",
+   "P-Core #4",
+   1098.25,
+   399.362,
+   5391.393
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Clock",
+   "P-Core #5",
+   1098.25,
+   698.88385,
+   5191.70947
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Clock",
+   "P-Core #6",
+   1198.09,
+   698.88385,
+   5191.71045
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Clock",
+   "E-Core #1",
+   1098.25,
+   798.7236,
+   4093.4707
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Clock",
+   "E-Core #2",
+   1397.77,
+   798.7235,
+   4093.4646
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Clock",
+   "E-Core #3",
+   1397.77,
+   698.8833,
+   4093.46436
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Clock",
+   "E-Core #4",
+   1497.61,
+   698.8833,
+   4093.4707
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Clock",
+   "E-Core #5",
+   1297.93,
+   698.8833,
+   4093.4707
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Clock",
+   "E-Core #6",
+   1198.09,
+   698.884,
+   4093.4707
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Clock",
+   "E-Core #7",
+   998.41,
+   698.883545,
+   4093.4707
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Clock",
+   "E-Core #8",
+   898.56,
+   599.0433,
+   4093.4646
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Power",
+   "CPU Package",
+   6.61,
+   3.49309349,
+   65.22494
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Power",
+   "CPU Cores",
+   2.46,
+   0.9651737,
+   60.198616
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Power",
+   "CPU Memory",
+   0,
+   0,
+   0
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Power",
+   "CPU Platform",
+   15.66,
+   8.879668,
+   90.46528
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Voltage",
+   "CPU Core",
+   0.68,
+   0.6187744,
+   1.45251465
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Voltage",
+   "P-Core #1",
+   0.68,
+   0.6286621,
+   1.44348145
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Voltage",
+   "P-Core #2",
+   0.68,
+   0.6286621,
+   1.44458008
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Voltage",
+   "P-Core #3",
+   0.67,
+   0.633667,
+   1.44482422
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Voltage",
+   "P-Core #4",
+   0.69,
+   0.630249,
+   1.44189453
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Voltage",
+   "P-Core #5",
+   0.69,
+   0.6340332,
+   1.42980957
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Voltage",
+   "P-Core #6",
+   0.68,
+   0.6340332,
+   1.43139648
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Voltage",
+   "E-Core #1",
+   0.68,
+   0.6374512,
+   1.44592285
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Voltage",
+   "E-Core #2",
+   0.71,
+   0.6374512,
+   1.43591309
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Voltage",
+   "E-Core #3",
+   0.7,
+   0.642944336,
+   1.43591309
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Voltage",
+   "E-Core #4",
+   0.69,
+   0.642944336,
+   1.43029785
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Voltage",
+   "E-Core #5",
+   0.69,
+   0.644042969,
+   1.447998
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Voltage",
+   "E-Core #6",
+   0.71,
+   0.6368408,
+   1.45581055
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Voltage",
+   "E-Core #7",
+   0.72,
+   0.6368408,
+   1.46716309
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Voltage",
+   "E-Core #8",
+   0.71,
+   0.6468506,
+   1.45251465
+  ],
+  [
+   "13th Gen Intel Core i9-13900H",
+   "Cpu",
+   "Clock",
+   "Bus Speed",
+   99.84,
+   99.83969,
+   99.8413544
+  ],
+  [
+   "Virtual Memory",
+   "Memory",
+   "Data",
+   "Memory Used",
+   10.61,
+   5.88554,
+   14.6135445
+  ],
+  [
+   "Virtual Memory",
+   "Memory",
+   "Data",
+   "Memory Available",
+   8,
+   3.9921608,
+   12.7201653
+  ],
+  [
+   "Virtual Memory",
+   "Memory",
+   "Load",
+   "Memory",
+   57.02,
+   31.632988,
+   78.54335
+  ],
+  [
+   "Total Memory",
+   "Memory",
+   "Data",
+   "Memory Used",
+   9.72,
+   5.83900833,
+   14.2309875
+  ],
+  [
+   "Total Memory",
+   "Memory",
+   "Data",
+   "Memory Available",
+   6.01,
+   1.49971771,
+   9.891697
+  ],
+  [
+   "Total Memory",
+   "Memory",
+   "Load",
+   "Memory",
+   61.79,
+   37.11854,
+   90.4663
+  ],
+  [
+   "Intel(R) Iris(R) Xe Graphics",
+   "GpuIntel",
+   "Clock",
+   "GPU Core",
+   300,
+   300,
+   1500
+  ],
+  [
+   "Intel(R) Iris(R) Xe Graphics",
+   "GpuIntel",
+   "Voltage",
+   "GPU Core",
+   0.22,
+   0.202,
+   0.502
+  ],
+  [
+   "Intel(R) Iris(R) Xe Graphics",
+   "GpuIntel",
+   "Power",
+   "GPU Power",
+   0.03,
+   0,
+   14.5593147
+  ],
+  [
+   "Intel(R) Iris(R) Xe Graphics",
+   "GpuIntel",
+   "SmallData",
+   "D3D Shared Memory Total",
+   8054.12,
+   8054.121,
+   8054.121
+  ],
+  [
+   "Intel(R) Iris(R) Xe Graphics",
+   "GpuIntel",
+   "SmallData",
+   "D3D Shared Memory Free",
+   7292.93,
+   2448.15625,
+   7612.539
+  ],
+  [
+   "Intel(R) Iris(R) Xe Graphics",
+   "GpuIntel",
+   "SmallData",
+   "D3D Shared Memory Used",
+   767.4,
+   441.582031,
+   5605.965
+  ],
+  [
+   "Intel(R) Iris(R) Xe Graphics",
+   "GpuIntel",
+   "Load",
+   "D3D 3D",
+   5.28,
+   0.0651821047,
+   99.06642
+  ],
+  [
+   "Intel(R) Iris(R) Xe Graphics",
+   "GpuIntel",
+   "Load",
+   "D3D Video Decode",
+   0,
+   0,
+   34.6201324
+  ],
+  [
+   "Intel(R) Iris(R) Xe Graphics",
+   "GpuIntel",
+   "Load",
+   "D3D Copy",
+   0,
+   0,
+   0.104117177
+  ],
+  [
+   "Intel(R) Iris(R) Xe Graphics",
+   "GpuIntel",
+   "Load",
+   "D3D Video Processing",
+   0,
+   0,
+   0
+  ],
+  [
+   "Intel(R) Iris(R) Xe Graphics",
+   "GpuIntel",
+   "Load",
+   "D3D Video Decode",
+   0,
+   0,
+   48.4604454
+  ],
+  [
+   "Intel(R) Iris(R) Xe Graphics",
+   "GpuIntel",
+   "Load",
+   "D3D ",
+   0,
+   0,
+   0
+  ],
+  [
+   "Intel(R) Iris(R) Xe Graphics",
+   "GpuIntel",
+   "Load",
+   "D3D ",
+   0,
+   0,
+   0
+  ],
+  [
+   "Intel(R) Iris(R) Xe Graphics",
+   "GpuIntel",
+   "Load",
+   "D3D ",
+   0,
+   0,
+   0
+  ],
+  [
+   "Intel(R) Iris(R) Xe Graphics",
+   "GpuIntel",
+   "Load",
+   "D3D ",
+   0,
+   0,
+   0
+  ],
+  [
+   "Intel(R) Iris(R) Xe Graphics",
+   "GpuIntel",
+   "Load",
+   "D3D ",
+   0,
+   0,
+   0
+  ],
+  [
+   "Intel(R) Iris(R) Xe Graphics",
+   "GpuIntel",
+   "Load",
+   "D3D Overlay",
+   0,
+   0,
+   0
+  ],
+  [
+   "Intel(R) Iris(R) Xe Graphics",
+   "GpuIntel",
+   "Load",
+   "D3D ",
+   0,
+   0,
+   0
+  ],
+  [
+   "Intel(R) Iris(R) Xe Graphics",
+   "GpuIntel",
+   "Load",
+   "D3D ",
+   0,
+   0,
+   0
+  ],
+  [
+   "321JN1024GB",
+   "Storage",
+   "Temperature",
+   "Composite Temperature",
+   40,
+   0,
+   50
+  ],
+  [
+   "321JN1024GB",
+   "Storage",
+   "Temperature",
+   "Warning Temperature",
+   80,
+   0,
+   80
+  ],
+  [
+   "321JN1024GB",
+   "Storage",
+   "Temperature",
+   "Critical Temperature",
+   82,
+   0,
+   82
+  ],
+  [
+   "321JN1024GB",
+   "Storage",
+   "Level",
+   "Life",
+   99,
+   0,
+   99
+  ],
+  [
+   "321JN1024GB",
+   "Storage",
+   "Data",
+   "Data Read",
+   26515,
+   0,
+   26515
+  ],
+  [
+   "321JN1024GB",
+   "Storage",
+   "Data",
+   "Data Written",
+   18461,
+   0,
+   18461
+  ],
+  [
+   "321JN1024GB",
+   "Storage",
+   "Factor",
+   "Power On Count",
+   738,
+   0,
+   738
+  ],
+  [
+   "321JN1024GB",
+   "Storage",
+   "Factor",
+   "Power On Hours",
+   2847,
+   0,
+   2847
+  ],
+  [
+   "321JN1024GB",
+   "Storage",
+   "Load",
+   "Used Space",
+   71.93,
+   71.7288,
+   71.93504
+  ],
+  [
+   "321JN1024GB",
+   "Storage",
+   "Data",
+   "Free Space",
+   287.48,
+   287.443939,
+   289.556335
+  ],
+  [
+   "321JN1024GB",
+   "Storage",
+   "Data",
+   "Total Space",
+   1024.21,
+   1024.20959,
+   1024.20959
+  ],
+  [
+   "321JN1024GB",
+   "Storage",
+   "Load",
+   "Read Activity",
+   0.2,
+   0,
+   100
+  ],
+  [
+   "321JN1024GB",
+   "Storage",
+   "Load",
+   "Write Activity",
+   1.2,
+   2.923758e-08,
+   100
+  ],
+  [
+   "321JN1024GB",
+   "Storage",
+   "Load",
+   "Total Activity",
+   0.89,
+   0.08334818,
+   100
+  ],
+  [
+   "321JN1024GB",
+   "Storage",
+   "Throughput",
+   "Read Rate",
+   2650.49,
+   0,
+   188402100.0
+  ],
+  [
+   "321JN1024GB",
+   "Storage",
+   "Throughput",
+   "Write Rate",
+   37106.87,
+   5114.56641,
+   207313680
+  ],
+  [
+   "321JN1024GB",
+   "Storage",
+   "Level",
+   "Available Spare",
+   100,
+   0,
+   100
+  ],
+  [
+   "321JN1024GB",
+   "Storage",
+   "Level",
+   "Available Spare Threshold",
+   5,
+   0,
+   5
+  ],
+  [
+   "321JN1024GB",
+   "Storage",
+   "Level",
+   "Percentage Used",
+   1,
+   0,
+   1
+  ],
+  [
+   "HB5781P1EEW-31T",
+   "Battery",
+   "Energy",
+   "Designed Capacity",
+   59424,
+   59424,
+   59424
+  ],
+  [
+   "HB5781P1EEW-31T",
+   "Battery",
+   "Energy",
+   "Fully-Charged Capacity",
+   47909,
+   47909,
+   47909
+  ],
+  [
+   "HB5781P1EEW-31T",
+   "Battery",
+   "Level",
+   "Degradation Level",
+   19.38,
+   19.3776932,
+   19.3776932
+  ],
+  [
+   "HB5781P1EEW-31T",
+   "Battery",
+   "Energy",
+   "Remaining Capacity",
+   14194,
+   8858,
+   14194
+  ],
+  [
+   "HB5781P1EEW-31T",
+   "Battery",
+   "Level",
+   "Charge Level",
+   29.63,
+   18.48922,
+   29.627
+  ],
+  [
+   "HB5781P1EEW-31T",
+   "Battery",
+   "Voltage",
+   "Voltage",
+   12.34,
+   10.42,
+   12.371
+  ],
+  [
+   "HB5781P1EEW-31T",
+   "Battery",
+   "Current",
+   "Charge Current",
+   2.73,
+   0,
+   3.24862
+  ],
+  [
+   "HB5781P1EEW-31T",
+   "Battery",
+   "Power",
+   "Charge Rate",
+   33.67,
+   0,
+   34.153
+  ]
+ ]
+}
