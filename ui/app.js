@@ -124,12 +124,23 @@ function spark(cv, data, color = "#4d86d6") {
   const d = data.filter(x => x != null); if (d.length < 2) return; const mn = Math.min(...d), mx = Math.max(...d, mn + 1);
   c.strokeStyle = color; c.lineWidth = 2; c.beginPath(); d.forEach((v, i) => { const x = i / (d.length - 1) * w, y = h - 3 - (v - mn) / (mx - mn) * (h - 6); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke();
 }
+let telRange = 3600;
 VIEWS.sensors = async () => {
   await refreshState();
   const tiles = [["cpuTempC", "CPU температура", "°C"], ["cpuClockMHz", "CPU частота (ср.)", "МГц"], ["cpuPowerW", "CPU мощность", "Вт"], ["cpuLoad", "CPU загрузка", "%"], ["cpuPerfPct", "CPU «Performance» (ограничение)", "%"],
     ["gpuTempC", "GPU температура", "°C"], ["gpuClockMHz", "GPU частота", "МГц"], ["gpuPowerW", "GPU мощность", "Вт"], ["gpuLoad", "GPU загрузка", "%"]];
   $("#view").innerHTML = `<h2>Датчики <small class="dim" id="lhmState"></small></h2><div class="tiles" id="tiles">${tiles.map(([k, l, u]) => `<div class="tile" data-k="${k}"><div class="l">${l}</div><div class="v">—</div><canvas></canvas></div>`).join("")}</div><div id="gpuThr"></div>
+  <h3>История (пишется всегда, даже вне тестов)</h3>
+  <div class="row" id="telBtns">${[[900, "15 мин"], [3600, "1 час"], [21600, "6 часов"], [86400, "24 часа"]].map(([s, l]) => `<button class="small ${telRange === s ? "" : "ghost"}" data-act="telRange" data-s="${s}">${l}</button>`).join("")}<span class="dim" id="telInfo"></span></div>
+  <canvas class="chart" id="telChart" style="height:200px"></canvas><div class="dim lgd"><span style="color:#ff7b7b">■ температура CPU (макс.)</span> &nbsp; <span style="color:#e0b84d">■ мощность (макс., 0–70 Вт)</span> &nbsp; <span style="color:#6fd08c">■ загрузка CPU, %</span> &nbsp; <span style="color:#4d86d6">■ память, %</span></div>
+  <div id="telSpikes"></div>
   <h3>Все датчики</h3><div class="row"><input type="text" id="sFilter" placeholder="фильтр…"></div><div id="allSens"></div>`;
+  const loadTel = async () => { if (tab !== "sensors") return; const d = await api.get("/api/telemetry?range=" + telRange); const el = $("#telChart"); if (!el) return; const P = d.points || [];
+    drawSeries(el, [{ c: "#ff7b7b", d: P.map(x => x.T), min: 30, max: 100 }, { c: "#e0b84d", d: P.map(x => x.W), min: 0, max: 70 }, { c: "#6fd08c", d: P.map(x => x.L), min: 0, max: 100 }, { c: "#4d86d6", d: P.map(x => x.M), min: 0, max: 100 }]);
+    $("#telInfo").textContent = d.count ? ` записей: ${d.count}, скачков температуры (+15 °C за секунды): ${d.spikeCount}` : " данных пока нет (запись началась с запуска приложения)";
+    const fm = t => new Date(t * 1000).toLocaleTimeString("ru");
+    $("#telSpikes").innerHTML = d.spikeCount ? `<h3>Скачки температуры${(d.triggers || []).length ? " · чаще всего их вызывает: " + d.triggers.map(([n, c]) => `<b>${esc(n)}</b> ×${c}`).join(", ") : ""}</h3><table><tr><th>Время</th><th class="n">Было</th><th class="n">Пик</th><th class="n">Мощность</th><th class="n">Частота</th><th class="n">Загрузка</th><th>Грузил CPU</th></tr>${d.spikes.slice().reverse().slice(0, 15).map(s => `<tr><td>${fm(s.t)}</td><td class="n">${s.base} °C</td><td class="n"><b>${s.peak} °C</b></td><td class="n">${s.W ?? "—"} Вт</td><td class="n">${s.C ?? "—"} МГц</td><td class="n">${s.L ?? "—"}%</td><td class="dim">${(s.top || []).map(p => esc(p[0]) + " " + p[1] + "%").join(", ") || "—"}</td></tr>`).join("")}</table><div class="dim">Скачок — быстрый рост температуры на ≥15 °C относительно последних секунд. Короткие (1–2 с) пики при загрузке в единицы процентов — нормальное поведение турбо-режима процессора.</div>` : ""; };
+  await loadTel(); window._telTimer = setInterval(() => { if (tab !== "sensors") { clearInterval(window._telTimer); return; } loadTel().catch(() => { }); }, 5000);
   const upd = async () => {
     if (tab !== "sensors") return; const d = await api.get("/api/sensors"); const raw = d.raw || {};
     $("#lhmState").textContent = raw.lhm ? "(LibreHardwareMonitor активен)" : "(базовый режим: установите LibreHardwareMonitor и PawnIO в Настройках)";
@@ -319,6 +330,7 @@ document.addEventListener("click", async ev => {
     if (a === "mUpload") return doUpload(t, "#mComment", "#mAppend", "#mOut");
     if (a === "copyDiag") return copyDiag();
     if (a === "uploadModal") return openUploadModal();
+    if (a === "telRange") { telRange = +t.dataset.s; return go("sensors"); }
     if (a === "recApp") { recFilter.app = t.dataset.k; return go("recs"); }
     if (a === "recSt") { recFilter.st = t.dataset.k; return go("recs"); }
     if (a === "recSet") { await api.post("/api/recs/update", { id: t.dataset.id, status: t.dataset.s }); return go("recs"); }

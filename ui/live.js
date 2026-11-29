@@ -13,6 +13,7 @@
     });
   }
   const T = (v, u, d) => v == null ? "—" : (+v).toFixed(d == null ? 0 : d) + " " + u;
+  window.drawSeries = draw;
   window.LiveBench = {
     html(id) {
       return `<div class="card live" id="${id}"><div class="row" style="margin-bottom:4px"><span class="tag" data-r="tag">—</span><b data-r="label" style="font-size:16px">Ожидание…</b><span class="dim" data-r="el" style="margin-left:auto"></span></div>

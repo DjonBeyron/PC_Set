@@ -93,6 +93,9 @@ def summarize(sample):
             m.setdefault("gpuTempC", _num(p[0])); m.setdefault("gpuLoad", _num(p[1])); m.setdefault("gpuClockMHz", _num(p[2]))
             m.setdefault("gpuPowerW", _num(p[4]))
             m["gpuThrottle"] = {"thermal": p[9] == "Active" or p[10] == "Active", "power": p[11] == "Active", "brake": p[12] == "Active"}
+    tp = sample.get("top")
+    if tp:
+        m["topProc"] = [{"n": x.get("n"), "p": x.get("p")} for x in (tp if isinstance(tp, list) else [tp])][:3]
     m["t"] = sample.get("t")
     m["ts"] = time.time()
     return m
@@ -131,6 +134,11 @@ class SensorHub:
 
     def _push(self, raw):
         m = summarize(raw)
+        try:
+            from . import telemetry
+            telemetry.append(m)   # постоянная запись на диск, не только в режиме инженера
+        except Exception:
+            pass
         with self.lock:
             self.latest_raw, self.latest = raw, m
             self.history.append(m)

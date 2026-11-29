@@ -21,11 +21,24 @@ function Walk($hw, $list) {
   }
   foreach ($sub in $hw.SubHardware) { Walk $sub $list }
 }
+$script:prevCpu = @{}; $script:prevAt = $null; $ncpu = [Environment]::ProcessorCount
+function Get-TopProcs {
+  $now = Get-Date; $cur = @{}
+  foreach ($p in (Get-Process)) { if ($null -ne $p.CPU) { $cur[$p.ProcessName] = [double]$cur[$p.ProcessName] + [double]$p.CPU } }
+  $res = @()
+  if ($script:prevAt) {
+    $dt = ($now - $script:prevAt).TotalSeconds
+    if ($dt -gt 0.3) { foreach ($k in $cur.Keys) { $d = $cur[$k] - [double]$script:prevCpu[$k]; if ($d -gt 0.02) { $res += [ordered]@{ n = $k; p = [math]::Round(100 * $d / $dt / $ncpu, 1) } } } }
+  }
+  $script:prevCpu = $cur; $script:prevAt = $now
+  return @($res | Sort-Object { $_.p } -Descending | Select-Object -First 3)
+}
 while ($true) {
   $o = [ordered]@{ t=(Get-Date).ToString('s'); lhm=$lhmOk; lhmError=$lhmErr }
   $list = New-Object System.Collections.ArrayList
   if ($lhmOk) { foreach ($hw in $comp.Hardware) { Walk $hw $list } }
   $o.sensors = $list
+  $tp = Get-TopProcs; if ($tp.Count) { $o.top = $tp }
   if ($nv) {
     $q = & $nv.Source --query-gpu=temperature.gpu,utilization.gpu,clocks.gr,clocks.mem,power.draw,power.limit,fan.speed,memory.used,clocks_throttle_reasons.active,clocks_throttle_reasons.hw_thermal_slowdown,clocks_throttle_reasons.sw_thermal_slowdown,clocks_throttle_reasons.sw_power_cap,clocks_throttle_reasons.hw_power_brake_slowdown --format=csv,noheader,nounits 2>$null
     if ($q) { $o.nvidia = "$q" }

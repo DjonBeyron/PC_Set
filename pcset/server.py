@@ -1,7 +1,7 @@
 """Локальный HTTP-сервер: статика UI + JSON API. Слушает только 127.0.0.1."""
 import json, os, subprocess, sys, time, threading, time, traceback, mimetypes, urllib.parse
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
-from . import adobe, recs, engineer, diag, core, collector, sensors, bench, components, analyzer, compare, fixes, sync, updater
+from . import telemetry, adobe, recs, engineer, diag, core, collector, sensors, bench, components, analyzer, compare, fixes, sync, updater
 
 UI = os.path.join(core.ROOT, "ui")
 _snap_job = {"state": "idle"}
@@ -36,6 +36,8 @@ def api_get(path, q):
         if snap:
             snap = dict(snap, onAC=core.power_status()["onAC"])  # живое питание, а не из старого снимка
         return analyzer.analyze(snap, last) if snap else []
+    if path == "/api/telemetry":
+        return telemetry.query(int(q.get("range", ["3600"])[0]))
     if path == "/api/sensors":
         return sensors.HUB.snapshot()
     if path == "/api/recs":
@@ -270,6 +272,7 @@ def serve():
     core.kill_other_copies()   # жёстко закрыть все остальные копии (в т.ч. из других папок)
     _evict_old(port)
     core.ensure("snapshots")
+    telemetry.prune()
     sensors.HUB.start(components.lhm_dir())
     class QuietServer(ThreadingHTTPServer):
         def handle_error(self, request, client_address):  # браузер закрыл вкладку/соединение — не ошибка

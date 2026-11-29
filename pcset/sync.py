@@ -79,6 +79,7 @@ def build_local_files():
         "history.json": core.load_history(),
         "sensors_live.json": {"t": core.now_iso(), "summary": sensors.HUB.snapshot().get("summary"), "sensors": [[x["hw"], x["hwType"], x["type"], x["name"], x["value"], x.get("min"), x.get("max")] for x in ((sensors.HUB.snapshot().get("raw") or {}).get("sensors") or [])]},
         "baseline.json": compare.load_baseline(),
+        "telemetry.json": __import__("pcset.telemetry", fromlist=["x"]).summary(24),
         "recommendations.json": __import__("pcset.recs", fromlist=["x"]).load(),
         "meta.json": {"machineId": core.machine_id(), "label": s.get("machineLabel"), "appVersion": core.version(), "uploadedAt": core.now_iso(), "runs": len(runs)},
     }
